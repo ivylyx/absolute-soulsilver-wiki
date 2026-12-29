@@ -44,12 +44,12 @@ function statDetail(p){
  `<div class="barChart"><div><small>能力</small><small>原版</small><small>改版</small><small></small><small>变化</small></div>${p.stats.map((n,i)=>{
   let a=old.stats[i],max=Math.max(160,...old.stats,...p.stats);
   return `<div><span>${axes[i]}</span><span>${a}</span><b>${n}</b><i class="track"><i style="width:${Math.min(a,n)/max*100}%"></i><i class="${n>a?'add':'deduct'}" style="width:${Math.abs(n-a)/max*100}%"></i></i>${delta(diff[i])}</div>`}).join('')}</div>
- <div class="sub">${stats?'改版取自 '+qqLink('author'):'作者表未列种族值变化，沿用第四世代参考值。'}　${csv('pokemon_stats','原版数值')} ${csv('pokemon_stats_past','历史值')} ${csv('pokemon_abilities_past','历代特性')} ${csv('pokemon_types_past','历代属性')}</div>`);
+ <div class="sub">改版取自 ${gameMark()}　${csv('pokemon_stats','原版数值')} ${csv('pokemon_stats_past','历史值')} ${csv('pokemon_abilities_past','历代特性')} ${csv('pokemon_types_past','历代属性')}</div>`);
 }
 function drawDex(){
  const tabs=[['stats','种族值'],['abilities','特性'],['types','属性'],['all','全部图鉴']];
  let mode='stats';
- pageBase('搜索名称、编号或特性',chooseType()+pick('scope',['全部记录','有分布记录','烟墨异色问答','总和上升','总和下降','总和不变'])+pick('order',['总和增幅','图鉴顺序','改版总和','总和降幅',...axes.map(a=>a+'增幅'),'改版速度']),`改版数据取自 ${qqLink('author')}，原版对照 ${csv('pokemon_stats_past','第四世代数据')}。统一特性译名后比较，差额按数值计算。 <a href="#sources">核对出处 ↗</a>`);
+ pageBase('搜索名称、编号或特性',chooseType()+pick('scope',['全部记录','有分布记录','烟墨异色问答','总和上升','总和下降','总和不变'])+pick('order',['总和增幅','图鉴顺序','改版总和','总和降幅',...axes.map(a=>a+'增幅'),'改版速度']),`改版数据取自 ${gameMark()}，原版对照 ${csv('pokemon_stats_past','第四世代数据')}。统一特性译名后比较，差额按数值计算。 <a href="#sources">核对出处 ↗</a>`);
  $('.filter').insertAdjacentHTML('afterbegin',`<div class="modeTabs" id="compareModes">${tabs.map(([m,n])=>`<button data-mode="${m}">${n} <b>${m==='all'?dex.length:changes.filter(c=>c[m]).length}</b></button>`).join('')}</div>`);
  const renderTable=()=>{
   const q=norm($('#q').value),t=$('#typ').value,o=$('#order').selectedIndex,s=$('#scope').selectedIndex;
