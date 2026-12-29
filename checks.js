@@ -29,7 +29,7 @@ function partyBody(t){
  ${t.zones.length?section('地图中的引用',t.zones.map(([pl,a,mid,bank,sc,how])=>`<p>${locLink(pl)} ${a} <small>${how} · 地图 ${mid} · 脚本 ${bank} / ${sc}</small></p>`).join('')+'<small>地图名沿用基底分区。多人战可能是同伴或对手，是否登场需结合流程。</small>'):''}
  <p>训练家道具　${t.held.join('、')||'无'}</p>
  ${t.matches.length?section('已对应的关键对战',t.matches.map(b=>`<button class="link" data-detail="battle/${b.id}">${b.name} · ${b.badge} ${ic('arrow-right',16)}</button>`).join('　')):'<div class="sub">未对应到具体战斗。配置存在不代表正常流程一定能遇到。</div>'}
- ${section('原始队伍与招式顺序',t.team.map(fileMember).join(''))}
+ ${section('原始队伍与招式顺序',t.team.map(m=>fileMember(m)+`<a class="ssTrial link" href="#calc/npc/${t.id}/${m.slot}">${ic('zap',15)} 用${m.name}试算 →</a>`).join(''))}
  <p class="sub">编号依据训练家配置表 a/0/5/5 和队伍表 a/0/5/6。空位与重复招式按原顺序保留。</p>`;
 }
 function drawTrainers(){

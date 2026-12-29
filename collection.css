@@ -1,0 +1,90 @@
+/* 收集清单。详情页的标记按钮不依赖清单是否展开。 */
+.collectToggle,.collectToggle button,.collectToggle a,.collectTabs button>span,.collectLedger summary,.collectExplore,#collectTally,#collectImportOpen,#collectMedals button,.collectChoices label,.collectTarget,.collectCheck,.collectWhere,#collectTypes{display:flex;align-items:center;gap:7px}
+.collectToggle{margin:13px 0;gap:13px;flex-wrap:wrap;font-size:14px}
+.collectToggle button{color:var(--blue);background:var(--soft);font-weight:600;padding:8px 12px;border-radius:9px}
+.collectToggle button[aria-pressed=true],.collectTabs [aria-pressed=true],#collectTypes button[aria-pressed=true]{color:var(--blue);border-color:var(--blue);background:var(--soft)}
+.collectToggle button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--blue)}
+.collectToggle small:empty,#collectWarning:empty{display:none}
+.collectTabs,.collectChoices,#collectRows,#collectMedals{display:grid;gap:13px}
+.collectTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.collectTabs button{text-align:left;padding:13px 19px;font-weight:600}
+.collectTabs button:hover,.collectRow:hover{border-color:var(--blue)}
+.collectTabs strong{display:block;font-size:24px;line-height:1.5;margin:3px 0 8px;font-variant-numeric:tabular-nums}
+.collectTabs small{font-size:15px;font-weight:500}
+#collectionPage progress{height:6px;background:var(--line);border:none;border-radius:6px;overflow:hidden;width:100%;display:block;accent-color:var(--blue)}
+#collectionPage progress::-webkit-progress-bar{background:var(--line)}
+#collectionPage progress::-webkit-progress-value{background:var(--blue)}
+.collectLedger,.collectTools{padding:12px 19px;margin:12px 0}
+.collectLedger summary,.collectExplore{justify-content:space-between;list-style:none;min-height:34px;font-size:14px}
+.collectLedger summary::-webkit-details-marker{display:none}
+.collectLedger summary,.collectTools summary{cursor:pointer}
+.collectLedger details[open] #collectTally>.ic:last-child,#collectImportOpen[aria-expanded=true]>.ic{transform:rotate(180deg)}
+#collectTally{font-weight:600}
+#collectTally>.ic:first-child,.achieved{color:#ad6800}
+[data-theme=dark] #collectTally>.ic:first-child,[data-theme=dark] .achieved{color:#ffce64}
+#collectNext,#collectResultCount{color:var(--sub);font-size:13px}
+#collectMedals{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin:12px 0 16px}
+#collectMedals button{text-align:left;padding:10px 12px;font-size:14px;background:var(--fill);border-radius:10px}
+#collectMedals button:hover{background:var(--soft)}
+#collectMedals button span{flex:1}
+#collectMedals small,.collectChoices small{color:var(--sub);display:block;font-size:12px;font-weight:400}
+#collectMedals progress{margin-top:3px;height:4px}
+.collectExplore{border-top:1px solid var(--line);margin-top:5px;padding-top:6px}
+#collectImportOpen{font-size:13px;color:var(--blue);min-height:33px}
+#collectCandidates{margin-top:4px;font-size:14px}
+.collectChoices{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:9px;max-height:300px;overflow-y:auto}
+.collectChoices label{cursor:pointer;padding:6px 8px;background:var(--fill);border-radius:9px}
+#collectConfirm{margin-top:12px;color:#fff;background:#235cc3;padding:7px 15px;border-radius:8px}
+#collectWarning,.collectToggle small{color:var(--blue);font-size:13px}
+#collectTypes{flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#collectTypes button{background:var(--fill);padding:6px 14px;border-radius:8px;font-weight:550;font-size:14px;color:var(--sub)}
+#collectTypes button[aria-pressed=true]{color:#fff;background:#235cc3}
+#collectLimit{max-width:235px}
+.collectTools .sub{margin-top:9px}
+#collectRows{grid-template-columns:repeat(auto-fill,minmax(min(100%,326px),1fr));gap:10px}
+.collectRow{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:1fr auto;align-items:stretch;padding:6px 12px 7px 0}
+.collectCheck{grid-row:1 / span 2;justify-content:center;cursor:pointer}
+.collectCheck input{margin:0;width:19px;height:19px;cursor:pointer}
+.collectTarget{position:relative;min-height:40px;padding-left:60px;text-align:left;gap:4px;justify-content:space-between}
+.collectTarget .sprite,.collectIcon{position:absolute;left:0;top:50%;transform:translateY(-30%);pointer-events:none}
+.collectIcon{display:grid;place-items:center;border-radius:11px;left:6px;background:var(--fill);color:var(--blue);width:42px;height:42px}
+.collectTarget small,.collectTarget em{margin-left:6px;font-size:12px;color:var(--sub);font-style:normal}
+.collectTarget em{color:var(--blue)}
+.collectTarget>.ic{color:var(--sub)}
+.collectWhere{font-size:12px;line-height:1.5;gap:3px;color:var(--blue);padding-left:60px;min-height:30px;text-align:left}
+.collectWhere:hover{text-decoration:underline}
+.collectRow[data-owned=true]{background:var(--hover)}
+@media(max-width:640px){
+ .collectTabs{gap:6px}
+ .collectTabs button{padding:10px 8px}
+ .collectTabs button>span{font-size:13px;gap:4px;white-space:nowrap}
+ .collectTabs strong{font-size:20px;margin:3px 0 6px}
+ .collectTabs small{font-size:13px}
+ .collectLedger,.collectTools{padding:9px 12px;margin:9px 0}
+ .collectLedger summary,.collectExplore,.collectExplore .link,#collectImportOpen{font-size:13px;gap:4px}
+ #collectTally{gap:4px}
+ #collectNext{font-size:12px}
+ #collectMedals{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #collectMedals button{padding:6px 8px}
+ #collectTypes{gap:3px;justify-content:space-between;margin:0 0 9px}
+ #collectTypes button{font-size:13px;padding:7px 6px;flex:1;white-space:nowrap}
+ #collectQ{font-size:16px}
+ #collectStatus{flex-shrink:0}
+ #collectLimit{flex:1;min-width:0;max-width:none}
+ #collectResultCount{font-size:12px}
+ #collectRows{gap:7px}
+ .collectRow{padding-top:4px;padding-bottom:6px}
+ .collectTarget{min-height:35px}
+ .collectTools .sub{margin-top:6px;font-size:12px}
+}
+@media(max-width:412px){
+ .collectTabs button>span>.ic{display:none}
+ .collectTabs button>span{font-size:12px}
+}
+@media(max-width:355px){
+ #collectTypes button{padding:7px 4px;font-size:12px}
+ .collectLedger summary,.collectExplore{flex-wrap:wrap}
+}
+#collectionPage details{padding:0}
+#collectImportStatus{font-size:14px;color:var(--blue)}
+#collectImportStatus:not(:empty){padding:6px 0}

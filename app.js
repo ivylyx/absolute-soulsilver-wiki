@@ -12,6 +12,9 @@ function write(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch{}}
 const external=(url,text)=>`<a class="external" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text}${ic('arrow-up-right',14)}</a>`;
 const regions=['城都','关都'], kinds=['城镇','道路','特殊地点'];
 const pages={
+  team:['我的队伍','panels-top-left','MY PARTY','选定对手，用自己的六只宝可梦检查弱点、对位和战前补强。'],
+  calc:['伤害计算','zap','DAMAGE CALCULATOR','按 The End 1.0 的数值与属性相克，估算双方的伤害和速度。'],
+  collection:['收集成就','star','COLLECTION','记录已拥有的宝可梦、道具和技能机，追踪未完成的目标。'],
   alerts:['行前提醒','flag','FIELD NOTES','出发前，查一查容易错过的选择、回访条件和疑似异常。'],
   explore:['探索清单','book-marked','EXPLORATION LOG','勾选完成的项目，按进度安排下一次回访。'],
   atlas:['精灵分布','map','ENCOUNTER MAP','点击地图查看当地宝可梦，或按名字反查获取地点。'],
@@ -66,7 +69,7 @@ function header(){
  };
  $('#top').innerHTML=`<div class="wrap head">
  <a href="#atlas" class="brand"><img src="./assets/ball.svg" alt="" width="40" height="40"><div>绝对魂银<small>THE END 1.0</small></div></a>
- <nav aria-label="主要导航">${major.map(entry).join('')}<details id="more"><summary class="${major.includes(state.page)?'':'selected'}">更多${ic('chevron-down',15)}</summary><div>${['battles','guide','skills','items','explore','alerts','sources'].map(entry).join('')}</div></details></nav>
+ <nav aria-label="主要导航">${major.map(entry).join('')}<details id="more"><summary class="${major.includes(state.page)?'':'selected'}">更多${ic('chevron-down',15)}</summary><div>${['team','calc','explore','collection','battles','guide','skills','items','alerts','sources'].map(entry).join('')}</div></details></nav>
  <div class="right"><button class="global" data-action="search" aria-label="全站搜索">${ic('search')}<span>全站搜索</span><kbd>/</kbd></button>
  <button class="theme" aria-label="切换明暗主题" title="切换明暗主题" data-action="theme">${ic(themes()?'sun':'moon',20)}</button></div></div>`;
 }
@@ -91,6 +94,9 @@ function render(){
   state.limit=sharedMap.no;state.method='';state.kind=-1;state.query='';state.region=0;
   state.layers=state.layers.map(()=>true);state.page='';
  }
+ if(['team','calc'].includes(tab)&&ssRoute(tab,kind,+id,+sub,+focus)){
+  state.page='';kind='';history.replaceState(null,'','#'+tab);
+ }
  const diff=state.page!==tab||!!stage&&last!==stage.no;
  const guideView=tab==='guide'?(['training','quiz'].includes(kind)?kind:'story'):'';
  if(diff||tab==='guide'&&!detail.open&&(!kind||['quiz','training'].includes(kind))&&state.guideView!==guideView){
@@ -100,7 +106,8 @@ function render(){
    const [t,,k,d]=pages[tab];document.title=(stage?stage.name+'战前 · ':'')+t+' · 绝对魂银 The End 1.0';
    $('#title').textContent=t;$('#kicker').textContent=k;$('#tagline').textContent=d;
    $('.resumeGuide')?.remove();if(tab==='atlas')$('.intro').insertAdjacentHTML('beforeend',resumeGuide());
-   ({alerts:drawCautions,explore:drawJournal,atlas:drawAtlas,dex:drawDex,stages:drawStages,battles:drawBattles,skills:drawMoves,items:drawItems,guide:drawGuide,sources:drawSources,checks:drawChecks,trainers:drawTrainers})[tab]();
+   ({team:drawTeam,calc:drawCalc,collection:drawCollection,alerts:drawCautions,explore:drawJournal,atlas:drawAtlas,dex:drawDex,stages:drawStages,battles:drawBattles,skills:drawMoves,items:drawItems,guide:drawGuide,sources:drawSources,checks:drawChecks,trainers:drawTrainers})[tab]();
+   if(tab==='collection')main.insertAdjacentHTML('afterbegin',ssLinks());
    window.scrollTo(0,0);
  }
  if(tab==='dex'&&(!kind||kind==='builds'))$('#buildEntry')?.setPanel(kind==='builds');
@@ -489,6 +496,7 @@ function drawSources(){
  group('QQ 群文件 · The End 1.0',`<p>在 QQ 群文件中打开「绝对魂银The End 1.0」文件夹，可按下列文件名和日期查找。群内资料没有公开直链，以下链接指向站内来源信息。本站只整理游戏数据，不提供群文件下载。</p>`+
  Object.entries(qqFiles).map(([k,[name,date,desc]])=>`<div class="record"><b>${name}</b>　${qqLink(k)}<p>${date} · ${desc}</p></div>`).join(''))+
  group('捕捉、交换与定点记录',row(src.wild,'忘恩傅艺 · 全国图鉴分布','与群文件中的捕捉记录交叉整理。部分资料未标注小版本。普通遇敌优先采用游戏内分区表。')+row(src.fixed,'白希洛 · 定点精灵','赠送条件、交换与定点事件。')+row('https://tieba.baidu.com/p/5201805086','咸鱼comming · 龙系道馆固定闪各类组成链接','贴吧精品目录收录的问答汇总，配合群内记录回查。'))+
+ group('个人队伍与伤害计算',`<p>${gameMark()}　种族值、属性、相克表、配招和对手配置用于备战与伤害估算。队员搭配、首发和补强建议来自本站分析。训练家的性格和特性按本版建队规则推算。</p><div><a href="#team">我的队伍 →</a>　<a href="#calc">伤害计算 →</a></div>${ssModelSources()}`)+
  group('阶段备战的判定方法',`<p>各阶段以进入该场对战前为界。1.0 配置、脚本、地图号说明了物品和宝可梦的来源，相关实况用来判断能否在战前到达。按 70 君与沁竹成书的实况及图文攻略整理，关都可调整顺序。${external('https://www.andlaou.com/archives/62343/12/','先挑战阿杏的路线')}。标注“路线推定”的项目依据可抵达地点、分布表、秘传机要求及攻略回访时间整理，商店上架时间、限时事件和支线条件可能另有要求。进度待核的记录不计入战前累计。</p>
  <p>对策由本站根据对方出场记录与改版属性整理。默认统计直接获取，不包括进化推算。培养路线仅列等级、亲密度和已知有取得途径的道具进化，进化条件按游戏内进化表列出。可选赠送、兑换和捕捉条件请逐条查看。招式教学单列，技能机编号以游戏内的对应表为准。</p>
  <details><summary>战前资源与原片时间点</summary>${events.flatMap(e=>[e.url,e.routeURL].filter(u=>u?.includes('bilibili')).map(u=>row(u,e.place+' · '+e.items.join('、'),e.note))).join('')}</details>`)+
@@ -535,7 +543,7 @@ function showDetail(k,id){
   title=p.name;
   head=`${sprite(id,84)}<div><small>#${pad(id)}　${p.en}</small><h2 id="dialogTitle">${p.name} ${p.types.map(pill).join('')}</h2></div>`;
   body=`<div class="sub">${p.alias?'旧译 '+p.alias+' · ':''}${p.form||''} 特性　${p.abilities.join(' / ')}　${gameMark()}</div>`+
-  quickObtain(p,a)+contextCautions('mons',id)+(typeof buildSection==='function'?buildSection(p):'')+statDetail(p)+romStats(p)+formSection(p.id)+relatedBattles(b=>b.team.some(m=>m.id===p.id),'使用它的对手')+
+  quickObtain(p,a)+ssPartyActions(id)+collectionToggle('pokemon',id)+contextCautions('mons',id)+(typeof buildSection==='function'?buildSection(p):'')+statDetail(p)+romStats(p)+formSection(p.id)+relatedBattles(b=>b.team.some(m=>m.id===p.id),'使用它的对手')+
   (a.length?`<button class="callout" data-track="${p.id}">${ic('map-pinned',17)} 在分布地图中查看 ${unique(a.map(e=>e.place)).length} 个地点 →</button>`:'')+
   (id===354?`<a class="callout" href="#checks">文件里的招式顺序有倒置，查看核对结果 →</a>`:'')+section('进化条件',ev.map(evolutionRow).join(''))+
   section('获取地点',recordsFold(inOrder(a),e=>record(e,'pokemon',id))||'<p class="sub">暂无可核实的分布记录。还可参考进化条件、专题实况或下方问答。</p>')+
@@ -552,11 +560,11 @@ function showDetail(k,id){
   body=`<div class="row">${pill(m.type)}${m.category}　威力 ${m.power??'—'}　命中 ${m.accuracy??'—'}　PP ${m.pp}</div><p class="sub">#${pad(id)}　${m.en} ${m.alias?' · 旧称 '+m.alias:''}</p>
   <p>${(m.adjusted?displayChange(m):'表内参数与原版一致')+'　'+(m.note||'')}　${gameMark()} ${m.nameSource?external(m.nameSource,'实况招式名'):''} ${csv('move_changelog','历史变更')}</p>`+
 
-  contextCautions('items',m.name)+section('入手提示',inOrder(itemRefs(m.name).filter(e=>e.machine)).map(e=>record(e,'item',m.name)).join(''))+section('教学与购买',trainFor(m).map(trainRow).join(''))+
+  (m.category!=='变化'?`<a class="ssTrial link" href="#calc/test/${id}">${ic('zap',15)} 试算这个招式的伤害 →</a>`:'')+collectionToggle('move',id)+contextCautions('items',m.name)+section('入手提示',inOrder(itemRefs(m.name).filter(e=>e.machine)).map(e=>record(e,'item',m.name)).join(''))+section('教学与购买',trainFor(m).map(trainRow).join(''))+
   tmDetail(m)+relatedBattles(b=>b.team.some(t=>t.moves.some(n=>n===m.name||n===m.alias||battleMoveIds[n]===m.id)),'配置或实况中有此招的对手')+section('升级可学 · The End 1.0',gameMark()+'<div class="chips">'+(dex.filter(p=>learnset[p.id]?.some(t=>t[1]===id)).map(p=>pLink(p.id)).join('')||'1.0 升级表未收录')+'</div>');
  }else if(k==='item'&&items[id]){
   title=itemAliases[items[id]]||items[id];
-  body=contextCautions('items',title)+section('获取记录',inOrder(itemRefs(title)).map(e=>record(e,'item',title)).join(''))+
+  body=collectionToggle('item',items.indexOf(title))+contextCautions('items',title)+section('获取记录',inOrder(itemRefs(title)).map(e=>record(e,'item',title)).join(''))+
    section('相关进化',evolutions.filter(e=>e.method.includes(title)).map(evolutionRow).join(''))+
    section('对应招式',skills.filter(m=>m.name===title).map(skillLink).join(''));
  }else if(k==='qq'&&Object.values(qqFiles)[id]){

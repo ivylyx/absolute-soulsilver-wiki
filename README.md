@@ -2,6 +2,20 @@
 
 [阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) · [分布地图](https://ivylyx.github.io/absolute-soulsilver-wiki/) · [高清像素地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#original) · [改版图鉴](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex) · [关键对战](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles) · [训练家配置](https://ivylyx.github.io/absolute-soulsilver-wiki/#trainers) · [数据核对](https://ivylyx.github.io/absolute-soulsilver-wiki/#checks) · [资料来源](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources)
 
+## 用自己的队伍备战
+
+从顶部「更多」打开这三项工具。队伍和收集记录保存在当前浏览器，切换设备或清除网站数据后不会自动恢复。
+
+- [我的队伍](https://ivylyx.github.io/absolute-soulsilver-wiki/#team) 可从图鉴添加最多六只，填写等级、特性、道具、配招和能力值。选择 50 场关键战之一，比较双方速度和伤害，找出共同弱点、首发人选和需要保留的队员。补员及技能机建议结合阶段和本版可学习范围。试试[对阵小茜](https://ivylyx.github.io/absolute-soulsilver-wiki/#team/vs/6)。
+- [伤害计算](https://ivylyx.github.io/absolute-soulsilver-wiki/#calc/vs/0/0) 可从关键战或训练家配置带入对手，切换攻守，调整天气、能力等级和当前 HP。结果以命中为前提，试算不会覆盖已保存的队伍。无法可靠计算的招式另作提示。工具不模拟 AI、换人或整场战斗。
+- [收集成就](https://ivylyx.github.io/absolute-soulsilver-wiki/#collection) 可查 493 种宝可梦、292 项道具和 100 台学习器的缺口，并单独查看传说和幻之宝可梦。24 台学习器的获取阶段仍待核实。导入探索清单时先确认实际所得，互斥选项分别记录。15 项成就由本站设定。
+
+### 数据与估算的边界
+
+优先采用 [The End 1.0 原文件](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources/qq/4) 中的种族值、招式、属性相克和训练家配置。相克表中，幽灵和恶攻击钢均为 1 倍，钢攻击格斗、毒攻击水均为 1.3 倍。训练家性格和特性槽按建队规则推算，首发、补强等建议由本站分析。可在[资料来源](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources)查看依据。
+
+数值表见 [data/mechanics.js](data/mechanics.js)，737 支队伍的 2,722 个队位见 [data/foes.js](data/foes.js)。伤害计算在浏览器内完成，使用适配本版的 [Smogon 第四世代计算逻辑](https://github.com/smogon/damage-calc/blob/master/calc/src/mechanics/gen4.ts)（@smogon/calc 0.12.0，[MIT 许可](vendor/LICENSE-smogon.txt)）。部分道具、特性和特殊招式仍按第四世代规则估算。
+
 ## 探索和备战
 
 - [探索清单与回访](https://ivylyx.github.io/absolute-soulsilver-wiki/#explore) 覆盖地图上的 95 个地点。标记到过或完成一项后，推进阶段即可查看本次新开放的项目。也可以单独收藏要回访的事件。每个地点的同种野外宝可梦合并计数，互斥奖励和烟墨问答只计一次，点开可记下自己的选择。完整探索包括进度待核的线索。

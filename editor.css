@@ -1,0 +1,140 @@
+/* 编辑器自身滚动，切换形态或重配招式时可保留原滚动位置。 */
+#ssEditor{
+ --ed-pad:22px;--ed-head:56px;--ed-danger:#b13340;
+ width:min(634px,95vw);max-height:91dvh;overflow:auto;overscroll-behavior:contain;
+ scroll-padding-block:calc(var(--ed-head) + 34px) 86px;
+ color:var(--text);background:var(--card);font-variant-numeric:tabular-nums;
+ border-radius:18px;box-shadow:0 22px 68px #06143140;
+}
+#ssEditor .ssEdHead,#ssEditor .ssEdFoot,#ssEditor .ssEdMon,#ssEditor .ssEdTitle,
+#ssEditor .ssFound,#ssEditor .ssPool,#ssEditor .ssPool label,#ssEditor .ssCheck{
+ display:flex;align-items:center;gap:10px;
+}
+#ssEditor .ssEdHead,#ssEditor .ssEdFoot{
+ position:sticky;z-index:3;background:var(--card);padding-inline:var(--ed-pad);
+}
+#ssEditor .ssEdHead{top:0;height:var(--ed-head);border-bottom:1px solid var(--line);font-size:17px}
+#ssEditor .ssEdHead b:focus{outline:none}
+#ssEditor .ssEdHead .icon{width:40px;height:40px;color:var(--sub);flex:none}
+#ssEditor .ssEdHead .icon:hover{background:var(--hover);color:var(--blue)}
+#ssEditor [data-ss-close]{margin-left:auto;margin-right:-8px}
+#ssEditor [data-ss-ret]{margin-left:-8px}
+#ssEditor .ssEdFoot{
+ bottom:0;justify-content:space-between;border-top:1px solid var(--line);
+ padding-block:11px max(11px,env(safe-area-inset-bottom));box-shadow:0 -4px 12px #0a214205;
+}
+#ssEditor #ssEditNote{font-size:14px;font-weight:600;line-height:1.5}
+#ssEditor .ssEdFoot:has([data-ss-save]:disabled) #ssEditNote,#ssEditor .ssRemove{color:var(--ed-danger)}
+#ssEditor:where([data-theme="dark"] *){--ed-danger:#ff9ba2}
+#ssEditor [data-ss-save]{min-width:124px;flex:none;padding-inline:20px}
+#ssEditor .ssEdBody{padding:14px var(--ed-pad) 18px}
+#ssEditor .ssEdMon{margin-bottom:13px;gap:12px}
+#ssEditor .ssEdMon>div{flex:1;min-width:0}
+#ssEditor .ssEdMon strong{font-size:19px;line-height:1.35;margin-right:4px}
+#ssEditor .ssEdMon small{display:block;line-height:1.6;margin-top:3px;text-wrap:balance;word-break:keep-all}
+#ssEditor .ssEdMon .link,#ssEditor .ssEdTitle button{min-height:38px;font-size:14px}
+#ssEditor .ssEdMon .link{flex:none}
+#ssEditor .ssEdGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 16px}
+#ssEditor .ssEdGrid label{display:grid;gap:4px;color:var(--sub);font-size:13px;min-width:0}
+#ssEditor .ssEdGrid label:has([data-ss-select="edit-form"]){grid-column:1/-1}
+#ssEditor select,#ssEditor input[type=number]{
+ min-width:0;width:100%;color:var(--text);background:var(--fill);height:41px;
+ font:inherit;font-size:15px;border:1px solid var(--line);border-radius:9px;padding-inline:10px;
+}
+#ssEditor select{text-overflow:ellipsis}
+#ssEditor [data-ss-select="edit-nature"]{padding-inline:4px;letter-spacing:-.025em}
+#ssEditor input[type=number]:invalid{border-color:var(--ed-danger)}
+#ssEditor input[type=number]:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+#ssEditor .ssCheck,#ssEditor .ssPool label{font-size:14px;gap:7px;cursor:pointer;min-height:39px}
+#ssEditor input[type=checkbox]{flex:none;margin:0;width:17px;height:17px}
+#ssEditor .ssCheck{margin-top:6px}
+#ssEditor .ssEdTitle{justify-content:space-between;flex-wrap:wrap;margin:14px 0 5px;border-top:1px solid var(--line);padding-top:7px}
+#ssEditor .ssEdTitle:last-child{margin-bottom:0;padding-top:9px}
+#ssEditor .ssEdTitle .ssRemove{margin-left:auto;padding-inline:9px;border-radius:8px}
+#ssEditor .ssRemove:hover{background:var(--fill)}
+#ssEditor .ssMoveGrid{row-gap:9px}
+#ssEditor #ssEdTip,#ssEditor #ssFine>small,#ssEditor .ssEdHint,#ssEditor .ssEdBody>p{
+ display:block;font-size:13px;color:var(--sub);line-height:1.7;margin-top:9px;
+}
+#ssEditor #ssFine{margin-top:14px;border-block:1px solid var(--line);padding:0}
+#ssEditor #ssFine[open]{padding-bottom:12px}
+#ssEditor #ssFine>summary{padding:12px 0;font-weight:600;font-size:14px}
+#ssEditor #ssUsed{font-size:13px;white-space:nowrap;display:inline-block;font-weight:500;color:var(--sub)}
+#ssEditor .ssTable{
+ display:grid;grid-template-columns:1.2fr 2fr 2fr 1.2fr;align-items:center;text-align:center;
+ font-size:14px;gap:6px 10px;margin-bottom:13px;
+}
+#ssEditor .ssWithBoost{grid-template-columns:1fr 1.65fr 1.65fr 1.65fr 1fr}
+#ssEditor .ssTable b:not([data-actual]){
+ position:sticky;top:var(--ed-head);background:var(--card);z-index:1;
+ font-weight:500;font-size:13px;color:var(--sub);padding-block:3px;
+ box-shadow:0 0 0 5px var(--card);
+}
+#ssEditor .ssTable [data-actual]{color:var(--blue)}
+#ssEditor .ssTable input,#ssEditor .ssTable select{height:37px;border-radius:7px;padding-inline:4px;text-align:center}
+#ssEditor .ssTable input[type=number]{-moz-appearance:textfield;appearance:textfield}
+#ssEditor .ssTable input::-webkit-inner-spin-button,#ssEditor .ssTable input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* 搜索、换人、队伍已满时的替换列表 */
+#ssEditor .ssEdBody>.field{
+ position:sticky;top:var(--ed-head);z-index:2;box-shadow:0 -1px 0 6px var(--card);
+ font-size:16px;background:var(--fill);height:44px;
+}
+#ssEditor .ssEdBody>.field:focus-within{border-color:var(--blue)}
+#ssEditor .ssPool{justify-content:space-between;margin:5px 0 6px}
+#ssEditor #ssFoundCount{white-space:nowrap}
+#ssEditor .ssFound{width:100%;min-height:61px;text-align:left;border-top:1px solid var(--line);padding:5px 6px}
+#ssEditor .ssFound:hover{background:var(--hover)}
+#ssEditor .ssFound>span:nth-child(2){flex:1;min-width:0}
+#ssEditor .ssFound small:last-child{display:block;line-height:1.45}
+#ssEditor .ssFound>.ic{color:var(--sub);margin-left:auto}
+#ssEditor .ssFound>.pill{margin:0}
+#ssEditor .ssEdBody>p:first-child{margin:0 0 12px}
+@media(min-width:640px){
+ #ssEditor .ssEdGrid:has([data-ss-select="edit-status"]){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:609px){
+ #ssEditor{
+  --ed-pad:15px;--ed-head:50px;
+  width:100%;max-width:100%;max-height:96dvh;margin-bottom:0;border-radius:18px 18px 0 0;
+  border:0;padding:0;
+ }
+ #ssEditor .ssEdBody{padding-block:10px 14px}
+ #ssEditor .ssEdHead{font-size:16px}
+ #ssEditor .ssEdGrid{grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:9px}
+ #ssEditor .ssEdMon{gap:8px;margin-bottom:9px}
+ #ssEditor .ssEdMon strong{font-size:17px}
+ #ssEditor .ssEdMon small{font-size:12px}
+ #ssEditor .ssEdMon .sprite{width:55px;height:55px}
+ #ssEditor .ssEdTitle{margin-top:11px;padding-top:4px}
+ #ssEditor .ssEdTitle button,#ssEditor .ssEdMon .link{font-size:13px}
+ #ssEditor .ssMoveGrid{grid-template-columns:minmax(0,1fr);gap:7px}
+ #ssEditor select,#ssEditor input[type=number]{font-size:16px;padding-inline:7px}
+ #ssEditor .ssTable{gap:6px 7px}
+ #ssEditor .ssTable select,#ssEditor .ssTable input{padding-inline:2px;height:39px}
+ #ssEditor #ssEdTip,#ssEditor .ssEdHint,#ssEditor #ssFine>small{font-size:12px}
+ #ssEditor #ssFine{margin-top:10px}
+ #ssEditor [data-ss-save]{min-width:112px;padding-inline:14px}
+ #ssEditor #ssEditNote{font-size:13px}
+ #ssEditor .ssFound{padding:5px 0;gap:6px}
+ #ssEditor .ssFound small{font-size:12px}
+ #ssEditor .ssFound .pill{min-width:32px;font-size:12px;padding-inline:6px}
+}
+@media(max-width:374px){
+ #ssEditor [data-ss-select="edit-nature"]{font-size:15px;padding-inline:2px}
+}
+@media(max-width:360px){
+ #ssEditor{--ed-pad:12px}
+ #ssEditor .ssEdGrid:not(.ssMoveGrid){grid-template-columns:minmax(0,3fr) minmax(0,4.2fr)}
+ #ssEditor .ssEdMon .sprite{width:46px;height:46px}
+ #ssEditor .ssEdMon strong{font-size:16px}
+ #ssEditor .ssEdMon .pill{min-width:31px;padding-inline:5px}
+ #ssEditor .ssTable{font-size:13px;column-gap:4px}
+ #ssEditor .ssFound>span:nth-child(2) small{display:block}
+ #ssEditor .ssFound{line-height:1.4}
+ #ssEditor #ssFine>summary{font-size:13px}
+ #ssEditor .ssPool label{font-size:13px}
+}
+@media(max-height:470px){
+ #ssEditor{--ed-head:44px;max-height:100dvh}
+ #ssEditor .ssEdFoot{padding-block:5px max(5px,env(safe-area-inset-bottom))}
+}

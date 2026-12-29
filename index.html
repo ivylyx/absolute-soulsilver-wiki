@@ -5,18 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e162f">
 <title>精灵分布 · 绝对魂银 The End 1.0</title>
-<meta name="description" content="《绝对魂银 The End 1.0》非官方中文资料站。浏览城都与关都地图，分阶段查询战前可得精灵、对策、技能机、种族值改动、关键对战阵容和通关攻略。附公开资料原文链接。">
+<meta name="description" content="《绝对魂银 The End 1.0》非官方中文资料站。浏览城都与关都地图，分阶段查询战前可得精灵、对策、技能机、种族值改动、关键对战阵容和通关攻略。组建个人队伍，估算伤害并记录收集成就。附公开资料原文链接。">
 <link rel="icon" href="./assets/ball.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=6">
+<link rel="stylesheet" href="./style.css?v=7">
 <script>try{if(localStorage.getItem('ss-night')==='1')document.documentElement.dataset.theme='dark'}catch{}</script>
-<link rel="stylesheet" href="./stages.css?v=6">
-<link rel="stylesheet" href="./player.css?v=6">
-<link rel="stylesheet" href="./atlas-ux.css?v=6">
-<link rel="stylesheet" href="./dex-ux.css?v=6">
-<link rel="stylesheet" href="./tactics.css?v=6">
-<link rel="stylesheet" href="./builds.css?v=6">
-<link rel="stylesheet" href="./explore.css?v=6">
-<link rel="stylesheet" href="./cautions.css?v=6">
+<link rel="stylesheet" href="./stages.css?v=7">
+<link rel="stylesheet" href="./player.css?v=7">
+<link rel="stylesheet" href="./atlas-ux.css?v=7">
+<link rel="stylesheet" href="./dex-ux.css?v=7">
+<link rel="stylesheet" href="./tactics.css?v=7">
+<link rel="stylesheet" href="./builds.css?v=7">
+<link rel="stylesheet" href="./explore.css?v=7">
+<link rel="stylesheet" href="./cautions.css?v=7">
+<link rel="stylesheet" href="./collection.css?v=7">
+<link rel="stylesheet" href="./editor.css?v=7">
+<link rel="stylesheet" href="./tools.css?v=7">
 </head>
 <body>
 <header id="top"></header>
@@ -27,42 +30,52 @@
 <main class="wrap" id="main"><noscript>互动地图和图鉴需要启用 JavaScript。</noscript></main>
 <footer class="wrap"><span>绝对魂银 The End 1.0 · 非官方资料站</span><div><a href="#sources">资料来源</a><a href="https://github.com/ivylyx/absolute-soulsilver-wiki/issues/new" target="_blank" rel="noopener">反馈纠错 ↗</a><a href="https://github.com/ivylyx/absolute-soulsilver-wiki" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
 <dialog id="details" aria-labelledby="dialogTitle"></dialog>
+<dialog id="ssEditor" aria-label="队员和参数编辑"></dialog>
 <dialog id="search" aria-label="全站搜索"></dialog>
-<script defer src="./data/icons.js?v=6"></script>
-<script defer src="./data/places.js?v=6"></script>
-<script defer src="./data/paths.js?v=6"></script>
-<script defer src="./data/dex.js?v=6"></script>
-<script defer src="./data/evolutions.js?v=6"></script>
-<script defer src="./data/skills.js?v=6"></script>
-<script defer src="./data/learnset.js?v=6"></script>
-<script defer src="./data/events.js?v=6"></script>
-<script defer src="./data/story.js?v=6"></script>
-<script defer src="./data/bonus.js?v=6"></script>
-<script defer src="./data/training.js?v=6"></script>
-<script defer src="./data/quiz.js?v=6"></script>
-<script defer src="./data/scenes.js?v=6"></script>
-<script defer src="./data/frames.js?v=6"></script>
-<script defer src="./data/gen4.js?v=6"></script>
-<script defer src="./data/towns.js?v=6"></script>
-<script defer src="./data/battles.js?v=6"></script>
-<script defer src="./data/encounters.js?v=6"></script>
-<script defer src="./data/trainers.js?v=6"></script>
-<script defer src="./game.js?v=6"></script>
-<script defer src="./changes.js?v=6"></script>
-<script defer src="./battles.js?v=6"></script>
-<script defer src="./app.js?v=6"></script>
-<script defer src="./data/stages.js?v=6"></script>
-<script defer src="./stages.js?v=6"></script>
-<script defer src="./checks.js?v=6"></script>
-<script defer src="./player.js?v=6"></script>
-<script defer src="./atlas-ux.js?v=6"></script>
-<script defer src="./data/builds.js?v=6"></script>
-<script defer src="./builds.js?v=6"></script>
-<script defer src="./data/tactics.js?v=6"></script>
-<script defer src="./tactics.js?v=6"></script>
-<script defer src="./data/cautions.js?v=6"></script>
-<script defer src="./cautions.js?v=6"></script>
-<script defer src="./explore.js?v=6"></script>
+<script defer src="./data/icons.js?v=7"></script>
+<script defer src="./data/places.js?v=7"></script>
+<script defer src="./data/paths.js?v=7"></script>
+<script defer src="./data/dex.js?v=7"></script>
+<script defer src="./data/evolutions.js?v=7"></script>
+<script defer src="./data/skills.js?v=7"></script>
+<script defer src="./data/learnset.js?v=7"></script>
+<script defer src="./data/events.js?v=7"></script>
+<script defer src="./data/story.js?v=7"></script>
+<script defer src="./data/bonus.js?v=7"></script>
+<script defer src="./data/training.js?v=7"></script>
+<script defer src="./data/quiz.js?v=7"></script>
+<script defer src="./data/scenes.js?v=7"></script>
+<script defer src="./data/frames.js?v=7"></script>
+<script defer src="./data/gen4.js?v=7"></script>
+<script defer src="./data/towns.js?v=7"></script>
+<script defer src="./data/battles.js?v=7"></script>
+<script defer src="./data/encounters.js?v=7"></script>
+<script defer src="./data/trainers.js?v=7"></script>
+<script defer src="./game.js?v=7"></script>
+<script defer src="./changes.js?v=7"></script>
+<script defer src="./battles.js?v=7"></script>
+<script defer src="./app.js?v=7"></script>
+<script defer src="./data/stages.js?v=7"></script>
+<script defer src="./stages.js?v=7"></script>
+<script defer src="./checks.js?v=7"></script>
+<script defer src="./player.js?v=7"></script>
+<script defer src="./atlas-ux.js?v=7"></script>
+<script defer src="./data/builds.js?v=7"></script>
+<script defer src="./builds.js?v=7"></script>
+<script defer src="./data/tactics.js?v=7"></script>
+<script defer src="./tactics.js?v=7"></script>
+<script defer src="./data/cautions.js?v=7"></script>
+<script defer src="./cautions.js?v=7"></script>
+<script defer src="./explore.js?v=7"></script>
+<script defer src="./collection.js?v=7"></script>
+<script defer src="./vendor/gen4.js?v=7"></script>
+<script defer src="./data/bridge.js?v=7"></script>
+<script defer src="./data/mechanics.js?v=7"></script>
+<script defer src="./data/foes.js?v=7"></script>
+<script defer src="./damage.js?v=7"></script>
+<script defer src="./squad.js?v=7"></script>
+<script defer src="./team.js?v=7"></script>
+<script defer src="./calc.js?v=7"></script>
 <script>document.addEventListener('DOMContentLoaded',()=>render(),{once:true})</script>
 </body>
 </html>

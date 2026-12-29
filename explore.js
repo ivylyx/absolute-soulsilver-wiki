@@ -201,7 +201,7 @@ function journalPanel(p){
 function drawJournal(){
  main.innerHTML=`<section class="card journalLead">
  <div class="travelHead"><div><b>我的探索进度</b><p>标记到过的地点，后续解锁时在这里查看提醒。${gameMark()}</p></div>${travelStageSelect()}</div>
- <div id="travelStats"></div><a class="link journalHome" href="#alerts">${ic('flag',15)} 查看一次性事件和行前提醒 ${ic('arrow-right',15)}</a></section>
+ <div id="travelStats"></div>${collectionLink()}<a class="link journalHome" href="#alerts">${ic('flag',15)} 查看一次性事件和行前提醒 ${ic('arrow-right',15)}</a></section>
  <div class="fieldTop"><div id="travelScopes"></div>${searchBox('travelQ','按地点、精灵或道具筛选')}</div>
  <div id="travelGrid"></div><p class="journalNote">探索勾选保存在当前浏览器，不会更改游戏存档。当前进度以所选对战前为界，包含按流程推定的路线。<a href="#sources">查看资料依据</a></p>`;
  $('#travelQ').value=travelUI.term;
@@ -257,6 +257,7 @@ function updateJournal(opts={}){
 }
 function noteJourney(){
  const stored=persistTravel();
+ collectionRefresh();
  showJournal();
  if($('#main .journalLink'))$('#main .journalLink').outerHTML=journalLink();
  if(!stored&&$('#localJournal'))$('.planStatus',detail).textContent='当前浏览器无法保存，刷新后记录会丢失。';

@@ -278,6 +278,7 @@ function stageHeading(s,picked){
  <div class="lineup"><button class="faceLink" data-detail="battle/${b.id}" aria-label="${b.name}的对战资料">${b.coach?coachFace(b):sprite(b.team[0].id,52)}</button>
  <div>${roster(b)}</div><button class="seeTeam link" data-detail="battle/${b.id}">查看招式${ic('chevron-right',15)}</button></div>
  ${!league&&also.length?`<div class="linkFights">同阶段对战 ${also.map(other=>`<button class="link" data-detail="battle/${other.id}">${other.name} · ${other.badge} ${ic('arrow-right',14)}</button>`).join('')}</div>`:''}
+ ${ssTeamLinks(b)}
  <p class="planTip">${ic('swords',19)}<span><b>本站建议</b>　${tip}</span></p>
  <details class="routeFold" ${compact?'':'open'}><summary>前往路线与资料来源</summary>
  <p class="routeInfo">${s.path}</p>

@@ -128,15 +128,8 @@ function buildProfile(p){
  `${role} ${favored}，速度 ${spe}。${bulk?'更适合接'+(def>=spd?'物理':'特殊')+'攻击，换入前先看对方招式。':spe>=95?'优先找能先手打击的目标，留意先制招式和讲究围巾。':spe<=60?'可以先用队友减速，或找能安全换入的回合。':'先确认能否承受对方一击，再决定要不要留场。'}`);
  return {ability,title,advice,moves};
 }
-// 第四世代属性表。行是防守方，列按同一属性顺序。@pkmn/dex 0.11.3，Dex.forGen(4)。
-// 0 等倍、1 两倍、2 半伤、3 无效。只用于提示属性关系，不估算对战胜率。
-const buildChart={
- 一般:'00000010000003000',火:'02102200100210002',水:'02211200000000002',电:'00020000120000002',草:'01222101210100000',冰:'01000210000010001',
- 格斗:'00000000011220020',毒:'00002022101200000',地面:'00131102000020000',飞行:'00012120300210000',超能力:'00000020002101010',虫:'01002020210010000',
- 岩石:'22101012120000001',幽灵:'30000032000201010',龙:'02222100000000100',恶:'00000010003102020',钢:'21002213122222222'
-};
-const buildTypes=Object.keys(buildChart);
-const buildFactor=(type,vs)=>vs.reduce((n,t)=>n*([1,2,.5,0][buildChart[t]?.[buildTypes.indexOf(type)]]??1),1);
+// 与伤害计算器和队伍分析共用 1.0 对战表，属性初筛不模拟实际出招。
+const buildFactor=(type,vs)=>ssFactor(type,vs);
 function buildMatch(p,plan,r){
  let {battle,tip}=plan;
  const known=stageBook.find(s=>s.picks.some(v=>v[0]===p.id));
@@ -167,7 +160,7 @@ function buildMatch(p,plan,r){
    if(!pick.length)continue;
    const {m,mult,enemy,danger,lv}=pick.sort((x,y)=>Number(!!x.danger)-Number(!!y.danger)||y.mult-x.mult)[0];
    battle=s.battle;
-   tip=`属性参考 · ${m.name}对 Lv. ${lv} 的${enemy.name}是 ${mult} 倍。${danger?'留意对方的'+danger.name+'也能打到弱点。':''}仅按第四世代属性计算，未估算特性、道具、先手或击倒概率。`;
+   tip=`属性参考 · ${m.name}对 Lv. ${lv} 的${enemy.name}是 ${mult} 倍。${danger?'留意对方的'+danger.name+'也能打到弱点。':''}仅按 1.0 属性相克表计算，未估算特性、道具、先手或击倒概率。`;
    break;
   }
  }
