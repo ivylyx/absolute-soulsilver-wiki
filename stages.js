@@ -66,15 +66,19 @@ function routeCard(id,strategy,why,resources){
  const p=dex[id-1],path=resources.paths.get(id);
  if(!path)return '';
  const origins=resources.mons.get(path.origin);
- const e=origins.find(r=>r.documented&&!r.choice&&r.method!=='问答')||origins.find(r=>r.slots&&r.kind==='野生'&&r.how==='步行')||origins.find(r=>!r.choice&&!r.gate)||origins.find(r=>r.documented&&r.method!=='问答')||origins.find(r=>r.method!=='问答'&&r.kind!=='广播')||origins[0];
+ const named=origins.filter(e=>why.includes(e.place));
+ const e=named.find(r=>r.slots&&r.kind==='野生'&&r.how==='步行')||origins.find(r=>r.documented&&!r.choice&&r.method!=='问答')||origins.find(r=>r.slots&&r.kind==='野生'&&r.how==='步行')||origins.find(r=>!r.choice&&!r.gate)||origins.find(r=>r.documented&&r.method!=='问答')||origins.find(r=>r.method!=='问答'&&r.kind!=='广播')||origins[0];
+ const others=origins.filter(r=>r!==e).sort((a,b)=>Number(b.place===e.place)-Number(a.place===e.place));
+ const more=others.length?`<details class="fold moreRoutes"><summary>其他时段与获取途径 · ${others.length} 条</summary>
+ ${recordsFold(others,row=>`<div class="altRoute">${locLink(row.place)} · ${routeNotes(row,path.origin)} ${stageCitations(row)}</div>`,3)}</details>`:'';
  return `<article class="counter">
  <button class="counterPic" data-detail="pokemon/${id}">${sprite(id,78)}<b>${p.name}</b></button>
  <div><h3>${strategy}</h3><p>${why}</p>${counterMoves(id,resources)}
  <div class="obtainPath">${locLink(e.place)} · ${path.chain.length?`<button class="link" data-detail="pokemon/${path.origin}">${dex[path.origin-1].name}</button> · `:''}${routeNotes(e,path.origin)} ${stageCitations(e)}
- ${routeText(path.chain)}${path.chain.filter(s=>s.item).map(s=>`<span class="evoStep">${itemLink(s.item)}　${locLink(resources.gear.get(s.item).find(e=>!e.held)?.place||resources.gear.get(s.item)[0].place)}</span>`).join('')}</div></div></article>`;
+ ${routeText(path.chain)}${path.chain.filter(s=>s.item).map(s=>`<span class="evoStep">${itemLink(s.item)}　${locLink(resources.gear.get(s.item).find(e=>!e.held)?.place||resources.gear.get(s.item)[0].place)}</span>`).join('')}${more}</div></div></article>`;
 }
 function planPane(s,resources){
- return `<div class="planHint">${ic('info',16)}<span>对策可按队伍替换。招式等级按当前形态的升级表列出，初始招式可能需要回忆。点开精灵可查战前可用的技能机。</span></div>
+ return `<div class="planHint">${ic('info',16)}<span>${[9,20].includes(s.no)?'以下队员针对冠军渡，四天王的打法可在上方切换查看。':'点开精灵可查战前技能机。'}初始招式可能需要回忆。</span></div>
  ${s.picks.map(pick=>routeCard(...pick,resources)).join('')}
  <div class="phaseRelated">${(stagePartners[s.no]||[]).filter(id=>!extraStages[s.no]?.includes(id)).map(i=>battles[i]?`<button data-detail="battle/${i}" class="link">${ic('swords',15)} ${battles[i].name} · ${battles[i].badge}</button>`:'').join('')}</div>`;
 }
@@ -95,6 +99,60 @@ function evolutionEntry(id,path,r){
  <button class="resTitle" data-detail="pokemon/${id}">${sprite(id,55)}<span><b>${dex[id-1].name}</b><small>培养路线</small></span></button>
  <div class="resSite">${pLink(path.origin)} ${locLink(e.place)} ${e.choice||e.how||e.method} ${stageCitations(e)}
  ${routeText(path.chain)}${path.chain.filter(s=>s.item).map(s=>`<span class="evoStep">${itemLink(s.item)}　${locLink(r.gear.get(s.item)[0].place)}</span>`).join('')}</div></article>`;
+}
+// 仅在搜索缺少直取结果的进化形态时，按阶段缓存已有来源的培养路线。
+const laterEvolutions=new Map();
+function laterEvolution(no,limit,matches){
+ if(!evolutions.some(e=>matches(e.to)))return;
+ for(let i=no+1;i<limit;i++){
+  if(!laterEvolutions.has(i)){
+   const paths=byCheckpoint(i).paths;
+   laterEvolutions.set(i,[...paths].filter(([,p])=>p.chain.length));
+  }
+  const candidate=laterEvolutions.get(i).find(([id])=>matches(id));
+  if(candidate)return {stage:stageOf(i),id:candidate[0],path:candidate[1]};
+ }
+}
+function resourceHint(s,r,key){
+ const {tab,filter,scope}=stageProgress;
+ const fallback=scope==='new'?'本段没有新增的取得途径。':'没有匹配当前条件的记录。';
+ const action=(mode,label)=>`<button class="link" data-find-route="${mode}">${label} ${ic('arrow-right',14)}</button>`;
+ const hint=(text,link='')=>`<div class="resHint">${text} ${link}</div>`;
+ const reset=()=>hint(fallback,action('','查战前累计'));
+ if(!key)return scope!=='all'||filter?reset():empty();
+ const mon=tab==='mons',field=mon?'pokemon':'items';
+ const tested=new Map();
+ const matches=id=>{
+  if(!tested.has(id))tested.set(id,mon?matchDex(dex[id-1],key):machineMatches(id,key));
+  return tested.get(id);
+ };
+ if((filter||scope!=='all')&&[...r[tab].keys()].some(matches))return reset();
+ if(mon){
+  const routes=[...r.paths].filter(([id,v])=>v.chain.length&&matches(id));
+  if(routes.length){
+   const [,path]=routes[0],steps=path.chain.map(v=>v.method+' → '+dex[v.to-1].name).join('，');
+   return hint(`战前可以从${dex[path.origin-1].name}开始培养。${routes.length===1?steps+'。':''}`,action('培养路线','查看培养路线'));
+  }
+ }
+ if(tab==='machines'&&[...r.tutor.keys()].some(matches))return hint('战前可通过定点教学学习。',action('定点教学','查看教学地点'));
+ const isSource=e=>mon?e.pokemon.length:tab==='gear'?!e.machine:!!e.machine;
+ const future=events.filter(e=>e.before>s.no&&isSource(e)&&e[field].some(matches)).sort((a,b)=>a.before-b.before||Number(!!b.documented)-Number(!!a.documented))[0];
+ const later=mon&&laterEvolution(s.no,future?.before||stageBook.length+1,matches);
+ if(later){
+  const {stage:next,id,path}=later;
+  const route=path.chain.map(e=>e.method+' → '+dex[e.to-1].name).join('，');
+  return hint('当前阶段还没有获取记录。',`<details><summary>查看后续最早的培养路线</summary>
+  ${stageLink(next.no,journeys[next.part]+' · '+next.label+' · '+next.name)}
+  <div>${dex[path.origin-1].name} · ${route}</div>进入该阶段后，在「培养路线」中查找${dex[id-1].name}。</details>`);
+ }
+ if(future){
+  const next=stageOf(future.before);
+  const entry=future[field].find(matches);
+  const name=mon?dex[entry-1].name:entry;
+  return hint('当前阶段还没有直接获取记录。',`<details><summary>查看后续最早收录阶段</summary>${esc(name)} · ${stageLink(next.no,journeys[next.part]+' · '+next.label+' · '+next.name)} ${future.documented?'':'（路线推定）'}</details>`);
+ }
+ if(scope!=='pending'&&events.some(e=>e.before===0&&isSource(e)&&e[field].some(matches)))return hint('已有取得线索，解锁进度还待核对。',action('pending','查看待核记录'));
+ return filter||scope!=='all'?reset():empty('暂无匹配记录，试试其他名称或地点。');
 }
 function showResources(s,r){
  const {tab,scope,q,filter}=stageProgress,mon=tab==='mons',evo=mon&&filter==='培养路线',tutor=tab==='machines'&&filter==='定点教学';
@@ -128,7 +186,14 @@ function showResources(s,r){
  total=rows.length;
  $('#resCount').textContent=total+(mon?' 种':' 项');
  const hint=pending?'下列记录有获取线索，但解锁时间尚未核清，不计入任何阶段。':evo?'这里列出等级、亲密度及已有道具支持的进化路线。还需自行培养，不计入直接获取数量。':scope==='game'?'仅列可由 1.0 游戏表或脚本核对的记录。解锁进度标为「路线推定」时，仍可能有前置条件。':scope==='new'?'显示本段新增的取得途径，同一种宝可梦或道具可能此前已能获取。':tutor?'教学与技能机分开统计。请先确认教学材料和适用的宝可梦。':'“路线推定”按首次可到达或攻略回访时间整理，可能还需触发事件。互斥赠送与异色问答只能各选一只。';
- $('#resRows').innerHTML=`<p class="planHint">${ic('info',15)}<span>${hint}</span></p>`+(rows.length?'':empty(scope==='new'?'这段暂无新收录的取得途径，可切换到战前累计。':'没有匹配的记录，试试其他条件。'));
+ $('#resRows').innerHTML=`<p class="planHint">${ic('info',15)}<span>${mon&&!pending&&!evo?`<a href="#atlas/before/${s.no}" class="resMap">${ic('map',14)} 查看战前分布地图</a>　`:''}${hint}</span></p>`+(rows.length?'':resourceHint(s,r,key));
+ const route=$('[data-find-route]');
+ if(route)route.onclick=()=>{
+  const next=route.dataset.findRoute;
+  stageProgress.filter=next==='pending'?'':next;
+  stageProgress.scope=next==='pending'?'pending':'all';
+  renderStagePane();
+ };
  let next=0;
  const more=()=>{
   $('#moreRes')?.remove();
@@ -177,25 +242,36 @@ function extraScript(no){
  <p>${gameMark()}　脚本 #746。胜利后可回访 ${locLink('22号道路')}、${locLink('45号道路')} 和 ${locLink('常磐市')}。</p></details>`;
  return '';
 }
-function stageHeading(s){
- const b=battles[s.battle],lv=b.team.map(m=>m.lv).filter(Boolean),low=Math.min(...lv),high=Math.max(...lv);
- const levels=lv.length?'Lv. '+low+(high!==low?'–'+high:''):'';
+function stageHeading(s,picked){
+ const league=s.no===9||s.no===20;
  const also=(extraStages[s.no]||[]).map(id=>battles[id]).filter(Boolean);
+ const list=league?[...also,battles[s.battle]]:[battles[s.battle]];
+ const b=list.find(v=>v.id===picked)||list[0];
+ const lv=list.flatMap(v=>v.team.map(m=>m.lv)).filter(Boolean),low=Math.min(...lv),high=Math.max(...lv);
+ const levels=lv.length?'Lv. '+low+(high!==low?'–'+high:''):'';
+ const done=stageProgress.completed.includes(s.no),next=stageOf(s.no+1);
+ const switcher=league?`<div class="leaguePick" role="group" aria-label="按挑战顺序切换对手">${list.map((v,i)=>`<button data-fight="${v.id}" aria-pressed="${v===b}"><small>${i+1}</small>${v.name}</button>`).join('')}</div>`:'';
+ const compact=matchMedia('(max-width:680px)').matches;
+ const championTip=s.no===9?'化石翼龙、暴飞龙和暴鲤龙都带气势披带。提前用隐形岩消耗后排，再配合冰、电系招式。':s.tip;
+ const tip=league&&b.id!==s.battle?b.advice:championTip;
  return `<article class="card checkpoint">
  <div class="checkpointTop"><div>
  <small>${s.label}　·　${locLink(s.town)}</small>
- <h2>${s.name}<span>${levels}</span></h2>
+ <h2>${s.no===20?'四天王与渡':s.name}<span>${levels}</span></h2>
  </div>
- <button data-clear-stage="${s.no}" class="clearStage" aria-pressed="${stageProgress.completed.includes(s.no)}">${ic('circle-check',17)}<span>${stageProgress.completed.includes(s.no)?'已通过':'标记通过'}</span></button>
+ <div class="stageActions"><button data-clear-stage="${s.no}" class="clearStage" aria-pressed="${done}">${ic('circle-check',17)}<span>${done?'已通过':'标记通过'}</span></button>
+ ${next?`<a class="nextNow" href="#stages/${next.no}" aria-label="下一段 · ${next.name}">下一段 ${ic('arrow-right',14)}</a>`:''}</div>
  </div>
+ ${switcher}
+ <div class="lineup"><button class="faceLink" data-detail="battle/${b.id}" aria-label="${b.name}的对战资料">${b.coach?coachFace(b):sprite(b.team[0].id,52)}</button>
+ <div>${roster(b)}</div><button class="seeTeam link" data-detail="battle/${b.id}">查看招式${ic('chevron-right',15)}</button></div>
+ ${!league&&also.length?`<div class="linkFights">同阶段对战 ${also.map(other=>`<button class="link" data-detail="battle/${other.id}">${other.name} · ${other.badge} ${ic('arrow-right',14)}</button>`).join('')}</div>`:''}
+ <p class="planTip">${ic('swords',19)}<span>${tip}</span></p>
+ <details class="routeFold" ${compact?'':'open'}><summary>前往路线与资料来源</summary>
  <p class="routeInfo">${s.path}</p>
- <div class="lineup"><button class="faceLink" data-detail="battle/${b.id}" aria-label="${b.name}的对战资料">${stageFace(s)}</button>
- <div>${roster(b)}</div><button class="seeTeam link" data-detail="battle/${s.battle}">查看招式${ic('chevron-right',15)}</button></div>
- ${also.length?`<div class="linkFights">同阶段对战 ${also.map(other=>`<button class="link" data-detail="battle/${other.id}">${other.name} · ${other.badge} ${ic('arrow-right',14)}</button>`).join('')}</div>`:''}
- <p class="planTip">${ic('swords',19)}<span>${s.tip}</span></p>
  ${extraScript(s.no)}
  <div class="phaseRefs">${gameMark()}${external(b.sources[0].url,b.sources[0].url.includes('bilibili')?'战斗原片':'图文攻略')}${external(bonus[s.extra-1].url,'沁竹成书 · 参考')}
- <details><summary>流程依据 ${ic('chevron-down',14)}</summary><div>${s.episodes.map(i=>external(story[i-1].url,'70 君 · 第 '+i+' 集')).join('')} <a href="#sources">全部来源</a></div></details></div></article>`;
+ <details><summary>流程依据 ${ic('chevron-down',14)}</summary><div>${s.episodes.map(i=>external(story[i-1].url,'70 君 · 第 '+i+' 集')).join('')} <a href="#sources">全部来源</a></div></details></div></details></article>`;
 }
 function stagePicker(s){
  const route=stageList(s.part);
@@ -232,15 +308,32 @@ function drawStages(){
  bindStagePicker();
  $('#stageTabs').onclick=e=>{
   let b=e.target.closest('[data-prep]');if(!b)return;
-  stageProgress.tab=b.dataset.prep;resetStageFilters();renderStagePane();if($('#stageTabs').getBoundingClientRect().top<1) $('.prepCard').scrollIntoView();
+  stageProgress.tab=b.dataset.prep;resetStageFilters();renderStagePane();if($('#stageTabs').getBoundingClientRect().top<1) $(matchMedia('(max-width:680px)').matches?'.stageRight':'.prepCard').scrollIntoView();
  };
+ bindCheckpoint(s);
+ renderStagePane();
+}
+function bindCheckpoint(s){
+ for(const mon of $$('.checkpoint .roster button')){
+  const label=$('b',mon).textContent+' '+($('small',mon)?.textContent||'');
+  mon.setAttribute('aria-label',label);
+  mon.title=label;
+ }
+ for(const control of $$('.leaguePick [data-fight]')){
+  control.onclick=()=>{
+   const id=+control.dataset.fight,expanded=$('.routeFold').open;
+   $('.checkpoint').outerHTML=stageHeading(s,id);
+   $('.routeFold').open=expanded;
+   bindCheckpoint(s);
+   $('.leaguePick [aria-pressed=true]').focus({preventScroll:true});
+  };
+ }
  $('[data-clear-stage]').onclick=e=>{
   const b=e.currentTarget,n=s.no,done=stageProgress.completed,checked=done.includes(n);
   stageProgress.completed=checked?done.filter(i=>i!==n):[...done,n];write('ss-cleared',stageProgress.completed);
   b.setAttribute('aria-pressed',!checked);$('span',b).textContent=checked?'标记通过':'已通过';
   $('.journey').outerHTML=stagePicker(s);bindStagePicker();
  };
- renderStagePane();
 }
 function bindStagePicker(){
  const rail=$('.stageRail'),sel=$('.railStop[aria-current=step]');
@@ -272,7 +365,9 @@ function counterMoves(id,r){
   let how=level?(src===id?'':dex[src-1].name+' ')+(level===1?'初始招式':'Lv. '+level):'';
   if(!how&&code&&compat[id].includes(code)&&r.machines.has(name))how=code;
   if(!how)return '';
-  return `<button data-detail="move/${skill.id}">${name} <small>${how}</small></button>`;
+  const ceiling=Math.max(...battles[stageOf(stageProgress.current).battle].team.map(m=>m.lv));
+  const high=level>ceiling;
+  return `<button data-detail="move/${skill.id}">${name} <small>${how}${high?' · 高于对手等级':''}</small></button>`;
  }).join('');
  return refs?`<div class="tmList counterMoves">${refs}</div>`:'';
 }

@@ -11,6 +11,13 @@
 - [烟墨异色问答](https://ivylyx.github.io/absolute-soulsilver-wiki/#guide/quiz)按 1.0 脚本提供 2,737 条答题路径，可反查 189 种异色宝可梦。问答后进入野生战，建议先存档并准备精灵球。
 - 按 `/` 搜索全站。进度、明暗模式和地图偏好保存在本地浏览器。
 
+## 实用入口
+
+- [阿速战前分布](https://ivylyx.github.io/absolute-soulsilver-wiki/#atlas/before/1) 只列该阶段或此前有记录的直接获取途径。地图和图鉴共用本次浏览时选择的进度，随时可切回全部。选择「阶段备战 → 可得精灵 → 培养路线」查进化。
+- [烟墨市的伊布](https://ivylyx.github.io/absolute-soulsilver-wiki/#atlas/place/6/133) 可从地图先搜精灵、再选地点。弹窗置顶获取条件，右上角复制链接会保留目标精灵。[查伊布的全部答题路径](https://ivylyx.github.io/absolute-soulsilver-wiki/#guide/quiz/133)。
+- [改版图鉴](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex) 选「+ 对比」后再搜第二只，可同时查看两种宝可梦的默认形态。全站搜索支持 TM、HM、编号、常见道具旧称、特殊形态及训练家编号。输入「训练家 155」可直接找到对应队伍。
+- 手机上可双指缩放地图，轻触密集点位后选择地点。详情顶部可跳到获取途径、招式等章节。使用左上角返回箭头可回到上一条记录。
+
 ## 来源与用途
 
 - 优先使用 [fevwind 上传的 The End 1.0 游戏文件](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources/qq/4)。群文件无公开直链，站内列出文件名、日期、所在目录与 SHA-256，并链接[作者版本发布帖](https://tieba.baidu.com/p/5199329935)。用 [pret 的心金魂银工程](https://github.com/pret/pokeheartgold)核对数据结构和指令含义。游戏数据与早期文档冲突时，采用对应版本的游戏表或脚本，差异及疑似问题在核对页列出。

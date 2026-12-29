@@ -54,7 +54,7 @@ const empty=(msg='没有找到相关结果，试试其他关键词。')=>`<div c
 const searchBox=(id,placeholder)=>`<label class="field">${ic('search')}<input id="${id}" placeholder="${placeholder}" aria-label="${placeholder}" type="search" autocomplete="off" spellcheck="false"></label>`;
 const pick=(id,arr)=>`<select id="${id}" aria-label="${arr[0]}">${arr.map((s,i)=>`<option value="${i?s:''}">${s}</option>`).join('')}</select>`;
 const layerNames=['城镇','道路','特殊地点','地点名称','连接路线'];
-const state={method:'',overlay:read('ss-monmarks',true),original:read('ss-original',false),page:'',region:0,query:'',kind:-1,zoom:1,x:0,y:0,layers:[true,true,true,true,true],done:read('guide-progress',[])};
+const state={limit:0,method:'',overlay:read('ss-monmarks',true),original:read('ss-original',false),page:'',region:0,query:'',kind:-1,zoom:1,x:0,y:0,layers:[true,true,true,true,true],done:read('guide-progress',[])};
 const main=$('#main'),detail=$('#details'),search=$('#search');
 const themes=()=>document.documentElement.dataset.theme==='dark';
 function header(){
@@ -69,39 +69,76 @@ function header(){
  <button class="theme" aria-label="切换明暗主题" title="切换明暗主题" data-action="theme">${ic(themes()?'sun':'moon',20)}</button></div></div>`;
 }
 function render(){
- let [tab,kind,id,sub]=location.hash.slice(1).split('/');
+ let [tab,kind,id,sub,focus]=location.hash.slice(1).split('/');
+ const focusedId=tab==='stages'?focus:sub;
  const last=stageProgress.current;
  let stage;
  if(tab==='stages'){
    stage=prepHash(kind);kind=id;id=sub;
    if(!location.hash.startsWith('#stages/'+stage.no))history.replaceState(null,'','#stages/'+stage.no);
  }
- if(tab==='original'){tab='atlas';state.original=true;write('ss-original',true);state.page=''}
- if(tab==='illustrated'){tab='atlas';state.original=false;write('ss-original',false);state.page=''}
+ if(tab==='original'||tab==='illustrated'){
+   const original=tab==='original';
+   if(state.original!==original){state.page='';state.original=original;write('ss-original',original)}
+   tab='atlas';
+ }
  if(!Object.hasOwn(pages,tab))tab='atlas';
+ state.catchId=kind==='place'&&wildIndex[+id]?.some(e=>e.pokemon.includes(+focusedId))?+focusedId:0;
+ const sharedMap=tab==='atlas'&&kind==='before'&&stageOf(+id);
+ if(sharedMap&&(state.page!=='atlas'||state.limit!==sharedMap.no)){
+  state.limit=sharedMap.no;state.method='';state.kind=-1;state.query='';state.region=0;
+  state.layers=state.layers.map(()=>true);state.page='';
+ }
  const diff=state.page!==tab||!!stage&&last!==stage.no;
- if(diff||(tab==='guide'&&(!id||!kind)&&!detail.open)){
-   state.page=tab;document.body.classList.remove('zoomview');
+ const guideView=tab==='guide'?(['training','quiz'].includes(kind)?kind:'story'):'';
+ if(diff||tab==='guide'&&!detail.open&&(!kind||['quiz','training'].includes(kind))&&state.guideView!==guideView){
+   state.guideView=guideView;
+   state.page=tab;document.body.dataset.page=tab;document.body.classList.remove('zoomview');
    header();
    const [t,,k,d]=pages[tab];document.title=(stage?stage.name+'战前 · ':'')+t+' · 绝对魂银 The End 1.0';
    $('#title').textContent=t;$('#kicker').textContent=k;$('#tagline').textContent=d;
+   $('.resumeGuide')?.remove();if(tab==='atlas')$('.intro').insertAdjacentHTML('beforeend',resumeGuide());
    ({atlas:drawAtlas,dex:drawDex,stages:drawStages,battles:drawBattles,skills:drawMoves,items:drawItems,guide:drawGuide,sources:drawSources,checks:drawChecks,trainers:drawTrainers})[tab]();
    window.scrollTo(0,0);
  }
  if(search.open)search.close();
+ if(tab==='guide'&&kind==='quiz'&&$('#a0')&&!detail.open){
+  if(dex[+id-1]){$('#q').value=dex[+id-1].name;$('#q').oninput()}
+  else if(state.quizEntry&&state.quizEntry!==id){$('#q').value='';$('#q').oninput()}
+  state.quizEntry=id;
+ }
  if(kind&&/^\d+$/.test(id)&&showDetail(kind,+id))return;
  if(detail.open)detail.close();
+ if(history.state?.lookup && returningToLookup)globalSearch(history.state.lookup);
+ returningToLookup=false;
 }
 const activePageHash=()=>'#'+state.page+(state.page==='stages'?'/'+stageProgress.current:'');
+let returningToLookup=false;
 function openEntry(path){
- if(search.open)search.close();
- let hash=activePageHash()+'/'+path;
+ const wasSearch=search.open;
+ if(wasSearch){
+  history.replaceState({...history.state,lookup:$('#everything').value},'',location.href);
+  search.close();
+ }
+ if(path.startsWith('place/')){
+  const placeId=+path.split('/')[1];
+  const species=detail.open&&location.hash.match(/\/pokemon\/(\d+)$/);
+  const target=species?+species[1]:!detail.open&&state.page==='atlas'&&!wasSearch?state.exact?.id:0;
+  if(target&&wildIndex[placeId]?.some(e=>e.pokemon.includes(target)))path+='/'+target;
+ }
+ const hash=activePageHash()+'/'+path;
+ if(location.hash===hash)return;
+ if(detail.open)stashDetail();
  const base=history.state?.base||(detail.open?activePageHash():location.hash||'#atlas');
- if(location.hash===hash)render();
- else {history.pushState({layer:true,base:base},'',hash);render()}
+ history.pushState({layer:true,base,lookupParent:wasSearch,term:wasSearch?$('#everything').value:'',depth:(history.state?.depth||0)+1},'',hash);
+ render();
 }
-function closeEntry(){
- if(detail.open){history.replaceState(null,'',history.state?.base||activePageHash());detail.close()}
+function closeEntry(navigate=false){
+ if(!detail.open)return;
+ const h=history.state;
+ detail.close();
+ if(!navigate&&h?.depth&&h.depth<history.length&&h.depth>1){history.go(-h.depth);return}
+ history.replaceState(null,'',h?.base||activePageHash());
 }
 function zoomReset(){state.zoom=1;state.x=state.y=0}
 const mapSource='https://github.com/stef-timmermans/poke-router-hgss/blob/main/src/images/jhoto-kanto-map.png';
@@ -112,6 +149,10 @@ const methodGroup={野外:'野外',水域:'水域',捕虫:'野外',定点:'定�
 const previewIds={0:155,1:151,2:133,3:255,4:7,6:447,7:214,8:246,9:213,11:7,13:158,15:280,16:132,18:37,19:241,20:431,23:390,25:258,26:227,27:172,28:245,30:92,31:371,32:244,33:250,34:123,36:4,37:130,38:215,39:148,40:493,41:131,42:79,43:1,44:249,46:39,47:146,54:379,57:485,65:431,69:319,70:113,71:416,78:369,80:63,82:162,83:370,85:25,86:488,88:150,89:377,90:145,91:144,93:491};
 // 从优先点开始避让相邻图标。所有地点仍可用右侧列表或地图点位查询。
 const priorities=[[0,44,33,37,39,2,47,34,20,31,8,41,28,26,9,18,3,43,15,36,6,4,25,13,30],[85,88,90,91,93,57,70,86,83,65,54,71,78,80,82,69,89]];
+function mapAddress(){
+ const base=location.hash.match(/^#(original|illustrated)(?:\/|$)/)?.[0].split('/')[0]||'#atlas';
+ return base+(state.limit?'/before/'+state.limit:'');
+}
 function drawAtlas(){
  main.innerHTML=`<div class="layout">
  <section class="card mapbox ${state.original?'original':''}"><div class="maphead">
@@ -124,22 +165,29 @@ function drawAtlas(){
  <div class="legend"><label class="showSprites"><input type="checkbox" id="overlay" ${state.overlay?'checked':''}><i></i>精灵分布</label><div id="mapKey"></div></div>
  </section>
  <section class="card directory"><div class="dirhead"><h2>${ball(20)}地点与分布</h2><span id="count"></span></div>
- ${searchBox('locq','搜宝可梦、地点或道路编号')}
+ ${searchBox('locq','搜精灵、地点、道具或 TM 编号')}
+ <div class="mapProgress">${mapLimitSelect()}</div>
  <div id="kinds"><select aria-label="地点类型" id="locKind">${['全部地点',...kinds].map((n,i)=>`<option value="${i-1}" ${state.kind===i-1?'selected':''}>${n}</option>`).join('')}</select>
  <select aria-label="获取方式" id="method">${['全部方式','野外','水域','定点','领取','问答'].map((n,i)=>`<option value="${i?n:''}" ${state.method===n?'selected':''}>${n==='领取'?'领取与交换':n==='水域'?'水域与钓鱼':n==='野外'?'野外与捕虫':n}</option>`).join('')}</select></div>
  <div id="list"></div></section></div>
  <div class="mapnote">${ic('info',15)}<span>${state.original?`底图取自 ${external(mapSource,'HGSS 像素拼图')}，按 1.0 飞翔实况对位。`:'绘制地图按原版地理示意。'}图标代表该地的一种宝可梦，点击可查全部记录与条件。未收录的地点仍可能有其他遭遇。 <a href="#sources">资料来源 ↗</a></span></div>
  ${spotlights()}`;
  let input=$('#locq');input.value=state.query;
+ $('#mapLimit').onchange=e=>{state.limit=+e.target.value;history.replaceState(null,'',mapAddress());zoomReset();listPlaces(true);applyTransform()};
  input.oninput=()=>{state.query=input.value;zoomReset();listPlaces(true);applyTransform()};
- input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#list .placeRow')?.click()};
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#list [data-direct],#list .placeRow')?.click()};
  $('#layers').onchange=e=>{state.layers[e.target.dataset.layer]=e.target.checked;updateLayers()};
  $('#overlay').onchange=e=>{state.overlay=e.target.checked;write('ss-monmarks',state.overlay);positionMarkers()};
  $('#locKind').onchange=e=>{state.kind=+e.target.value;listPlaces(true)};
  $('#method').onchange=e=>{state.method=e.target.value;listPlaces(true)};
  zoomReset();drawRegion();mapGestures();
 }
-const isPlaceMatch=(p,q)=>!q||[p.name,p.name.replace('号',''),...p.aliases].some(n=>norm(n).includes(q));
+const isPlaceMatch=(p,q)=>{
+ if(!q)return true;
+ const key=roadKey(q);
+ if(/^\d+号道路$/.test(key))return p.name===key;
+ return [p.name,p.name.replace('号',''),...p.aliases].some(n=>norm(n).includes(key));
+};
 const frameUrl=f=>src.video+'?p='+f.p+'&t='+f.t;
 const framePath=f=>'./assets/map/'+f.file+'.png';
 function bestFrame(p){
@@ -202,13 +250,13 @@ function drawRegion(){
 }
 function encounterList(p){
  const q=norm(state.query),byName=!state.exact&&isPlaceMatch(p,q);
- const rows=wildIndex[p.id].filter(e=>!state.method||methodGroup[e.method]===state.method);
+ const rows=wildIndex[p.id].filter(e=>(!state.limit||e.before>0&&e.before<=state.limit)&&(!state.method||methodGroup[e.method]===state.method));
  const ids=wildIds(rows).filter(id=>{
   const m=dex[id-1];return byName||(state.exact?state.exact.id===id:[m.name,m.alias,m.en].some(n=>norm(n).includes(q))||q===pad(id));
  });
  const i=ids.indexOf(previewIds[p.id]);
  if(i>0)ids.unshift(...ids.splice(i,1));
- return {p,ids,rows,match:(state.kind<0||p.type===state.kind)&&(!!ids.length||(!state.method&&byName))};
+ return {p,ids,rows,match:(state.kind<0||p.type===state.kind)&&(!!ids.length||(!state.method&&!state.limit&&byName))};
 }
 function updateLayers(){
  let s=$('#stage');
@@ -224,7 +272,7 @@ function positionMarkers(){
  if(!state.found)return;
  const v=$('#view'),w=v.clientWidth,h=v.clientHeight,z=state.zoom;
  const narrow=w<520,sz=narrow?31:w<680?38:44;
- const query=norm(state.query),filtered=!!query||!!state.method||state.kind!==-1;
+ const query=norm(state.query),filtered=!!query||!!state.method||!!state.limit||state.kind!==-1;
  const pins=$$('[data-pin]:not([hidden])').map(el=>{
   const {p,ids}=state.found[+el.dataset.pin];
   const [fx,fy]=state.original?gameXY(p):[p.x/480,p.y/288];
@@ -271,19 +319,21 @@ function positionMarkers(){
 }
 function listPlaces(auto=false){
  const needle=norm(state.query);
- state.exact=needle&&dex.find(m=>[m.name,m.alias,m.en].some(n=>norm(n)===needle));
+ state.exact=needle&&dex.find(m=>[m.name,m.alias,m.en,pad(m.id)].some(n=>norm(n)===needle));
  state.found=places.map(encounterList);
  const all=state.found.filter(v=>v.match),matches=all.filter(v=>v.p.region===state.region);
  if(auto&&all.length&&!matches.length){state.region=1-state.region;zoomReset();drawRegion();return}
  const query=norm(state.query);
  const other=all.length-matches.length;
- matches.sort((u,v)=>Number(!!v.ids.length)-Number(!!u.ids.length));
- const cross=(query||state.method)&&other?`<button class="crossRegion" data-cross="${1-state.region}">${regions[1-state.region]}也有 ${other} 处记录 ${ic('arrow-right',15)}</button>`:'';
+ matches.sort((u,v)=>state.exact?earliestSite(u)-earliestSite(v):Number(!!v.ids.length)-Number(!!u.ids.length));
+ const cross=(query||state.method||state.limit)&&other?`<button class="crossRegion" data-cross="${1-state.region}">${regions[1-state.region]}也有 ${other} 处记录 ${ic('arrow-right',15)}</button>`:'';
  $('#count').textContent=matches.length+' 地点 · '+unique(matches.flatMap(v=>v.ids)).length+' 种';
- $('#list').innerHTML=cross+(matches.length?matches.map(({p,ids,rows})=>{
-  const sub=ids.length?`<span class="miniRoster">${ids.slice(0,4).map(id=>`<span title="${dex[id-1].name}">${sprite(id,39)}</span>`).join('')}${query&&ids.length===1?`<small>${dex[ids[0]-1].name} · ${unique(rows.filter(e=>e.pokemon.includes(ids[0])).map(e=>e.method)).join(' / ')}</small>`:''}</span>`:'<small>暂无分布记录</small>';
-  return `<button class="placeRow" data-detail="place/${p.id}" data-row="${p.id}">${thumb(p)}<span class="speciesPreview"><strong>${p.name}</strong>${sub}</span>${ids.length?`<span class="amount">${ids.length} 种</span>`:''}${ic('chevron-right',16)}</button>`;
- }).join(''):empty('本地区暂无匹配的分布记录。')+'<button class="clear" data-action="clear">重置筛选</button>');
+ const alternatives=mapAlternatives(query);
+ if(alternatives)$('#count').textContent=$('#mapLimit').value!=='0'?'其他线索':'相关结果';
+ $('#list').innerHTML=alternatives+cross+(matches.length?matches.map(({p,ids,rows})=>{
+  const sub=state.exact&&ids.length===1?mapSiteHint(rows,state.exact.id):ids.length?`<span class="miniRoster">${ids.slice(0,4).map(id=>`<span title="${dex[id-1].name}">${sprite(id,39)}</span>`).join('')}${query&&ids.length===1?`<small>${dex[ids[0]-1].name} · ${unique(rows.filter(e=>e.pokemon.includes(ids[0])).map(e=>e.method)).join(' / ')}</small>`:''}</span>`:'<small>暂无分布记录</small>';
+  return `<button class="placeRow" data-detail="place/${p.id}" data-row="${p.id}">${thumb(p)}<span class="speciesPreview"><strong>${p.name}</strong>${sub}</span>${!state.exact&&ids.length?`<span class="amount">${ids.length} 种</span>`:''}${ic('chevron-right',16)}</button>`;
+ }).join(''):(alternatives?'':empty(state.limit?'这个阶段暂无匹配记录，可切换到全部进度。':'本地区暂无匹配的分布记录。'))+'<button class="clear" data-action="clear">重置筛选</button>');
  $('#list').scrollTop=0;
  updateLayers();
  const focus=(id,on)=>{
@@ -295,13 +345,13 @@ function listPlaces(auto=false){
  });
 }
 function distribution(p){
- const rows=wildIndex[p.id];
- if(!rows.length)return '<div class="sub">尚无可核实的宝可梦分布记录。</div>';
- const focused=state.page==='atlas'&&(norm(state.query)||state.method)?state.found?.[p.id]?.ids:[];
+ const rows=state.page==='atlas'&&state.limit?wildIndex[p.id].filter(e=>e.before&&e.before<=state.limit):wildIndex[p.id];
+ if(!rows.length)return '<div class="sub">'+(state.page==='atlas'&&state.limit?'当前阶段未列出此地的获取记录。':'尚无可核实的宝可梦分布记录。')+'</div>';
+ const focused=state.catchId?[state.catchId]:state.page==='atlas'&&(norm(state.query)||state.method)?state.found?.[p.id]?.ids:[];
  const methods=unique(rows.filter(e=>!e.slots).map(e=>e.method));
- const hit=e=>focused?.length&&e.pokemon.some(id=>focused.includes(id))&&(!state.method||methodGroup[e.method]===state.method);
+ const hit=e=>focused?.length&&e.pokemon.some(id=>focused.includes(id))&&(state.page!=='atlas'||!state.method||methodGroup[e.method]===state.method);
  const grouped=methods.map(m=>({m,arr:rows.filter(e=>!e.slots&&e.method===m).sort((a,b)=>Number(!!hit(b))-Number(!!hit(a)))})).sort((a,b)=>Number(!!hit(b.arr[0]))-Number(!!hit(a.arr[0])));
- return section('宝可梦分布 · '+wildIds(rows).length+' 种',wildGroup(rows.filter(e=>e.slots),e=>!!hit(e))+grouped.map(({m,arr})=>m==='问答'?`<details class="fold" ${arr.some(hit)?'open':''}><summary>烟墨异色问答 · ${wildIds(arr).length} 种</summary><p>Lv. 10 异色野生战，触发后需要捕捉。${gameMark()} · 脚本 #943</p><a class="link" href="#guide/quiz">按选项反查 →</a><div class="obtainIcons">${wildIds(arr).map(id=>`<button class="${focused?.includes(id)?'foundMon':''}" data-detail="pokemon/${id}">${sprite(id,52)}${dex[id-1].name}</button>`).join('')}</div></details>`:`<div class="obtain"><h4>${m==='领取'?'领取与交换':m} <small>${wildIds(arr).length} 种</small></h4>
+ return section('宝可梦分布 · '+wildIds(rows).length+' 种',(state.page==='atlas'&&state.limit?'<div class="sub">仅显示'+stageOf(state.limit).name+'战前的直接获取途径。部分进度按路线推定。</div>':'')+wildGroup(rows.filter(e=>e.slots),e=>!!hit(e))+grouped.map(({m,arr})=>m==='问答'?`<details class="fold" ${arr.some(hit)?'open':''}><summary>烟墨异色问答 · ${wildIds(arr).length} 种</summary><p>Lv. 10 异色野生战，触发后需要捕捉。${gameMark()} · 脚本 #943</p><a class="link" href="#guide/quiz">按选项反查 →</a><div class="obtainIcons">${wildIds(arr).map(id=>`<button class="${focused?.includes(id)?'foundMon':''}" data-detail="pokemon/${id}">${sprite(id,52)}${dex[id-1].name}</button>`).join('')}</div></details>`:`<div class="obtain"><h4>${m==='领取'?'领取与交换':m} <small>${wildIds(arr).length} 种</small></h4>
  ${arr.map(e=>`<div class="obtainRow"><div class="obtainIcons">${e.pokemon.map(id=>`<button class="${hit(e)&&focused.includes(id)?'foundMon':''}" data-detail="pokemon/${id}">${sprite(id,58)}<span>${dex[id-1].name}</span></button>`).join('')}</div><div>${e.note}　${e.items.map(itemLink).join(" ")} ${stageCitations(e)} ${progressTag(e)}</div></div>`).join('')}</div>`).join(''));
 }
 
@@ -345,12 +395,12 @@ const qqFiles={
 };
 const qqLink=k=>`<a class="external" data-detail="qq/${Object.keys(qqFiles).indexOf(k)}" href="#sources/qq/${Object.keys(qqFiles).indexOf(k)}" title="${qqFiles[k][0]}">${k==='game'?'':'群文件 · '}${{game:'1.0 原文件',author:'作者数据',wild:'捕捉地',quiz:'定点闪',teach:'训练与教学'}[k]}${ic('link',13)}</a>`;
 const dataNote=()=>`数据取自 ${gameMark()}。招式变更参考 ${qqLink('author')}，数值按原文件和第四世代数据对比。`;
-const matchDex=(p,q)=>[p.name,p.alias,p.en,pad(p.id),...p.abilities].some(v=>norm(v).includes(q));
-const matchMove=(m,q)=>[m.name,m.alias,m.en,pad(m.id),machineTitle(m.name),...Object.keys(battleMoveIds).filter(n=>battleMoveIds[n]===m.id)].some(v=>norm(v).includes(q));
+const matchDex=(p,q)=>!q||[p.name,p.alias,p.en,pad(p.id),...p.abilities].some(v=>norm(v).includes(q))||matchedForms(p.id,q).length>0;
+const matchMove=(m,q)=>!q||moveKeywords(m).some(v=>norm(v).includes(queryKey(q)));
 const items=unique(events.flatMap(e=>e.items));
 const itemIndex=new Map(items.map(n=>[n,events.filter(e=>e.items.includes(n))]));
 const itemRefs=n=>itemIndex.get(n)||[];
-const itemSample=n=>itemRefs(n).slice(0,3).map(e=>`<div class="row">${locLink(e.place)}${e.scriptRefs?.[n]?gameMark():ref(e)}</div>`).join('')+(itemRefs(n).length>3?`<button data-detail="item/${items.indexOf(n)}" class="link">查看全部 ${itemRefs(n).length} 条</button>`:'');
+const itemSample=n=>inOrder(itemRefs(n)).slice(0,3).map(e=>`<div class="row">${locLink(e.place)}${e.scriptRefs?.[n]?gameMark():ref(e)}</div>`).join('')+(itemRefs(n).length>3?`<button data-detail="item/${items.indexOf(n)}" class="link">查看全部 ${itemRefs(n).length} 条</button>`:'');
 function pageBase(label,filters,tip=''){
  main.innerHTML=`<section class="card filter"><div class="controls">${searchBox('q',label)}${filters}<span id="total"></span></div>${tip?'<div class="sub">'+tip+'</div>':''}</section><div id="results"></div>`;
 }
@@ -364,15 +414,15 @@ const chooseType=()=>choices('typ',['全部属性',...types]);
 const skillLink=m=>`<button class="link" data-detail="move/${m.id}">${m.name}</button>`;
 const displayChange=m=>m.changes.map(v=>`${v.field} ${v.before??'可变'} → ${v.after??'可变'}`).join('　');
 function drawMoves(){
- pageBase('搜索招式名或编号',pick('typ',['全部属性',...types,'???'])+pick('cat',['全部分类','物理','特殊','变化'])+pick('scope',['全部招式','1.0 有调整','有教学或购买记录']),dataNote()+' '+csv('moves','原版招式')+' · <a href="#guide/training">定点教学</a>');
+ pageBase('搜招式、TM 或 HM 编号',pick('typ',['全部属性',...types,'???'])+pick('cat',['全部分类','物理','特殊','变化'])+pick('scope',['全部招式','1.0 有调整','有教学或购买记录']),dataNote()+' '+csv('moves','原版招式')+' · <a href="#guide/training">定点教学</a>');
  watch(q=>{
  const t=$('#typ').value,k=$('#cat').value,n=$('#scope').selectedIndex;
  const arr=skills.filter(m=>matchMove(m,q)&&(!t||t===m.type)&&(!k||m.category===k)&&(!n||(n===1?m.adjusted:trainFor(m).length)));
- return [arr,`<div class="card scroll"><table><thead><tr><th>编号</th><th>招式</th><th>属性</th><th>分类</th><th>威力</th><th>命中</th><th>PP</th><th>1.0 调整</th></tr></thead><tbody>${arr.map(m=>`<tr data-detail="move/${m.id}"><td>#${pad(m.id)}</td><td>${skillLink(m)}</td><td>${pill(m.type)}</td><td>${m.category}</td><td>${m.power??'—'}</td><td>${m.accuracy??'—'}</td><td>${m.pp}</td><td>${displayChange(m)||'—'}</td></tr>`).join('')}</tbody></table></div>`]
+ return [arr,`<div class="card scroll movesTable"><table><thead><tr><th>编号</th><th>招式</th><th>属性</th><th>分类</th><th>威力</th><th>命中</th><th>PP</th><th>1.0 调整</th></tr></thead><tbody>${arr.map(m=>`<tr data-detail="move/${m.id}"><td>#${pad(m.id)} ${machineTitle(m.name)}</td><td>${skillLink(m)}</td><td>${pill(m.type)}</td><td>${m.category}</td><td>${m.power??'—'}</td><td>${m.accuracy??'—'}</td><td>${m.pp}</td><td ${m.changes.length?'':'data-same'}>${displayChange(m)||'—'}</td></tr>`).join('')}</tbody></table></div>`]
  });
 }
 function drawItems(){
- pageBase('搜索道具名称或地点',pick('area',['全部地区','城都','关都']), '按已收录的获取记录整理，点击道具可查看地点、相关进化与原始出处。');
+ pageBase('搜道具、地点或 TM 编号',pick('area',['全部地区','城都','关都']), '按已收录的获取记录整理，点击道具可查看地点、相关进化与原始出处。');
  watch(q=>{
  let arr=items.filter(n=>itemRefs(n).some(e=>(!$('#area').value||regions[byPlace[e.place].region]===$('#area').value)&&(machineMatches(n,q)||isPlaceMatch(byPlace[e.place],q)||norm(e.note).includes(q))));
  return [arr,`<div class="itemgrid">${arr.map(n=>`<div class="card item"><button class="name" data-detail="item/${items.indexOf(n)}">${ic('backpack',20)}${n}${ic('chevron-right')}</button>${itemSample(n)}</div>`).join('')}</div>`]
@@ -453,14 +503,15 @@ function section(n,body){
 const evolutionRow=e=>`<div class="evo">${pLink(e.from)}<span>${e.method}<br>${gameMark()+(e.unchanged?'':' · 改版调整')}</span>${ic('arrow-right',16)}${pLink(e.to)}</div>`;
 const itemLink=n=>`<button class="link" data-detail="item/${items.indexOf(n)}">${ic('backpack',15)}${n}</button>`;
 function record(e,list='place',which){
- return `<div class="record"><div class="chips">${list!=='place'?locLink(e.place):''}${list!=='pokemon'?e.pokemon.map(pLink).join(''):''}${list!=='item'?e.items.map(itemLink).join(''):''}</div><p>${e.note} ${slotInfo(e,which)} ${e.gate||''}　${stageCitations(e,which)} ${progressTag(e)}</p></div>`;
+ const condition=e.gate&&!e.note.includes(e.gate)?e.gate:'';
+ return `<div class="record"><div class="chips">${list!=='place'?locLink(e.place):''}${list!=='pokemon'?e.pokemon.map(pLink).join(''):''}${list!=='item'?e.items.map(itemLink).join(''):''}</div><p>${e.note} ${slotInfo(e,which)} ${condition}　${stageCitations(e,which)} ${progressTag(e)}</p></div>`;
 }
 function showDetail(k,id){
  let title,body='',head='';
  if(k==='place'&&places[id]){
   const p=places[id],a=eventsOf(p),episodes=story.filter(s=>s.places.includes(p.name)),tutors=training.filter(t=>t[0]===p.name);
   title=p.name;head=`${thumb(p)}<div><div class="sub">${regions[p.region]}地区 · ${kinds[p.type]}</div><h2 id="dialogTitle">${title}</h2></div><button data-mapto="${p.id}" class="link">${ic('locate',16)}在地图中查看</button>`;
-  body=`<p>${p.desc}</p><div class="chips">${p.neighbors.map(locLink).join('')}</div>
+  body=placeAnswer(p)+`<p>${p.desc}</p><div class="chips">${p.neighbors.map(locLink).join('')}</div>
    <div class="sub">${p.name==='吉花市'?'本版地名「吉野市」。':''}相邻区域参考 ${external(src.map+(p.region?'Kanto':'Johto'),'原版地理')}，实际通行受剧情限制。</div>`+
    (p.name==='烟墨市'?'<a class="callout" href="#guide/quiz">反查异色问答的 '+quiz.length+' 组答案 →</a>':'')+
    sceneOf(p)+relatedBattles(b=>b.place===p.name,'当地对战')+distribution(p)+
@@ -475,11 +526,11 @@ function showDetail(k,id){
   title=p.name;
   head=`${sprite(id,84)}<div><small>#${pad(id)}　${p.en}</small><h2 id="dialogTitle">${p.name} ${p.types.map(pill).join('')}</h2></div>`;
   body=`<div class="sub">${p.alias?'旧译 '+p.alias+' · ':''}${p.form||''} 特性　${p.abilities.join(' / ')}　${gameMark()}</div>`+
-  statDetail(p)+romStats(p)+formSection(p.id)+relatedBattles(b=>b.team.some(m=>m.id===p.id),'使用它的对手')+
+  quickObtain(p,a)+statDetail(p)+romStats(p)+formSection(p.id)+relatedBattles(b=>b.team.some(m=>m.id===p.id),'使用它的对手')+
   (a.length?`<button class="callout" data-track="${p.id}">${ic('map-pinned',17)} 在分布地图中查看 ${unique(a.map(e=>e.place)).length} 个地点 →</button>`:'')+
   (id===354?`<a class="callout" href="#checks">文件里的招式顺序有倒置，查看核对结果 →</a>`:'')+([137,385,442].includes(id)?`<a class="callout" href="#checks">${id===137?'满金游戏厅的兑换分支有重复':'注意花岩怪和基拉祈共用事件标记的风险'} · 查看文件核对 →</a>`:'')+section('进化条件',ev.map(evolutionRow).join(''))+
-  section('获取地点',recordsFold(a,e=>record(e,'pokemon',id))||'<p class="sub">暂无可核实的分布记录。还可参考进化条件、专题实况或下方问答。</p>')+
-  section('烟墨市异色问答',qa.length?`<p class="sub">${gameMark()} · 脚本 #943 · Lv. 10 异色野生战，建议存档并备好球。按序选择，跳过未出现的问题。</p>${recordsFold(qa,t=>'<p>'+t.slice(0,5).join(' → ')+'</p>',3)}<a class="link" href="#guide/quiz">查看全部组合 →</a>`:'')+
+  section('获取地点',recordsFold(inOrder(a),e=>record(e,'pokemon',id))||'<p class="sub">暂无可核实的分布记录。还可参考进化条件、专题实况或下方问答。</p>')+
+  section('烟墨市异色问答',qa.length?`<p class="sub">${gameMark()} · 脚本 #943 · Lv. 10 异色野生战，建议存档并备好球。按序选择，跳过未出现的问题。</p>${recordsFold(qa,t=>'<p>'+t.slice(0,5).join(' → ')+'</p>',3)}${answerLink(id)}`:'')+
   section('专题实况',bonus.filter(s=>s.title.includes(p.name)).map(s=>external(s.url,s.title)).join('<br>'))+
   section('改版招式提示',p.extraMoves?.length?p.extraMoves.join('　')+' '+qqLink('author'):'')+
   tmLinks(id)+section('升级招式 · The End 1.0',`<div class="sub">${gameMark()} · 按等级排列。</div><div class="learn">${[...(learnset[id]||[])].sort((a,b)=>a[0]-b[0]).map(([l,m])=>`<div><small>Lv. ${l}</small>${skillLink(skills[m-1])}</div>`).join('')}</div>`);
@@ -488,48 +539,29 @@ function showDetail(k,id){
  }else if(k==='battle'&&battles[id]){
   const b=battles[id];title=b.name;head=battleHead(b,true);body=battleBody(b);
  }else if(k==='move'&&skills[id-1]){
-  const m=skills[id-1];title=m.name;
+  const m=skills[id-1];title=m.name;head=`<h2 id="dialogTitle">${m.name}</h2><b class="tm-code">${machineTitle(m.name)}</b>`;
   body=`<div class="row">${pill(m.type)}${m.category}　威力 ${m.power??'—'}　命中 ${m.accuracy??'—'}　PP ${m.pp}</div><p class="sub">#${pad(id)}　${m.en} ${m.alias?' · 旧称 '+m.alias:''}</p>
   <p>${(m.adjusted?displayChange(m):'表内参数与原版一致')+'　'+(m.note||'')}　${gameMark()} ${m.nameSource?external(m.nameSource,'实况招式名'):''} ${csv('move_changelog','历史变更')}</p>`+
-  relatedBattles(b=>b.team.some(t=>t.moves.some(n=>n===m.name||n===m.alias||battleMoveIds[n]===m.id)),'配置或实况中有此招的对手')+
-  section('教学与购买',trainFor(m).map(trainRow).join(''))+section('入手提示',itemRefs(m.name).filter(e=>e.machine).map(e=>record(e,'item',m.name)).join(''))+
-  tmDetail(m)+section('升级可学 · The End 1.0',gameMark()+'<div class="chips">'+(dex.filter(p=>learnset[p.id]?.some(t=>t[1]===id)).map(p=>pLink(p.id)).join('')||'1.0 升级表未收录')+'</div>');
+
+  section('入手提示',inOrder(itemRefs(m.name).filter(e=>e.machine)).map(e=>record(e,'item',m.name)).join(''))+section('教学与购买',trainFor(m).map(trainRow).join(''))+
+  tmDetail(m)+relatedBattles(b=>b.team.some(t=>t.moves.some(n=>n===m.name||n===m.alias||battleMoveIds[n]===m.id)),'配置或实况中有此招的对手')+section('升级可学 · The End 1.0',gameMark()+'<div class="chips">'+(dex.filter(p=>learnset[p.id]?.some(t=>t[1]===id)).map(p=>pLink(p.id)).join('')||'1.0 升级表未收录')+'</div>');
  }else if(k==='item'&&items[id]){
   title=items[id];
-  body=section('获取记录',itemRefs(title).map(e=>record(e,'item',title)).join(''))+
+  body=section('获取记录',inOrder(itemRefs(title)).map(e=>record(e,'item',title)).join(''))+
    section('相关进化',evolutions.filter(e=>e.method.includes(title)).map(evolutionRow).join(''))+
    section('对应招式',skills.filter(m=>m.name===title).map(skillLink).join(''));
  }else if(k==='qq'&&Object.values(qqFiles)[id]){
   const [n,d,description]=Object.values(qqFiles)[id];title=n;
   body=`<p>绝对魂银二群 → 群文件 → 绝对魂银The End 1.0 → ${n}</p><p>上传日期　${d}</p><p>${description}</p>${id===4?gameEvidence+checkLink():''}<p>该文件仅群内可见，暂无公开下载链接。</p><p>${[external(src.first,'作者公开数据帖')+' '+external(src.pre,'君祭转载'),external(src.wild,'公开分布帖'),external('https://tieba.baidu.com/p/5201805086','相关问答帖'),external(src.walk,'相关流程攻略'),external(src.release,'fevwind 版本发布帖')][id]}</p>`;
  }else return false;
- detail.innerHTML=`<div class="dialogbar">${history.state?.layer?'<button class="icon" data-action="back" aria-label="返回">'+ic('arrow-left')+'</button>':''}<span>绝对魂银 · The End 1.0</span><button data-action="close" class="icon" aria-label="关闭">${ic('x',21)}</button></div>
- <div class="inside"><div class="detailhead">${head||'<h2 id="dialogTitle">'+title+'</h2>'}</div>${body}
+ detail.innerHTML=`<div class="dialogbar">${history.state?.layer?'<button class="icon" data-action="back" aria-label="返回">'+ic('arrow-left')+'</button>':''}<span class="layerTitle">${title}</span><button class="icon" aria-label="复制链接" title="复制链接" data-copy-link>${ic('link',18)}</button><button data-action="close" class="icon" aria-label="关闭">${ic('x',21)}</button></div>
+ <div class="inside"><div class="detailhead" autofocus tabindex="-1">${head||'<h2 id="dialogTitle">'+title+'</h2>'}</div>${body}
  <div class="sub bottom">数据按来源整理，部分记录仅注明 The End。 <a href="#sources">资料来源与版本说明 ↗</a></div></div>`;
  if(!detail.open)detail.showModal();
- detail.scrollTop=0;return true;
-}
-function globalSearch(){
- if(detail.open)closeEntry();
- search.innerHTML=`<div class="searchbar">${searchBox('everything','搜索宝可梦、地点、对手、招式或道具')}<button class="icon" data-action="close" aria-label="关闭">${ic('x')}</button></div><div id="matches"></div>`;
- search.showModal();let input=$('#everything');input.focus();
- const result=(k,n,list,renderRow)=>list.length?`<h3>${n} · ${list.length}</h3>${list.slice(0,8).map(v=>`<button data-detail="${k}/${v.id}" class="result">${renderRow(v)}${ic('chevron-right',15)}</button>`).join('')}`:'';
- input.oninput=()=>{
- const q=norm(input.value);
- if(!q){$('#matches').innerHTML='<h3>常用查询</h3><div class="chips">'+[249,133,147,447].map(pLink).join('')+['若叶镇','烟墨市','自然公园','满金市'].map(locLink).join('')+'</div><a href="#guide/quiz" class="callout">烟墨市异色问答 →</a>';return}
- let html=(['bug','异常','冲突','文件','核对','疑似bug','数据核对'].some(n=>n.includes(q))?'<a href="#checks" class="result">文件核对与疑似异常 →</a>':'')+(/^\d+$/.test(q)&&partiesById.has(+q)?`<button class="result" data-detail="trainer/${+q}">训练家 #${+q} · 原始配置</button>`:'')+stageBook.filter(s=>norm(s.town+s.name+s.label+journeys[s.part]).includes(q)).slice(0,4).map(s=>`<a href="#stages/${s.no}" class="result">${ic('flag',16)} ${s.name}战前准备 <small>${s.label} · ${s.town}</small></a>`).join('')+result('place','地点',places.filter(p=>isPlaceMatch(p,q)),p=>thumb(p)+p.name+'<small>'+regions[p.region]+'</small>')+
- result('pokemon','宝可梦',dex.filter(p=>matchDex(p,q)),p=>sprite(p.id,42)+p.name+'<small>#'+pad(p.id)+'</small>')+
- result('battle','关键对战',battles.filter(b=>trainerMatch(b,q)),b=>coachFace(b)+b.name+'<small>'+b.badge+'</small>')+
- result('move','招式',skills.filter(m=>matchMove(m,q)),m=>pill(m.type)+m.name)+
- result('item','道具',items.map((name,id)=>({id,name})).filter(v=>norm(v.name).includes(q)),v=>ic('backpack')+v.name);
- let chapters=story.filter(s=>norm(s.title+s.note).includes(q));
- if(chapters.length)html+='<h3>流程攻略</h3>'+chapters.slice(0,6).map(s=>`<button class="result" data-episode="${s.episode}">${pad(s.episode,2)}　${s.title}${ic('chevron-right')}</button>`).join('');
- $('#matches').innerHTML=html||empty();
- };
- input.oninput();input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#matches button,#matches .result')?.click()};
+ setupDetail(k,id);return true;
 }
 function resetFilters(){
-  state.kind=-1;state.query='';state.method='';$('#locq').value='';$('#locKind').value=-1;$('#method').value='';listPlaces();
+  state.kind=-1;state.query='';state.method='';state.limit=0;$('#mapLimit').value='0';history.replaceState(null,'',mapAddress());$('#locq').value='';$('#locKind').value=-1;$('#method').value='';listPlaces();
 }
 function expandMap(){
  let expanded=document.body.classList.toggle('zoomview'),btn=$('[data-action=expand]');
@@ -559,16 +591,16 @@ document.addEventListener('click',e=>{
    if(detail.open)detail.close();
    if(location.hash===b.hash){render();window.scrollTo(0,0)}
  }
- 
+
  if(d.track){
-  const id=+d.track,p=byPlace[events.find(x=>x.pokemon.includes(id)).place];closeEntry();
-  state.region=p.region;state.kind=-1;state.method='';state.layers=state.layers.map(()=>true);state.query=dex[id-1].name;state.overlay=true;
-  if(state.page!=='atlas'){history.pushState(null,'','#atlas');render()}else drawAtlas();
+  const id=+d.track,p=byPlace[rowsWith(events,id)[0].place];closeEntry(true);
+  state.region=p.region;state.limit=0;state.kind=-1;state.method='';state.layers=state.layers.map(()=>true);state.query=dex[id-1].name;state.overlay=true;
+  if(state.page!=='atlas'){history.pushState(null,'','#atlas');render()}else{history.replaceState(null,'',mapAddress());drawAtlas()}
   $('#view').scrollIntoView({block:'center'});return;
  }
  if(d.mapto){
-   let p=places[d.mapto];closeEntry();state.region=p.region;state.query='';state.kind=-1;state.method='';state.layers[p.type]=true;
-   if(state.page!=='atlas'){history.pushState(null,'','#atlas');render()}else drawAtlas();
+   let p=places[d.mapto];closeEntry(true);state.region=p.region;state.limit=0;state.query='';state.kind=-1;state.method='';state.layers[p.type]=true;
+   if(state.page!=='atlas'){history.pushState(null,'','#atlas');render()}else{history.replaceState(null,'',mapAddress());drawAtlas()}
    state.zoom=1.6;const [xx,yy]=state.original?gameXY(p):[p.x/480,p.y/288];
    state.x=(.5-xx)*(state.original?$('.frame'):$('#view')).clientWidth*1.6;state.y=(.5-yy)*$('#view').clientHeight*1.6;applyTransform();
    $('[data-pin="'+p.id+'"]').classList.add('hit');$('#view').scrollIntoView({block:'center'});return;
@@ -588,20 +620,20 @@ document.addEventListener('click',e=>{
  switch(d.action){
  case 'mode':
   state.original=!state.original;write('ss-original',state.original);
-  history.replaceState(null,'',state.original?'#original':'#illustrated');drawAtlas();
+  history.replaceState(null,'',(state.original?'#original':'#illustrated')+(state.limit?'/before/'+state.limit:''));drawAtlas();
   if(document.body.classList.contains('zoomview')){const btn=$('[data-action=expand]');btn.innerHTML=ic('minimize');btn.title='收起地图';btn.setAttribute('aria-label',btn.title)}
   break;
  case 'clear':resetFilters();break;
  case 'search':globalSearch();break;
  case 'theme':document.documentElement.dataset.theme=themes()?'light':'dark';write('ss-night',themes()?1:0);header();break;
  case 'close':search.open?search.close():closeEntry();break;
- case 'back':history.back();break;
+ case 'back':returningToLookup=!!history.state?.lookupParent;history.back();break;
  case 'layers':$('#layers').hidden=!$('#layers').hidden;b.setAttribute('aria-expanded',!$('#layers').hidden);break;
  case 'expand':expandMap();break;
  case 'plus':zoomAt(1.4);break;
  case 'minus':zoomAt(1/1.4);break;
  case 'locate':zoomReset();applyTransform();break;
- case 'resetQuiz':drawGuide();break;
+ case 'resetQuiz':history.replaceState(null,'','#guide/quiz');state.quizEntry=undefined;drawGuide();break;
  }
 });
 document.addEventListener('change',e=>{
@@ -610,7 +642,7 @@ document.addEventListener('change',e=>{
  write('guide-progress',state.done);$('#q').oninput()}
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.matches('input,select,textarea')){e.preventDefault();globalSearch()}
+ if(e.key==='/'&&!document.querySelector('dialog[open]')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.matches('input,select,textarea')){e.preventDefault();globalSearch()}
  if(e.key==='Escape'&&!detail.open&&!search.open){
  if($('#more')?.open)$('#more').open=false;
  else if($('#layers')&&!$('#layers').hidden)$('.layer-toggle').click();

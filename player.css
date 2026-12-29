@@ -1,0 +1,119 @@
+/* 手机查资料时，常用操作始终放在内容上方。 */
+:root:not([data-theme=dark]){--sub:#556780;--blue:#205dcc}
+.resumeGuide,.mapProgress,.mapProgress label,.extraHit,.siteHint,.jumpRow,.answerSequence,.targetCatch>div:first-child,.targetCatch button.foundMon,.quickLinks a,.quickFind,.otherSearch,.quickLink{display:flex;align-items:center;gap:7px}
+.resumeGuide{font-size:13px;border:1px solid #abd5ff66;background:#102754bc;color:white;line-height:1.4;padding:7px 13px;border-radius:9px;margin-top:13px;white-space:nowrap}
+.resumeGuide:hover{background:#234884;text-decoration:none}
+.resumeGuide .ic,.resumeGuide b{color:#b0ddff}
+body[data-page=atlas] .hero{height:clamp(167px,13vw,206px)}
+body[data-page=atlas] .intro h1{margin:3px 0}
+.mapProgress{font-size:13px;margin-top:10px;color:var(--sub);flex:none}
+.mapProgress select{flex:1;min-width:0;font-size:13px;height:35px;background-color:var(--card);padding-inline:9px;color:var(--text)}
+.mapProgress label{gap:4px;font-weight:550;white-space:nowrap}
+.mapProgress button{max-width:32%;line-height:1.4}
+.mapProgress:has(option:checked:not([value="0"])) :is(label,select){color:var(--blue)}
+.mapProgress:has(option:checked:not([value="0"])) select{background-color:var(--soft)}
+.siteHint{font-size:13px;color:var(--text);margin-left:-4px}
+.siteHint small,.extraHit small{font-size:12px;color:var(--sub);display:block}
+.extraHit{gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);text-align:left;width:100%;font-size:14px}
+.extraHit>.ic{color:var(--blue)}
+.extraHit .ic:last-child{margin-left:auto}
+div.extraHit{font-size:13px;color:var(--sub)}
+.otherSearch{font-size:13px;padding:12px 3px;overflow-wrap:anywhere}
+#matches .result{font-size:14px;min-height:46px;text-align:left}
+#matches .result small{font-size:12px;color:var(--sub)}
+.bestHits,.quickLink{background:var(--hover);padding:3px;border-radius:10px;border:1px solid var(--line)}
+#matches .quickLink{padding-inline:12px}
+.quickLinks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 4px}
+.quickLinks a{padding:10px;background:var(--fill);border-radius:9px;font-size:14px}
+.searchMore{font-size:13px;padding:0 0 5px}
+.searchMore summary{padding:9px}
+#details{width:min(658px,96%);max-height:89dvh}
+#details .dialogbar{flex-wrap:wrap;gap:0 6px;padding:7px 16px}
+#details .dialogbar:has(.jumpRow){padding-bottom:0}
+.dialogbar .layerTitle{font-size:15px;color:var(--text);font-weight:650;flex:1;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;min-width:0}
+.dialogbar .icon{display:grid;place-items:center;margin-left:0!important;height:38px;width:38px}
+.jumpRow{width:100%;overflow-x:auto;scrollbar-width:none;gap:14px}
+.jumpRow button{flex:none;font-size:14px;color:var(--sub);font-weight:550;min-height:39px;white-space:nowrap;border-bottom:3px solid transparent;padding:0 3px}
+.jumpRow button:hover,.jumpRow button.selected{border-bottom-color:var(--blue);color:var(--blue)}
+.copyDone{position:absolute;right:13px;top:46px;background:var(--text);color:var(--card);border-radius:6px;padding:6px 10px;z-index:2}
+.manualLink{width:100%;padding:6px}
+.quickFind,.targetCatch{background:var(--hover);border:1px solid var(--line);padding:11px 13px;margin:12px 0;border-radius:10px;font-size:14px;line-height:1.7}
+.quickFind{align-items:start}
+.quickFind .ic{color:var(--blue);margin-top:4px}
+.quickFind b{font-size:13px;margin-right:6px}
+.quickFind>div>div{margin-top:4px}
+.targetCatch button.foundMon{padding-right:6px;color:var(--blue);font-weight:650;background:transparent;box-shadow:none}
+.localRoute{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.localRoute>div{margin:5px 0}
+.localRoute small{display:block;color:var(--sub);font-size:12px;line-height:2}
+.answerSequence{margin-block:10px!important;gap:5px;flex-wrap:wrap}
+.answerSequence b{font-size:14px;line-height:28px;min-width:28px;text-align:center;border-radius:8px;color:var(--blue);background:var(--card);border:1px solid var(--line)}
+.answerSequence .ic{color:var(--sub)}
+.tm-code{font-size:13px;color:var(--blue);background:var(--soft);border-radius:5px;padding:3px 6px}
+.tm-code:empty{display:none}
+.movesTable td:last-child{white-space:normal;min-width:170px;overflow-wrap:anywhere}
+@media(max-width:1100px){
+ .movesTable :is(td,th){padding:11px 10px}
+}
+@media(max-width:910px){
+ .movesTable :is(table,tbody){display:block}
+ .movesTable thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .movesTable tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:11px 16px;align-items:center;gap:7px 4px;border-bottom:1px solid var(--line)}
+ .movesTable td{display:block;padding:0;border:none;font-size:13px;white-space:normal}
+ .movesTable td:first-child{font-size:12px;color:var(--sub);grid-column:2;text-align:right}
+ .movesTable td:nth-child(2){grid-row:1;grid-column:1;font-weight:650;font-size:15px}
+ .movesTable td:nth-child(3){grid-column:3;grid-row:1;justify-self:end;padding-right:35px}
+ .movesTable td:nth-child(4){grid-column:3;grid-row:1;justify-self:end}
+ .movesTable td:nth-child(5):before{content:'威力 '}
+ .movesTable td:nth-child(6):before{content:'命中 '}
+ .movesTable td:nth-child(7):before{content:'PP '}
+ .movesTable td:before{color:var(--sub)}
+ .movesTable td:last-child{grid-column:1/-1;font-size:13px;color:var(--sub);min-width:0}
+ .movesTable td:last-child:not([data-same]):before{content:'调整　';color:var(--blue)}
+ .movesTable td[data-same]{display:none}
+}
+@media(max-width:760px){
+ body[data-page=atlas] .hero{height:124px}
+ body[data-page=atlas] .intro h1{font-size:24px;margin:4px 0}
+ body[data-page=atlas] .intro p{display:none}
+ .resumeGuide{font-size:13px;gap:6px;padding:8px 10px;margin-top:4px}
+ .mapProgress select,#kinds select{height:38px}
+ #search{margin-top:max(10px,env(safe-area-inset-top));max-height:85dvh}
+ .field input{font-size:16px}
+ .field input::placeholder{font-size:14px}
+ .searchbar{padding:10px 12px}
+ #matches{padding:10px 12px 15px}
+ .quickLinks a{font-size:13px}
+ #details{width:100%;max-height:95dvh;margin-bottom:0;border-radius:17px 17px 0 0}
+ #details .inside{padding:12px 15px max(28px,env(safe-area-inset-bottom))}
+ #details .dialogbar{padding:5px 12px}
+ #details .detailhead>.sprite{width:65px;height:65px}
+ .jumpRow{gap:3px;justify-content:space-around}
+ .jumpRow button{font-size:13px;min-height:39px;min-width:37px;padding:0 1px}
+ .quickFind,.targetCatch{padding:9px 11px}
+ .quickFind .link{vertical-align:baseline}
+ .detailhead h2{font-size:20px}
+ .localRoute small a{padding-block:3px}
+ .obtainRow button,.tmList button{min-height:34px}
+}
+@media(max-width:375px){
+ .jumpRow button{min-width:33px}
+ .jumpRow{gap:1px}
+ .movesTable tr{padding-inline:12px}
+ .resSite,.extraHit{overflow-wrap:anywhere}
+}
+
+
+#details .jumpRow button:last-child{margin-left:0}
+.dialogbar .jumpRow{justify-content:flex-start;gap:18px}
+#details .detailhead:focus{outline:none}
+#details .detailhead h2{line-height:1.4}
+@media(max-width:650px){
+ .dialogbar .jumpRow{gap:0;justify-content:space-between}
+ .dialogbar .jumpRow button{padding-inline:4px}
+ .dialogbar .jumpRow button:first-child:nth-last-child(-n+4)~button{flex:1}
+}
+
+.localRoute .external{display:inline-flex;align-items:center;margin:0 5px 0 0}
+.resMap{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.jumpRow button:focus-visible{outline-offset:-3px}

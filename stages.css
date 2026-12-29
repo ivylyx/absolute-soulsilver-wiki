@@ -213,3 +213,76 @@ a.phaseHint{color:var(--blue)}
 .counterMoves button{color:var(--blue);padding:3px 7px}
 .counterMoves small{margin-left:3px}
 .stageRight .counter h3{line-height:1.45}
+
+/* 同一阶段的连战、路线和进度 */
+.stageActions{display:grid;justify-items:end;flex:none}
+.nextNow{display:none}
+.clearStage[aria-pressed=true]+.nextNow{display:flex;gap:4px;align-items:center;font-size:13px;padding:5px 0 0}
+.leaguePick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--fill);padding:4px;border-radius:10px;gap:3px;margin:10px 0}
+.leaguePick button{font-weight:600;font-size:14px;padding:8px 0;color:var(--sub);border-radius:7px}
+.leaguePick small{font-size:12px;margin-right:6px;font-weight:400}
+.leaguePick button:is([aria-pressed=true],:hover){background:var(--card);box-shadow:0 1px 5px #1525411a;color:var(--blue)}
+.routeFold{margin-top:10px;padding:0}
+.routeFold .phaseRefs details{padding:0}
+.routeFold>summary,.resHint summary{cursor:pointer;font-size:13px;color:var(--blue)}
+.routeFold .routeInfo{margin:6px 0 0}
+.altRoute{padding:4px 0}
+.altRoute+.altRoute{border-top:1px solid var(--line)}
+.resHint{padding:18px 9px;text-align:center;font-size:14px;color:var(--sub);line-height:1.9}
+.resHint>.link{display:inline-flex;align-items:center;padding:4px}
+.resHint details{margin-top:5px}
+.resHint summary{font-size:14px}
+@media(max-width:680px){
+ body:is([data-page=stages],:has(.stageLayout)) .hero{height:64px}
+ body:is([data-page=stages],:has(.stageLayout)) .hero :is(.kicker,#tagline){display:none}
+ body:is([data-page=stages],:has(.stageLayout)) .hero h1{font-size:22px;line-height:1.25;margin:0}
+ body:is([data-page=stages],:has(.stageLayout)) main{padding-top:9px}
+ .prepBar{margin-bottom:7px}
+ .journey{padding:7px 9px;margin-bottom:8px}
+ .journeyParts{padding:2px}
+ .journeyParts a{padding:5px 0}
+ .phaseProgress{margin:5px 2px;font-size:12px}
+ #stageSelect{height:35px;font-size:14px}
+ .tripInfo{font-size:12px;line-height:1.45;margin-top:5px}
+ .checkpoint{padding-block:9px 7px}
+ .checkpointTop h2{font-size:19px;margin:1px 0}
+ .checkpointTop h2 span{font-size:13px}
+ .routeFold{margin:5px 0 0}
+ .routeFold>summary{padding:3px 0}
+ .routeFold .routeInfo{font-size:13px;line-height:1.6}
+ .stageRight .lineup{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;margin:5px 0}
+ .stageRight .lineup .roster,.stageRight .lineup .roster:has(button:nth-child(6)){grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+ .stageRight .lineup .roster button,.stageRight .lineup .roster:has(button:nth-child(6)) button{display:flex;padding:0}
+ .stageRight .lineup .roster .sprite{max-width:48px}
+ .stageRight .lineup .roster b{display:none}
+ .stageRight .lineup .roster small{font-size:10px;align-self:center!important}
+ .stageRight .lineup .roster:not(:has(button:nth-child(5))){grid-template-columns:repeat(4,minmax(0,1fr))}
+ .stageRight .lineup .roster:not(:has(button:nth-child(5))) b{display:block;font-size:11px}
+ .stageRight .lineup .roster:not(:has(button:nth-child(5))) small{display:none}
+ .seeTeam{grid-column:2;font-size:12px;max-width:69px;line-height:1.65;justify-self:end}
+ .leaguePick{padding:3px;gap:1px;margin:6px 0}
+ .leaguePick button{font-size:13px;padding:6px 0}
+ .leaguePick small{font-size:11px;margin-right:3px}
+ .planTip{padding:7px 9px;line-height:1.55}
+ .linkFights{font-size:12px;margin-bottom:5px}
+ .stageRight{display:grid;grid-template-columns:minmax(0,1fr)}
+ .stageRight .prepCard{display:contents}
+ .stageRight #stageTabs{grid-row:1;padding:7px 14px 0;margin:0 0 8px;border-radius:10px;border:1px solid var(--line);box-shadow:var(--shadow)}
+ .stageRight #stageTabs button{min-width:18%}
+ .stageRight:has([data-prep=plan][aria-pressed=false]) .checkpoint>:not(.checkpointTop){display:none}
+ .stageRight #stagePane{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;box-shadow:var(--shadow)}
+ .stageRight .checkpoint{margin-bottom:8px}
+ .stageRight .resControls{margin-top:0}
+ .stageRight :is(#resQ,#scopeStage,#methodStage){scroll-margin-top:70px}
+ #stageTabs button{padding-bottom:5px}
+ .resControls{margin:9px 0}
+ .planHint{font-size:12px;line-height:1.55}
+}
+@media(max-width:360px){
+ .leaguePick small{display:none}
+ .stageRight .lineup .roster small{font-size:9px}
+ .stageRight .lineup .roster:not(:has(button:nth-child(5))) b{font-size:10px}
+ .checkpointTop h2{font-size:17px}
+ .checkpointTop h2 span{font-size:12px;margin-left:5px}
+ .prepCard,.checkpoint{padding-inline:9px}
+}

@@ -1,0 +1,30 @@
+/* The unzoomed map keeps vertical page scrolling; two fingers zoom the map. */
+@media (any-pointer:coarse) {
+  #view:not(.can-pan) { touch-action:pan-y }
+  #view .zoom button { min-width:32px; min-height:34px; touch-action:manipulation }
+  #view .zoom button:active:not(:disabled) { background:var(--soft); color:var(--blue) }
+  .maphead button { touch-action:manipulation }
+}
+.atlas-picker {
+  position:fixed;
+  inset:auto 0 max(12px,env(safe-area-inset-bottom));
+  margin:0 auto;
+  width:min(420px,calc(100% - 24px));
+  max-height:75dvh;
+  overflow:auto;
+  padding:0 16px 8px;
+}
+.atlas-picker::backdrop { background:#06122b55; backdrop-filter:none }
+.atlas-picker-head,.atlas-option { display:flex; align-items:center }
+.atlas-picker-head { position:sticky; top:0; background:var(--card); justify-content:space-between; min-height:54px; z-index:1 }
+.atlas-picker-head h2 { font-size:17px }
+.atlas-picker-head button { display:grid; place-items:center; width:44px; height:44px; color:var(--sub); margin-right:-10px }
+.atlas-picker-head button:focus:not(:focus-visible) { outline:0 }
+.atlas-option {
+  width:100%; min-height:52px; padding:7px 2px; border-top:1px solid var(--line);
+  gap:10px; text-align:left; touch-action:manipulation;
+}
+.atlas-option .mark { margin-inline:calc((22px - 1em)/2); scale:.83 }
+.atlas-option strong { font-size:15px; font-weight:600; flex:1 }
+.atlas-option small,.atlas-option .ic { color:var(--sub); font-size:13px }
+.atlas-option:is(:active,:focus-visible) { color:var(--blue); background:var(--soft) }

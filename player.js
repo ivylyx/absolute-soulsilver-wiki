@@ -1,0 +1,216 @@
+'use strict';
+// 只规范搜索输入，游戏数据继续用原编号关联。
+const queryAliases=new Map(Object.entries({
+ '剩饭':'吃剩的东西','金属膜':'金属外套','龙之鳞片':'龙鳞','护具':'护身防具','电力增幅器':'电力驱动器','熔岩增幅器':'火力驱动器',
+ '经验分享':'学习装置','经验共享':'学习装置','生命玉':'生命宝珠','专爱围巾':'讲究围巾','专爱头带':'讲究头带','气息腰带':'气势披带','闪光问答':'异色问答'
+}));
+function queryKey(q){
+ const machine=q.match(/^(tm|技能机|招式学习器|学习器|hm|秘传机|秘传学习器|秘籍)0*(\d{1,2})号?$/);
+ if(machine)return (/^(hm|秘)/.test(machine[1])?'hm':'tm')+pad(+machine[2],2);
+ return queryAliases.get(q)||q;
+}
+const roadKey=q=>q.replace(/^(?:道路|路线|route)?(\d+)号?(?:道路|路|路线)$/,'$1号道路').replace(/^(?:道路|路线|route)(\d+)$/,'$1号道路');
+function matchedForms(id,q){
+ const p=dex[id-1];
+ return q?(dexForms[id]||[]).filter(f=>[f.name,f.name+p.name,p.name+f.name,...f.abilities].some(n=>norm(n).includes(q))):[];
+}
+const moveKeywords=m=>[m.name,m.alias,m.en,pad(m.id),machineTitle(m.name),...Object.keys(battleMoveIds).filter(n=>battleMoveIds[n]===m.id)];
+const inOrder=rows=>[...rows].sort((a,b)=>(a.before||99)-(b.before||99)||Number(!!b.documented)-Number(!!a.documented)||Number(!!b.slots)-Number(!!a.slots));
+function playerStage(){
+ const last=stageOf(read('ss-stage',0));
+ return last&&(stageProgress.completed.includes(last.no)?stageOf(last.no+1)||last:last);
+}
+function resumeGuide(){
+ const recent=playerStage(),s=recent||stageOf(1);
+ return `<a class="resumeGuide" href="#stages/${s.no}">${ic('swords',15)}${recent?'继续备战':'从第一馆开始'}<b>${s.name}</b>${ic('arrow-right',15)}</a>`;
+}
+function mapLimitSelect(){
+ const current=playerStage();
+ return `<label for="mapLimit">${ic('flag',14)} 战前可得</label>
+ <select id="mapLimit" aria-label="地图按进度筛选"><option value="0">全部进度</option>${journeys.map((name,i)=>`<optgroup label="${name}">${stageList(i).map(s=>`<option value="${s.no}" ${state.limit===s.no?'selected':''}>${s.label} · ${s.name}前</option>`).join('')}</optgroup>`).join('')}</select>${current?`<button class="link" data-use-stage="${current.no}" title="按上次的备战进度筛选">${current.name}前</button>`:''}`;
+}
+const rowsWith=(rows,id)=>inOrder(rows.filter(e=>e.pokemon.includes(id)));
+const earliestSite=site=>rowsWith(site.rows,state.exact.id)[0]?.before||99;
+const timing=e=>e.before?stageOf(e.before).name+'前'+(e.documented?'':' · 推定'):'进度待核';
+const way=e=>[e.how||e.method,e.time].filter(Boolean).join(' · ');
+function mapSiteHint(rows,id){
+ const a=rowsWith(rows,id),e=a[0];
+ const t=unique(a.filter(r=>r.how===e.how&&r.before===e.before&&r.kind===e.kind&&r.area===e.area&&r.condition===e.condition).flatMap(r=>r.time?.split('、')||[]));
+ return `<span class="siteHint">${sprite(id,37)}<span>${e.how||e.method}${t.length?' · '+(t.length===3?'全天':t.join('、')):''}<small>${timing(e)}</small></span></span>`;
+}
+function mapAlternatives(q){
+ if(!q)return '';
+ const name=queryKey(q),found=state.found.some(v=>v.match);
+ const mon=state.exact;
+ if(mon&&!found)return `<div class="extraHit">${pLink(mon.id)}<span>${state.limit?'当前进度或方式下没有直接获取记录':'没有符合条件的直接获取记录'}，查看图鉴与进化。</span></div>`;
+ if(found)return '';
+ const move=skills.find(m=>[norm(m.name),norm(machineTitle(m.name))].includes(name));
+ const matches=items.filter(n=>machineMatches(n,q)&&n!==move?.name).sort((a,b)=>Number(norm(b)===name)-Number(norm(a)===name));
+ const result=(n,d)=>{
+  const list=inOrder(itemRefs(n)),e=list.find(r=>!state.limit||r.before&&r.before<=state.limit);
+  return `<button class="extraHit" data-detail="${d}" data-direct>${ic(d.startsWith('move')?'zap':'backpack')}<span><b>${machineTitle(n)} ${n}</b><small>${e?e.place+' · '+timing(e):list.length?'本段未收录，请查看其他阶段':'查看招式详情'}</small></span>${ic('chevron-right',16)}</button>`;
+ };
+ const html=(move?result(move.name,'move/'+move.id):'')+matches.slice(0,6).map(n=>result(n,'item/'+items.indexOf(n))).join('');
+ return html+`<button class="link otherSearch" data-wider>${ic('search',15)} 在全站搜索「${esc(state.query.slice(0,18))}」</button>`;
+}
+
+// 查到名字后直接列出最早路线，未标进度的脚本不能排在已知阶段前。
+function quickObtain(p,rows){
+ const e=inOrder(rows)[0];
+ const phase=state.page==='stages'?stageProgress.current:state.limit||playerStage()?.no;
+ const route=phase?prepFor(phase).paths.get(p.id):null;
+ const evolution=evolutions.find(r=>r.to===p.id);
+ if(!e&&!evolution)return '';
+ if(route?.chain.length||!e&&evolution){
+  const origin=route?.origin||evolution.from;
+  const steps=route?.chain.length?route.chain:[evolution];
+  return `<div class="quickFind">${ic('route',17)}<div><b>${route?.chain.length?stageOf(phase).name+'战前可培养':'进化获得'}</b><div>${pLink(origin)} ${steps.map(v=>v.method+' → '+dex[v.to-1].name).join('，')}</div></div></div>`;
+ }
+ const t=unique(rows.filter(r=>r.how&&r.how===e.how&&r.before===e.before&&r.place===e.place&&r.area===e.area&&r.kind===e.kind&&r.condition===e.condition).flatMap(r=>r.time?.split('、')||[]));
+ const note=e.method==='问答'?'一次性异色问答，记得备球':e.slots?[e.area,e.how,t.length===3?'全天':t.join('、'),e.condition,e.gate].filter(Boolean).join(' · '):[e.method,e.choice,e.gate,e.note].filter(Boolean).join(' · ');
+ return `<div class="quickFind">${ic('map-pin',17)}<div><b>${e.before?'最早直接获取':'直接获取线索'}</b> ${progressTag(e)}
+ <div><button class="link" data-detail="place/${byPlace[e.place].id}">${e.place}</button> · ${esc(note)}</div>
+ ${e.method==='问答'?answerPreview(p.id):''}</div></div>`;
+}
+let cachedPrep;
+function prepFor(no){
+ if(no===stageProgress.current&&stageProgress.resources)return stageProgress.resources;
+ if(cachedPrep?.no!==no)cachedPrep={no,...byCheckpoint(no)};
+ return cachedPrep;
+}
+const answerLink=id=>`<a class="link" href="#guide/quiz/${id}">查看${dex[id-1].name}的全部答案 ${ic('arrow-right',14)}</a>`;
+function answerPreview(id){
+ const path=quiz.find(a=>a[5]===id);
+ return path?`<div class="answerSequence">${path.slice(0,5).map(t=>`<b>${t.match(/\d+/)?.[0]||'跳过'}</b>`).join(ic('arrow-right',13))}</div>${answerLink(id)}`:'';
+}
+function placeAnswer(p){
+ if(!state.catchId)return '';
+ const id=state.catchId;
+ const filtered=state.page==='atlas'&&state.exact?.id===id;
+ const a=rowsWith(filtered?state.found[p.id].rows:wildIndex[p.id],id);
+ if(!a.length)return '';
+ return `<section class="targetCatch"><div><button class="foundMon" data-detail="pokemon/${id}">${sprite(id,42)}${dex[id-1].name}</button><b>在这里怎么获得</b></div>
+ ${recordsFold(a,e=>`<div class="localRoute"><b>${way(e)}</b> ${progressTag(e)}
+ <div>${e.slots?[e.area,e.condition,slotInfo(e,id),e.gate].filter(Boolean).join(' · '):esc([e.choice,e.gate,e.note].filter(Boolean).join(' · '))}</div>
+ ${e.method==='问答'?answerPreview(id):''}
+ <small>${stageCitations(e)}</small></div>`,3)}</section>`;
+}
+function stashDetail(){
+ const folds=$$('details',detail).map((el,i)=>el.open?i:-1).filter(i=>i>=0);
+ history.replaceState({...history.state,detailTop:detail.scrollTop,folds},'',location.href);
+}
+const jumps={
+ pokemon:[['种族值','种族值'],['获取地点','获取'],['进化条件','进化'],['升级招式','升级'],['能学的技能机','技能机'],['烟墨市异色问答','问答']],
+ place:[['宝可梦分布','分布'],['道具与事件','道具'],['当地对战','对战'],['地图中的训练家','队伍'],['训练与招式','教学'],['流程提示','流程']],
+ move:[['入手提示','获取'],['教学与购买','教学'],['机器学习','技能机'],['升级可学','升级'],['配置或实况','对手']],
+ battle:[['出场记录','阵容招式'],['应对建议','打法'],['对战出处','来源']]
+};
+function setupDetail(kind,id){
+ const h=history.state;
+ const bar=$('.dialogbar',detail);
+ const parts=$$('.inside>.block',detail);
+ const targets=[];
+ for(const [prefix,label] of jumps[kind]||[]){
+  const el=parts.find(item=>{
+   const title=item.firstElementChild.textContent;
+   return prefix==='机器学习'?/^[TH]M\d/.test(title):title.startsWith(prefix);
+  });
+  if(el)targets.push([el,label]);
+ }
+ if(targets.length>1){
+  bar.insertAdjacentHTML('beforeend',`<div class="jumpRow" role="group" aria-label="快速定位"><button data-jump="-1">概览</button>${targets.map(([,label],i)=>`<button data-jump="${i}">${label}</button>`).join('')}</div>`);
+  const btns=$$('[data-jump]',bar);
+  const top=el=>el.getBoundingClientRect().top-detail.getBoundingClientRect().top+detail.scrollTop-bar.offsetHeight-16;
+  btns.forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.jump;
+   detail.scrollTop=i<0?0:Math.max(0,top(targets[i][0]));
+   btns.forEach(n=>n.classList.toggle('selected',n===b));
+  });
+ }
+ if(h?.folds)$$('details',detail).forEach((d,i)=>d.open=h.folds.includes(i));
+ const copy=$('[data-copy-link]',detail);
+ copy.onclick=async()=>{
+  const value='https://ivylyx.github.io/absolute-soulsilver-wiki/'+location.hash;
+  try{
+   await navigator.clipboard.writeText(value);
+   copy.innerHTML=ic('check');copy.title='链接已复制';
+   const live=document.createElement('span');live.className='copyDone';live.setAttribute('role','status');live.textContent='链接已复制';bar.append(live);
+   setTimeout(()=>{copy.innerHTML=ic('link');copy.title='复制链接';live.remove()},1500);
+  }catch{
+   const field=document.createElement('input');field.value=value;field.readOnly=true;field.setAttribute('aria-label','选中并复制详情链接');field.className='manualLink';
+   $('.manualLink',bar)?.remove();bar.append(field);field.focus();field.select();
+  }
+ };
+ const form=kind==='pokemon'?matchedForms(id,norm(h?.lookupParent?h?.term:$('#q')?.value)):[];
+ if(form.length&&norm(h?.lookupParent?h?.term:$('#q')?.value)!==norm(dex[id-1].name)){
+  const el=$$('.inside details.fold',detail).find(f=>form.some(v=>f.firstElementChild.textContent.startsWith(v.name+' · ')));
+  if(el){
+   el.open=true;
+   $('.detailhead',detail).insertAdjacentHTML('afterend',`<button class="callout link" data-form-jump>查看${esc(el.firstElementChild.textContent.split(' · ')[0])}数据 ${ic('arrow-right',14)}</button>`);
+   $('[data-form-jump]',detail).onclick=()=>{el.open=true;detail.scrollTop+=el.getBoundingClientRect().top-bar.getBoundingClientRect().bottom-10};
+  }
+ }
+ detail.scrollTop=h?.detailTop||0;
+}
+
+
+// 精确名称高于战报中的提及，图鉴编号和训练家编号分开显示。
+function globalSearch(initial=''){
+ if(detail.open)closeEntry(true);
+ search.innerHTML=`<div class="searchbar">${searchBox('everything','搜精灵、地点、对手、招式或道具')}<button class="icon" data-action="close" aria-label="关闭">${ic('x')}</button></div><div id="matches"></div>`;
+ search.showModal();
+ const input=$('#everything'),out=$('#matches');
+ input.focus();input.value=initial;
+ input.oninput=()=>{
+  const q=norm(input.value),key=queryKey(q),road=roadKey(q);
+  search.scrollTop=0;
+  if(!q){
+   const s=playerStage()||stageOf(1);
+   out.innerHTML=`<a class="result quickLink" href="#stages/${s.no}">${ic('flag',17)}${s.name}战前准备 <small>${s.label}</small>${ic('chevron-right',15)}</a>
+   <h3>常用查询</h3><div class="chips">${[249,133,147,447].map(pLink).join('')}${['若叶镇','烟墨市','自然公园','满金市'].map(locLink).join('')}</div>
+   <div class="quickLinks"><a href="#guide/quiz">${ic('sparkles',16)} 异色问答</a><a href="#items">${ic('backpack',16)} 道具获取</a><a href="#trainers">${ic('swords',16)} 训练家队伍</a><a href="#checks">${ic('circle-help',16)} 疑似异常</a></div>`;
+   return;
+  }
+  const direct=[],groups=[];
+  const row=(target,label)=>target.startsWith('#')?`<a href="${target}" class="result">${label}${ic('chevron-right',15)}</a>`:`<button class="result" data-detail="${target}">${label}${ic('chevron-right',15)}</button>`;
+  const exact=arr=>arr.some(v=>v&&norm(v)===key);
+  const group=(name,arr,render,priority)=>{
+   const rest=[];
+   for(const v of arr){
+    const rank=priority?.(v)||0;
+    if(rank)direct.push([rank,render(v)]);
+    else rest.push(render(v));
+   }
+   if(rest.length)groups.push(`<h3>${name} · ${rest.length}</h3>${rest.slice(0,6).join('')}${rest.length>6?`<details class="searchMore"><summary>显示其余 ${rest.length-6} 条${name}结果</summary>${rest.slice(6).join('')}</details>`:''}`);
+  };
+  const showPoke=p=>{
+   const f=matchedForms(p.id,q)[0];
+   const form=f?.name&&f.name.includes(p.name)?f.name:p.name+(f?' · '+f.name:'');
+   return row('pokemon/'+p.id,sprite(p.id,42)+form+'<small>#'+pad(p.id)+'</small>');
+  };
+  group('宝可梦',dex.filter(p=>matchDex(p,q)),showPoke,p=>exact([p.name,p.alias,p.en,...matchedForms(p.id,q).map(f=>f.name)])||/^\d+$/.test(q)&&p.id===+q?100:0);
+  group('地点',places.filter(p=>isPlaceMatch(p,road)),p=>row('place/'+p.id,thumb(p)+p.name+'<small>'+regions[p.region]+'</small>'),p=>[p.name,...p.aliases].some(n=>norm(n)===road)?99:0);
+  const moves=skills.filter(m=>matchMove(m,q));
+  group('招式',moves,m=>row('move/'+m.id,pill(m.type)+m.name+'<small>'+[machineTitle(m.name),m.category].filter(Boolean).join(' · ')+'</small>'),m=>exact(moveKeywords(m))?(/^\d+$/.test(q)?72:99):0);
+  group('道具',items.filter(n=>machineMatches(n,q)),n=>row('item/'+items.indexOf(n),ic('backpack')+n+'<small>获取地点</small>'),n=>norm(n)===key?92:0);
+  group('阶段备战',stageBook.filter(s=>norm(s.town+s.name+s.label+journeys[s.part]).includes(q)),s=>row('#stages/'+s.no,ic('flag',16)+s.name+'战前 <small>'+s.label+' · '+s.town+'</small>'),s=>exact([s.name,s.label])?97:0);
+  group('关键对战',battles.filter(b=>trainerMatch(b,q)),b=>row('battle/'+b.id,coachFace(b)+b.name+'<small>'+b.badge+'</small>'),b=>exact([b.name,b.badge])?90:0);
+  const tid=q.match(/^(训练家|npc)?(\d+)$/);
+  if(tid&&partiesById.has(+tid[2]))direct.push([tid[1]?100:64,row('trainer/'+(+tid[2]),ic('swords',17)+'训练家 #'+(+tid[2])+'<small>原始配置</small>')]);
+  for(const [link,label,words]of [['#checks','文件核对与疑似异常','bug 异常 冲突 文件 核对 互斥'],['#guide/quiz','烟墨市异色问答','问答 闪光 异色 答案 竞猜 烟墨市'],['#trainers','训练家队伍','训练家 队伍 npc'],['#stages','阶段备战','道馆 备战 对策 流程'],['#guide/training','训练与招式教学','努力值 定点教学 练级'],['#sources','资料来源','来源 原文件 出处']]){
+   if((label+' '+words).includes(key))direct.push([70,row(link,ic('book-open',17)+label)]);
+  }
+  const chapters=story.filter(s=>norm(s.title+s.note).includes(q));
+  if(chapters.length)groups.push('<h3>流程攻略</h3>'+chapters.map(s=>`<button class="result" data-episode="${s.episode}">${pad(s.episode,2)}　${s.title}${ic('chevron-right')}</button>`).join(''));
+  const best=direct.sort((a,b)=>b[0]-a[0]).map(r=>r[1]).join('');
+  out.innerHTML=(best?'<h3>直接查看</h3><div class="bestHits">'+best+'</div>':'')+groups.join('')||empty('没有匹配结果，试试图鉴编号、地点简称或 TM 编号。');
+ };
+ input.oninput();
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&norm(input.value))$('.result',out)?.click()};
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-use-stage],[data-wider]');
+ if(!el)return;
+ if(el.hasAttribute('data-wider'))return globalSearch(state.query);
+ const select=$('#mapLimit');select.value=el.dataset.useStage;select.onchange({target:select});
+});

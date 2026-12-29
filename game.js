@@ -40,9 +40,10 @@ const slotInfo=(row,id)=>{
 };
 const zoneRef=e=>e.mapId!=null?'地图 '+e.mapId+' · '+e.kind+'表 '+e.bank:e.slots?e.kind+'表 '+e.bank:e.ground!=null?'地图 '+e.ground:e.script?'脚本 '+e.script+(e.entry?' · 入口 '+e.entry:''):e.held?'野生携带表':'';
 const howFound=e=>e.held?'野生携带':e.ground!=null?'地图拾取':e.machine||'剧情与商店';
-const moveNumber=n=>Object.keys(machines).find(k=>skills[machines[k]-1]?.name===n);
+const machineNames=new Map(Object.entries(machines).map(([k,id])=>[skills[id-1].name,k]));
+const moveNumber=n=>machineNames.get(n);
 const machineTitle=n=>moveNumber(n)||'';
-const machineMatches=(name,q)=>norm(name).includes(q)||norm(machineTitle(name)).includes(q);
+const machineMatches=(name,q)=>!q||norm(name).includes(queryKey(q))||norm(machineTitle(name)).includes(queryKey(q));
 const machineUsers=k=>dex.filter(p=>compat[p.id].includes(k));
 function tmLinks(id){
  const codes=compat[id]||[];
@@ -93,7 +94,7 @@ function wildGroup(rows,focus){
   return `<details class="fold zone" ${!i||arr.some(focus)?'open':''}><summary>${area} <small>${ids.length} 种</small></summary>${byMethod.map(m=>{
    const list=arr.filter(e=>e.how===m);
    return `<details class="fold encounter" ${list.some(focus)||m==='步行'&&i===0?'open':''}><summary>${m} <small>${wildIds(list).length} 种</small></summary>${list.map(e=>`<div class="wildHeading"><b>${[e.time,e.condition].filter(Boolean).join(' · ')}</b> ${progressTag(e)}</div>
-   <div class="wildGrid">${e.pokemon.map(id=>`<button class="${focus(e)&&state.found?.[byPlace[e.place].id]?.ids.includes(id)?'foundMon':''}" data-detail="pokemon/${id}">${sprite(id,53)}<b>${dex[id-1].name}</b><small>${slotInfo(e,id)}</small></button>`).join('')}</div>
+   <div class="wildGrid">${e.pokemon.map(id=>`<button class="${focus(e)&&(state.catchId?state.catchId===id:state.found?.[byPlace[e.place].id]?.ids.includes(id))?'foundMon':''}" data-detail="pokemon/${id}">${sprite(id,53)}<b>${dex[id-1].name}</b><small>${slotInfo(e,id)}</small></button>`).join('')}</div>
    <small>${e.gate?e.gate+' · ':''}${zoneRef(e)}　${gameMark()} ${e.routeURL?external(e.routeURL,'实况位置'):''}</small>`).join('')}</details>`;
   }).join('')}</details>`;
  }).join('');

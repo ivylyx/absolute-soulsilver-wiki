@@ -41,12 +41,14 @@ function battleCard(b){
  <div class="battleFoot">${external(b.sources[0].url,b.sources[0].url.includes('bilibili')?'回看对战':'图文出处')}<button class="link" data-detail="battle/${b.id}">招式与应对 ${ic('arrow-right',16)}</button></div>
  </article>`;
 }
+// 保留原有对战详情编号，列表按通关顺序展示。
+const battleOrder=[8,9,10,11,12,0,13,1,14,2,3,4,15,16,5,6,7,17,43,44,45,18,19,42,25,26,27,28,29,20,30,31,32,41,34,33,46,47,48,49,21,35,36,37,38,39,40,22,23,24];
 function drawBattles(){
  pageBase('搜索对手、地点、宝可梦或招式',pick('battleKind',['全部对战','城都道馆','关都道馆','剧情对战','精灵联盟','后续强敌','白银山']),
  `<a href="#stages">按进度备战 →</a>　<a href="#trainers">游戏内 ${parties.length} 支队伍 →</a>　${checkLink()}`);
  watch(q=>{
   let group=$('#battleKind').value;
-  const arr=battles.filter(b=>(!group||group===b.group)&&trainerMatch(b,q));
+  const arr=battleOrder.map(i=>battles[i]).filter(b=>(!group||group===b.group)&&trainerMatch(b,q));
   return [arr,`<div class="battleGrid">${arr.map(battleCard).join('')}</div>`];
  });
 }
