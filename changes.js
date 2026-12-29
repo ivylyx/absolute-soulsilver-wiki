@@ -38,11 +38,11 @@ function statCard(p,mode,forms=[]){
  ${!abilities&&mode!=='abilities'?`<span class="pair"><small>特性</small>${revised(p).join(' / ')}</span>`:""}
  ${mode==='abilities'?`<span class="pair"><small>改版</small>总和 ${sum(p.stats)} · 速度 ${p.stats[5]}</span>`:""}
  ${formInfo}
- ${old.note?`<span class="authornote">${ic('book-open',15)}<span>${old.note}</span></span>`:''}</button>`;
+ ${typeof buildAttribution==='function'?buildAttribution(p,true):''}</button>`;
 }
 function statDetail(p){
  const {old,stats,abilities,types,diff,net}=changeFor(p);
- return (old.note?`<div class="authornote"><span><b>作者说明摘意</b>　${old.note} ${qqLink('author')}</span></div>`:'')+
+ return (typeof buildAttribution==='function'?buildAttribution(p):'')+
  (types||abilities?section('属性与特性变化',featureDiff(p)):'')+
  section('种族值 · '+sum(old.stats)+(stats?' → '+sum(p.stats)+(net?'（'+signed(net)+'）':'（重新分配）'):''),
  `<div class="barChart"><div><small>能力</small><small>原版</small><small>改版</small><small></small><small>变化</small></div>${p.stats.map((n,i)=>{
@@ -157,4 +157,5 @@ function drawDex(){
  $('#results').onclick=$('#dexPair').onclick=onAction;
  $$('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;$('#order').selectedIndex=mode==='stats'?0:1;renderTable()});
  $$('.filter input,.filter select').forEach(el=>el.oninput=renderTable);renderTable();
+ if(typeof installBuilds==='function')installBuilds();
 }

@@ -2,6 +2,14 @@
 
 [阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) · [分布地图](https://ivylyx.github.io/absolute-soulsilver-wiki/) · [高清像素地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#original) · [改版图鉴](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex) · [关键对战](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles) · [训练家配置](https://ivylyx.github.io/absolute-soulsilver-wiki/#trainers) · [数据核对](https://ivylyx.github.io/absolute-soulsilver-wiki/#checks) · [资料来源](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources)
 
+## 探索和备战
+
+- [探索清单与回访](https://ivylyx.github.io/absolute-soulsilver-wiki/#explore) 覆盖地图上的 95 个地点。标记到过或完成一项后，推进阶段即可查看本次新开放的项目。也可以单独收藏要回访的事件。每个地点的同种野外宝可梦合并计数，互斥奖励和烟墨问答只计一次，点开可记下自己的选择。完整探索包括进度待核的线索。
+- [改版特色与培养推荐](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex/builds) 收录 37 只精选和全 493 只的培养卡。可按阶段、前期、特性、低成本等筛选。以[哈克龙](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex/pokemon/148)为例，作者资料标注文档行号和公开链接，实际数值按 1.0 对照，配招和对手选择为本站判断。
+- [强敌对策](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) 以 50 场配置与出场记录为基础，提供常规、限级、战斗中不用药、不用传说与幻兽、低成本五种单选玩法。限级采用本场对方最高等级，低成本方案省去技能机、进化道具和交换，仍需练级。出招和换人建议没有模拟伤害或 AI。
+- [行前提醒](https://ivylyx.github.io/absolute-soulsilver-wiki/#alerts) 汇总 28 项互斥选择、错过风险、时段、队首条件与疑似异常。标注脚本成员、入口及十进制偏移，可从地点、精灵、道具或阶段进入。共用事件标记可能被其他剧情重置，实际影响需要存档测试。
+- 清单、备战进度与偏好只存于当前浏览器。网站不读取或修改游戏存档。下载仓库后可直接打开 index.html，视频、外部出处和部分实景需联网。
+
 ## 查询方式
 
 - 阶段备战按城都、关都及后续强敌分为 27 段，收录 82 条对策建议。每段可查战前累计、当段新增、原文件可查的记录，以及暂未计入的待核线索。培养路线单列。互斥选择不能在同一存档全部取得。

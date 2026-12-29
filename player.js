@@ -1,7 +1,7 @@
 'use strict';
 // 只规范搜索输入，游戏数据继续用原编号关联。
 const queryAliases=new Map(Object.entries({
- '剩饭':'吃剩的东西','金属膜':'金属外套','龙之鳞片':'龙鳞','护具':'护身防具','电力增幅器':'电力驱动器','熔岩增幅器':'火力驱动器',
+ '葛拉西蒂亚花':'冰空花束','虹色之羽':'彩虹羽毛','银色羽毛':'银色之羽','火山镇石':'火山巨石','向尾喵的尾巴':'向尾喵玩偶','剩饭':'吃剩的东西','金属膜':'金属外套','龙之鳞片':'龙鳞','护具':'护身防具','电力增幅器':'电力驱动器','熔岩增幅器':'火力驱动器',
  '经验分享':'学习装置','经验共享':'学习装置','生命玉':'生命宝珠','专爱围巾':'讲究围巾','专爱头带':'讲究头带','气息腰带':'气势披带','闪光问答':'异色问答'
 }));
 function queryKey(q){
@@ -45,7 +45,7 @@ function mapAlternatives(q){
  if(mon&&!found)return `<div class="extraHit">${pLink(mon.id)}<span>${state.limit?'当前进度或方式下没有直接获取记录':'没有符合条件的直接获取记录'}，查看图鉴与进化。</span></div>`;
  if(found)return '';
  const move=skills.find(m=>[norm(m.name),norm(machineTitle(m.name))].includes(name));
- const matches=items.filter(n=>machineMatches(n,q)&&n!==move?.name).sort((a,b)=>Number(norm(b)===name)-Number(norm(a)===name));
+ const matches=visibleItems.filter(n=>machineMatches(n,q)&&n!==move?.name).sort((a,b)=>Number(norm(b)===name)-Number(norm(a)===name));
  const result=(n,d)=>{
   const list=inOrder(itemRefs(n)),e=list.find(r=>!state.limit||r.before&&r.before<=state.limit);
   return `<button class="extraHit" data-detail="${d}" data-direct>${ic(d.startsWith('move')?'zap':'backpack')}<span><b>${machineTitle(n)} ${n}</b><small>${e?e.place+' · '+timing(e):list.length?'本段未收录，请查看其他阶段':'查看招式详情'}</small></span>${ic('chevron-right',16)}</button>`;
@@ -100,7 +100,7 @@ function stashDetail(){
  history.replaceState({...history.state,detailTop:detail.scrollTop,folds},'',location.href);
 }
 const jumps={
- pokemon:[['种族值','种族值'],['获取地点','获取'],['进化条件','进化'],['升级招式','升级'],['能学的技能机','技能机'],['烟墨市异色问答','问答']],
+ pokemon:[['培养建议','培养'],['种族值','种族值'],['获取地点','获取'],['进化条件','进化'],['升级招式','升级'],['能学的技能机','技能机'],['烟墨市异色问答','问答']],
  place:[['宝可梦分布','分布'],['道具与事件','道具'],['当地对战','对战'],['地图中的训练家','队伍'],['训练与招式','教学'],['流程提示','流程']],
  move:[['入手提示','获取'],['教学与购买','教学'],['机器学习','技能机'],['升级可学','升级'],['配置或实况','对手']],
  battle:[['出场记录','阵容招式'],['应对建议','打法'],['对战出处','来源']]
@@ -168,7 +168,7 @@ function globalSearch(initial=''){
    const s=playerStage()||stageOf(1);
    out.innerHTML=`<a class="result quickLink" href="#stages/${s.no}">${ic('flag',17)}${s.name}战前准备 <small>${s.label}</small>${ic('chevron-right',15)}</a>
    <h3>常用查询</h3><div class="chips">${[249,133,147,447].map(pLink).join('')}${['若叶镇','烟墨市','自然公园','满金市'].map(locLink).join('')}</div>
-   <div class="quickLinks"><a href="#guide/quiz">${ic('sparkles',16)} 异色问答</a><a href="#items">${ic('backpack',16)} 道具获取</a><a href="#trainers">${ic('swords',16)} 训练家队伍</a><a href="#checks">${ic('circle-help',16)} 疑似异常</a></div>`;
+   <div class="quickLinks"><a href="#guide/quiz">${ic('sparkles',16)} 异色问答</a><a href="#items">${ic('backpack',16)} 道具获取</a><a href="#trainers">${ic('swords',16)} 训练家队伍</a><a href="#alerts">${ic('flag',16)} 行前提醒</a><a href="#checks">${ic('circle-help',16)} 疑似异常</a></div>`;
    return;
   }
   const direct=[],groups=[];
@@ -192,12 +192,13 @@ function globalSearch(initial=''){
   group('地点',places.filter(p=>isPlaceMatch(p,road)),p=>row('place/'+p.id,thumb(p)+p.name+'<small>'+regions[p.region]+'</small>'),p=>[p.name,...p.aliases].some(n=>norm(n)===road)?99:0);
   const moves=skills.filter(m=>matchMove(m,q));
   group('招式',moves,m=>row('move/'+m.id,pill(m.type)+m.name+'<small>'+[machineTitle(m.name),m.category].filter(Boolean).join(' · ')+'</small>'),m=>exact(moveKeywords(m))?(/^\d+$/.test(q)?72:99):0);
-  group('道具',items.filter(n=>machineMatches(n,q)),n=>row('item/'+items.indexOf(n),ic('backpack')+n+'<small>获取地点</small>'),n=>norm(n)===key?92:0);
+  group('道具',visibleItems.filter(n=>machineMatches(n,q)),n=>row('item/'+items.indexOf(n),ic('backpack')+n+'<small>获取地点</small>'),n=>norm(n)===key?92:0);
   group('阶段备战',stageBook.filter(s=>norm(s.town+s.name+s.label+journeys[s.part]).includes(q)),s=>row('#stages/'+s.no,ic('flag',16)+s.name+'战前 <small>'+s.label+' · '+s.town+'</small>'),s=>exact([s.name,s.label])?97:0);
   group('关键对战',battles.filter(b=>trainerMatch(b,q)),b=>row('battle/'+b.id,coachFace(b)+b.name+'<small>'+b.badge+'</small>'),b=>exact([b.name,b.badge])?90:0);
+  group('行前提醒',cautions.filter(t=>alertMatches(t,q)),t=>row('warning/'+cautions.indexOf(t),ic('flag',16)+t.title+'<small>'+t.kind+'</small>'),()=>0);
   const tid=q.match(/^(训练家|npc)?(\d+)$/);
   if(tid&&partiesById.has(+tid[2]))direct.push([tid[1]?100:64,row('trainer/'+(+tid[2]),ic('swords',17)+'训练家 #'+(+tid[2])+'<small>原始配置</small>')]);
-  for(const [link,label,words]of [['#checks','文件核对与疑似异常','bug 异常 冲突 文件 核对 互斥'],['#guide/quiz','烟墨市异色问答','问答 闪光 异色 答案 竞猜 烟墨市'],['#trainers','训练家队伍','训练家 队伍 npc'],['#stages','阶段备战','道馆 备战 对策 流程'],['#guide/training','训练与招式教学','努力值 定点教学 练级'],['#sources','资料来源','来源 原文件 出处']]){
+  for(const [link,label,words]of [['#dex/builds','改版特色精灵与培养推荐','培养 精选 冷门 改版推荐 配招 不进化 低成本'],['#alerts','行前提醒','预警 注意事项 一次性 互斥 不可逆 队首 事件 错过 隐藏 限时 冲突 bug'],['#explore','探索清单与回访','探索 回访 清单 到过 收集'],['#checks','文件核对与疑似异常','bug 异常 冲突 文件 核对 互斥'],['#guide/quiz','烟墨市异色问答','问答 闪光 异色 答案 竞猜 烟墨市'],['#trainers','训练家队伍','训练家 队伍 npc'],['#stages','阶段备战','道馆 备战 对策 流程'],['#guide/training','训练与招式教学','努力值 定点教学 练级'],['#sources','资料来源','来源 原文件 出处']]){
    if((label+' '+words).includes(key))direct.push([70,row(link,ic('book-open',17)+label)]);
   }
   const chapters=story.filter(s=>norm(s.title+s.note).includes(q));

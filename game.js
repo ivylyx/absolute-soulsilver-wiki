@@ -14,6 +14,21 @@ for(const [place,area,bank,name,item,qty] of scriptItems){
   events.push({place,items:[name],pokemon:[],before:0,machine,script:bank,url:'qq:game',note:(area?area+' · ':'')+'地图脚本中存在发放或领取记录。',gate:'尚未确认可触发的剧情分支'});
  }
 }
+// 保留旧道具链接的序号。合并同编号异译，并剔除本版不走的另一条羽毛分支。
+const itemPermalinks=[...new Set(events.flatMap(e=>e.items))];
+const itemAliases={'火山镇石':'火山巨石','向尾喵的尾巴':'向尾喵玩偶'};
+for(let i=events.length-1;i>=0;i--){
+ const e=events[i],n=e.items[0];
+ if((e.script===748&&n==='银色之羽')||(e.script===254&&n==='火山镇石')||(e.script===882&&n==='向尾喵的尾巴')){
+  events.splice(i,1);
+ }else if(e.script===220&&n==='兑换券2'){
+  Object.assign(e,{entry:2,before:21,giftItem:491,note:'达克莱伊战斗返回后发放物品 #461。此处沿用基底译名，改版显示名称待核。',gate:'持有该物品时，对话会提前结束'});
+ }else if(e.script===796&&n==='银色之羽'){
+  Object.assign(e,{entry:3,before:14,note:'玉虹市公寓3楼。背包里没有银色之羽（#482，又称银色羽毛）时可领取1枚。漩涡列岛另有剧情条件。',gate:'按抵达玉虹市的顺序推定'});
+ }else if(e.script===247&&n==='贝壳之铃'){
+  Object.assign(e,{entry:5,before:3,note:'击败首发狩猎凤蝶的训练家 #63 获得，同时设置标记1196。取得卡吉徽章后，17:00–19:59 可回访异色幼基拉斯。',gate:'按道路开放顺序推定'});
+ }
+}
 const normalTables = new Map();
 for(const [place,area,mapId,bank,how,time,condition,before,gate,method,kind,slots] of encounters){
  const key=JSON.stringify([place,area,mapId,bank,how,condition,before,gate,slots]);
@@ -74,7 +89,8 @@ function gameSources(row){
  <p>图鉴基本数据与学习器标记取自 a/0/0/2，升级招式与进化分别取自 a/0/3/3 和 a/0/3/4，招式取自 a/0/1/1。100 台技能机与秘传机编号取自游戏内的对应表。特性和物品名称按通用译名显示，特定招式替换另参考作者说明。</p>
  <p>训练家配置与队伍取自 a/0/5/5、a/0/5/6，按实况核对身份。地图事件取自 a/0/3/2，脚本取自 a/0/1/2，交换参数来自 a/1/1/2。烟墨异色问答沿 #943 第 3 个入口逐分支核对。发放指令可能属于兑换、连战奖励或互斥事件。地面道具坐标取游戏格坐标，部分地图共用坐标系。</p>
  <p>普通遭遇取自 a/1/3/6，头锤取自 a/2/5/2，狩猎地带取自 a/2/3/0，捕虫大赛取自 data/mushi/mushi_encount.bin。地图与表号依游戏内 540 个地图头对应。百分比是触发相应遇敌后各槽位的基础权重，不表示每步、每次下竿或丢球的成功率。替换位仅列变化部分。</p>
- <p>按第四世代规则，早晨为 04:00–09:59，白天为 10:00–19:59，其余为夜晚。部分表未提供夜钓替换值，仅列可确认的时段。广播、树木、摆件点数和队首特性仍会影响结果。</p>
+ <p>事件脚本可区分五段。1.0 的小时表（ARM9 解压后偏移 0xF5874）对应深夜 00:00–03:59、早晨 04:00–09:59、白天 10:00–16:59、黄昏 17:00–19:59、夜间 20:00–23:59。提醒页的数字偏移按脚本成员内的十进制字节数标注。共用标记可能被其他剧情或系统重置，未实测的影响单独标注。</p>
+ <p>普通野外遭遇按三段显示。早晨为 04:00–09:59，白天为 10:00–19:59，其余为夜晚。部分表未提供夜钓替换值，仅列可确认的时段。广播、树木、摆件点数和队首特性仍会影响结果。</p>
  ${row('https://github.com/pret/pokeheartgold/blob/master/include/struct_defs/personal_narc_structs.h','pret · 宝可梦基础数据结构','格式参考。改版数值从群内版本读取。')}
  ${row('https://github.com/pret/pokeheartgold/blob/master/include/trainer_data.h','pret · 训练家表结构','队伍成员、等级、招式与携带道具。')}
  ${row('https://github.com/pret/pokeheartgold/blob/master/src/field/encounter_check.c','pret · 遇敌规则','遇敌方法、时段与权重参考。')}

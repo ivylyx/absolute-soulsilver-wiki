@@ -70,7 +70,10 @@ function drawChecks(){
  const old=Object.keys(earlierStats).map(Number);
  const versions=Object.entries(previousDifferences);
  const group=(t,b)=>`<section class="card sourceGroup"><h2>${t}</h2>${b}</section>`;
- main.innerHTML=`<div class="card filter factIntro">${gameMark()}　下列现象可在文件中复查。是否影响正常游戏，仍需实机验证。<div><a href="#trainers">按编号查队伍 →</a>　<a href="#sources">版本与出处 →</a></div></div>`+
+ main.innerHTML=`<div class="card filter factIntro">${gameMark()}　下列现象可在文件中复查。是否影响正常游戏，仍需实机验证。<div><a href="#alerts">行前提醒 →</a>　<a href="#trainers">按编号查队伍 →</a>　<a href="#sources">版本与出处 →</a></div></div>`+
+ group('百货领奖和定点事件共用标记',`<p>黑带和谢米共用 1000，贝壳之铃和亚克诺姆共用 994，光之黏土和艾姆利多共用 996。训练家之屋连战结束会清除 994 和 996，尚未发现同处清除 1000。</p>
+ ${cautions.filter(t=>['mart-shaymin','lake-flags'].includes(t.id)).map(t=>cautionStrip([t])).join('')}
+ <p><b>实机怎么核对</b>　保留领奖前存档，分别测试领过和没领过的路线。亚克诺姆和艾姆利多要在连战后再对照。保持时段、持有物和队首相同，记录能否触发定点战。</p>${gameMark()}`)+
  group('花岩怪和基拉祈可能互相影响',`<p>两处事件都会检查同一个完成标记 993。呆呆兽之井的异色花岩怪分支会写入该标记，3 号道路的基拉祈事件也会写入。若标记一直保留，先触发其中一处可能影响另一处。</p>
  <div class="caseList">
  <div class="case">${pLink(442)} ${locLink('呆呆兽之井')} <small>脚本 #59 · 入口 4</small><p>交出 1 枚楔石后先遇到 Lv. 25 花岩怪。后续分支会检查背包是否还剩至少 98 枚，再确认是否挑战 Lv. 35 异色个体。</p></div>

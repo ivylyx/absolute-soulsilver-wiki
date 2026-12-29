@@ -3,6 +3,8 @@ const journeys=['一周目','二周目','后续强敌'];
 const stageBook=stageDefs.map(([town,name,label,battle,episodes,extra,path,tip,picks],i)=>({
   no:i+1,part:i<9?0:i<20?1:2,town,name,label,battle,episodes,extra,path,tip,picks
 }));
+// 烟墨馆的对手最高 34 级，雪笠怪本身已有降雪。
+stageBook[4].picks=stageBook[4].picks.map(p=>p[0]===460?[459,'换掉雨天','雪笠怪上场就有降雪。暴雪王要 40 级才进化，限级时保留雪笠怪，注意冰雹也会消耗搭档的体力。']:p);
 const stageList=n=>stageBook.filter(s=>s.part===n);
 const stageOf=n=>stageBook[n-1];
 const stageProgress={current:0,tab:'plan',scope:'all',q:'',filter:'',completed:read('ss-cleared',[])};
@@ -78,8 +80,14 @@ function routeCard(id,strategy,why,resources){
  ${routeText(path.chain)}${path.chain.filter(s=>s.item).map(s=>`<span class="evoStep">${itemLink(s.item)}　${locLink(resources.gear.get(s.item).find(e=>!e.held)?.place||resources.gear.get(s.item)[0].place)}</span>`).join('')}${more}</div></div></article>`;
 }
 function planPane(s,resources){
- return `<div class="planHint">${ic('info',16)}<span>${[9,20].includes(s.no)?'以下队员针对冠军渡，四天王的打法可在上方切换查看。':'点开精灵可查战前技能机。'}初始招式可能需要回忆。</span></div>
- ${s.picks.map(pick=>routeCard(...pick,resources)).join('')}
+ const current=$('.leaguePick [aria-pressed=true]')?.dataset.fight??s.battle;
+ const panel=typeof tacticalPanel==='function'?tacticalPanel(battles[current],'stage'):'';
+ const shown=new Set(panel?tacticPlans[current].options.slice(0,2).map(([k])=>tacticRoutes[k].id):[]);
+ const more=s.picks.filter(([id])=>!shown.has(id)),repeat=s.picks.filter(([id])=>shown.has(id));
+ const cards=picks=>picks.map(pick=>routeCard(...pick,resources)).join('');
+ return `${panel}<div class="planHint">${ic('info',16)}<span>${[9,20].includes(s.no)?'以下队员针对冠军渡，四天王的打法可在上方切换查看。':'点开精灵可查战前技能机。'}初始招式可能需要回忆。</span></div>
+ ${cards(more)}
+ ${repeat.length?`<details class="fold extendedCrew"><summary>其他招式和获取地点 · ${repeat.map(([id])=>dex[id-1].name).join('、')}</summary>${cards(repeat)}</details>`:''}
  <div class="phaseRelated">${(stagePartners[s.no]||[]).filter(id=>!extraStages[s.no]?.includes(id)).map(i=>battles[i]?`<button data-detail="battle/${i}" class="link">${ic('swords',15)} ${battles[i].name} · ${battles[i].badge}</button>`:'').join('')}</div>`;
 }
 function resourceRow(name,rows,tab){
@@ -213,7 +221,11 @@ function renderStagePane(){
  const tab=active.tab,mon=tab==='mons',machine=tab==='machines';
  $('#stageTabs').innerHTML=choices.map(([k,n,c])=>`<button data-prep="${k}" aria-pressed="${tab===k}">${n}<b>${c}</b></button>`).join('');
  const panel=$('#stagePane');
- if(tab==='plan'){panel.innerHTML=planPane(s,r);return}
+ if(tab==='plan'){
+  panel.innerHTML=planPane(s,r);
+  if(typeof countTactics==='function')countTactics();
+  return;
+ }
  const opt=(arr,key)=>arr.map(([v,n])=>`<option value="${v}" ${key===v?'selected':''}>${n}</option>`).join('');
  const scopeOptions=[['all','战前累计'],['new','本段新增'],...(active.filter==='培养路线'?[]:[['game','原文件可查'],['documented','有流程记录'],['pending','进度待核']])];
  const methods=mon?[['','全部直接获取'],['野外','野外与捕虫'],['水域','水域与钓鱼'],['定点','定点'],['领取','领取与交换'],['问答','烟墨异色问答'],['培养路线','培养路线']]:tab==='gear'?[['','全部方式'],['剧情与商店','剧情与商店'],['地图拾取','地图拾取'],['野生携带','野生携带']]:[['','技能机与秘传机'],['技能机','技能机'],['秘传机','秘传机'],['定点教学','定点教学 · '+r.tutor.size]];
@@ -266,7 +278,7 @@ function stageHeading(s,picked){
  <div class="lineup"><button class="faceLink" data-detail="battle/${b.id}" aria-label="${b.name}的对战资料">${b.coach?coachFace(b):sprite(b.team[0].id,52)}</button>
  <div>${roster(b)}</div><button class="seeTeam link" data-detail="battle/${b.id}">查看招式${ic('chevron-right',15)}</button></div>
  ${!league&&also.length?`<div class="linkFights">同阶段对战 ${also.map(other=>`<button class="link" data-detail="battle/${other.id}">${other.name} · ${other.badge} ${ic('arrow-right',14)}</button>`).join('')}</div>`:''}
- <p class="planTip">${ic('swords',19)}<span>${tip}</span></p>
+ <p class="planTip">${ic('swords',19)}<span><b>本站建议</b>　${tip}</span></p>
  <details class="routeFold" ${compact?'':'open'}><summary>前往路线与资料来源</summary>
  <p class="routeInfo">${s.path}</p>
  ${extraScript(s.no)}
@@ -301,7 +313,7 @@ function drawStages(){
  <span>${ic('flag',17)} 战前准备 <small>·  共 ${stageBook.length} 个阶段</small></span>
  <div><a href="#battles">${ic('swords',16)} 全部对战</a><a href="#guide">${ic('book-open',16)} 流程实况</a></div></div>
  <div class="stageLayout">${stagePicker(s)}
- <div class="stageRight">${stageHeading(s)}
+ <div class="stageRight">${typeof stageCautions==='function'?stageCautions(s.no):''}${stageHeading(s)}
  <section class="card prepCard"><div class="modeTabs" id="stageTabs"></div><div id="stagePane"></div></section>
  ${stepControls(s)}
  <p class="stageNote">进度仅保存于当前浏览器。数量按直接获取去重，培养路线与教学分开列出。 <a href="#sources">查看判定依据 ↗</a></p></div></div>`;
@@ -325,6 +337,7 @@ function bindCheckpoint(s){
    $('.checkpoint').outerHTML=stageHeading(s,id);
    $('.routeFold').open=expanded;
    bindCheckpoint(s);
+   if(stageProgress.tab==='plan')renderStagePane();
    $('.leaguePick [aria-pressed=true]').focus({preventScroll:true});
   };
  }
@@ -350,15 +363,15 @@ function prepHash(raw){
 }
 // 手选战术招式，等级与机器编号从本版文件查询。必须在进化前保留的招式标出原形态。
 const keyMoves={
- 179:'电击 电磁波',155:'火花 烟幕',163:'催眠术 啄',422:'水之波动',58:'咬住 火花',37:'火焰旋涡 磷火',156:'火花 电光一闪',339:'水之波动 泥巴炸弹',8:'热水 高速旋转',
- 229:'咬住 火焰牙 喷射火焰',82:'电击 电磁波 放电',259:'热水 泥巴射击',460:'冰砾 木槌 暴风雪',423:'水之波动 泥巴炸弹 浊流',398:'燕返 近身战',157:'喷烟 喷射火焰',359:'挑衅 突袭',462:'放电 电磁波',214:'劈瓦 近身战',
+ 179:'电击 电磁波',155:'火花 烟幕',163:'催眠术 啄',422:'水之波动',58:'咬住 火花',37:'火焰旋涡 磷火',156:'火花 电光一闪',339:'水之波动 泥巴炸弹',8:'水流喷射 高速旋转',
+ 229:'咬住 火焰牙 喷射火焰',82:'电击 电磁波 放电',259:'泡沫 泥巴射击',459:'冰砾 冰冻之风',460:'冰砾 木槌 暴风雪',423:'水之波动 泥巴炸弹 浊流',398:'燕返 近身战',157:'喷烟 喷射火焰',359:'挑衅 突袭',462:'放电 电磁波',214:'劈瓦 近身战',
  94:'暗影球 催眠术',65:'精神强念 幻象光线',260:'地震 浊流',131:'冰冻光束 冰砾',448:'近身战 波导弹 神速',470:'叶刃 飞叶快刀',149:'龙之俯冲 逆鳞',445:'地震 龙爪 咬碎',227:'空气利刃 空气之刃',212:'子弹拳 十字剪',197:'咬碎 突袭',248:'岩崩 尖石攻击',461:'冰砾 暗袭要害'
 };
 function counterMoves(id,r){
  const refs=(keyMoves[id]||'').split(' ').map(name=>{
   const skill=skills.find(m=>m.name===name);
   if(!skill)return '';
-  const src=id===461&&name==='冰砾'?215:id===82&&name==='放电'?81:id;
+  const src=id===461&&name==='冰砾'?215:id===82&&name==='放电'?81:id===8&&name==='水流喷射'?7:id===259&&name==='泡沫'?258:id;
   const entries=learnset[src].filter(([,mid])=>skill.id===mid);
   const level=entries.find(([l])=>l>1)?.[0]||entries[0]?.[0];
   const code=moveNumber(name);

@@ -23,21 +23,21 @@ function roster(b){
 function battleBody(b){
  const target=stageIndexForBattle(b);
  const note=b.sources.some(s=>s.url.includes('BV1fr4y1q7ym'))?'出场时间取自 70 君 1.0 实况。队伍与等级已对照摸鱼咕咕怪的 The End 实况，后者未标小版本。两次出场顺序可能不同。':'';
- return (target?`<a class="callout" href="#stages/${target.no}">${ic('flag',16)} ${target.name}战前 · 对策、可得精灵与道具 →</a>`:'')+`<p>${b.design}</p>`+section('出场记录 · '+b.team.length+' 只',`<div class="sub">${b.team.some(m=>m.rom!=null)?gameMark()+' · 训练家编号 '+unique(b.team.map(m=>m.rom).filter(n=>n!=null)).join('、')+'。队伍按实况顺序排列，缺少出场记录的成员另作标记。':'按实况与攻略整理。'}${b.team.some(m=>m.form)?'特殊形态共用默认形态图标和图鉴链接。':''}</div>`+
+ return (target?`<a class="callout" href="#stages/${target.no}">${ic('flag',16)} ${target.name}战前 · 对策、可得精灵与道具 →</a>`:'')+`<p><b>本站分析</b>　${b.design}</p>`+(typeof tacticalPanel==='function'?tacticalPanel(b):'')+section('1.0 队伍配置 · '+b.team.length+' 只',`<div class="sub">${b.team.some(m=>m.rom!=null)?gameMark()+' · 训练家编号 '+unique(b.team.map(m=>m.rom).filter(n=>n!=null)).join('、')+'。队位对应训练家记录，不代表固定出场顺序。带时间的链接可定位实况，未核到上场的队员标为「仅配置」。':'按实况与攻略整理。'}${b.team.some(m=>m.form)?'特殊形态共用默认形态图标和图鉴链接。':''}</div>`+
  b.team.map(m=>{
   const p=dex[m.id-1];
-  let facts=[m.ability&&'特性　'+m.ability,m.item&&'道具　'+m.item].filter(Boolean);
+  let facts=[m.ability&&'特性　'+m.ability+(m.abilitySource==='form'?'（形态唯一）':'（实况或攻略）'),m.item&&'道具　'+m.item].filter(Boolean);
   return `<div class="unit"><button data-detail="pokemon/${m.id}">${sprite(m.id,62)}<b>${memberName(m)}</b></button>
   <div><div class="chips">${m.lv?`<b>Lv. ${m.lv}</b>`:''}${(m.types||p.types).map(pill).join('')} ${m.configOnly?'<small>仅配置</small>':seenAt(b,m)}${!m.form&&changeFor(p).stats?`<button class="link" data-detail="pokemon/${m.id}">种族值 ${sum(p.stats)} ${delta(changeFor(p).net)}</button>`:''}</div>
   ${m.rom!=null?`<small>${rawLink(m.rom)} · 队位 ${m.slot} ${m.conflict?esc(m.conflict):''}</small>`:''}
   ${m.moveIds&&repeated({moves:m.moveIds})?`<div class="sub">重复招式按原槽保留 ${checkLink()}</div>${rawMoves({moves:m.moveIds})}`:''}
   ${facts.length?`<div class="sub">${facts.join('　')}</div>`:''}
   ${m.moves.length&&!repeated({moves:m.moveIds})?`<div class="chips moves">${m.moves.map(n=>{const s=skills.find(v=>v.name===n||v.alias===n||v.id===battleMoveIds[n]);return s?`<button class="link" data-detail="move/${s.id}">${n}</button>`:`<span>${n}</span>`}).join('')}</div>`:''}</div></div>`;
- }).join(''))+section('应对建议',`<p>${b.advice}</p>`)+section('对战出处',`<div class="sub">${note} ${b.coach?external(coachSource+b.coach,'训练家图源'):''}</div><div class="battleSources">${battleSources(b)}</div>`);
+ }).join(''))+section('本站建议 · 换人和收尾',`<p>${b.advice}</p>`)+section('实况与攻略出处',`<div class="sub">${note} ${b.coach?external(coachSource+b.coach,'训练家图源'):''}</div><div class="battleSources">${battleSources(b)}</div>`);
 }
 function battleCard(b){
  return `<article class="card battleCard">${battleHead(b)}${roster(b)}
- <p>${b.design}</p>
+ <p><small>本站分析</small>　${b.design}</p>
  <div class="battleFoot">${external(b.sources[0].url,b.sources[0].url.includes('bilibili')?'回看对战':'图文出处')}<button class="link" data-detail="battle/${b.id}">招式与应对 ${ic('arrow-right',16)}</button></div>
  </article>`;
 }
