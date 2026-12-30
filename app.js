@@ -52,7 +52,11 @@ const eventsOf=p=>events.filter(e=>e.place===p.name);
 const types=unique(dex.flatMap(p=>p.types));
 const colors={'一般':'#848997','火':'#e97442','水':'#4589d7','草':'#559f54','超能力':'#d15291','电':'#bf9317','格斗':'#b45546','飞行':'#7d8bc4','岩石':'#a48b54','地面':'#b37e47','龙':'#6a5acb','幽灵':'#6c619b','恶':'#675b66','钢':'#627f98','虫':'#889e34','冰':'#42a6b7','毒':'#a564b7'};
 const pill=n=>`<span class="pill" style="--tint:${colors[n]||'#778397'}">${n}</span>`;
-const sprite=(id,w=66)=>`<span aria-hidden="true" class="sprite" style="--w:${w}px;background-position:${(id-1)%25/24*100}% ${Math.floor((id-1)/25)/19*100}%"></span>`;
+// 独立原图与合图的画布均为 80 × 80。手机版缩略图直接缩放原图，避免背景定位取整。
+const singleSprites={397:'./assets/staravia.png'};
+const sprite=(id,w=66)=>singleSprites[id]
+ ?`<img aria-hidden="true" alt="" draggable="false" class="sprite singleSprite" style="--w:${w}px" src="${singleSprites[id]}">`
+ :`<span aria-hidden="true" class="sprite" style="--w:${w}px;background-position:${(id-1)%25/24*100}% ${Math.floor((id-1)/25)/19*100}%"></span>`;
 
 const thumb=p=>state.original?mapThumb(p):`<img class="thumb" src="./assets/thumb-${p.thumb}.png" alt="">`;
 const pLink=id=>`<button data-detail="pokemon/${id}" class="monlink">${sprite(id,38)}${dex[id-1].name}</button>`;
@@ -554,7 +558,7 @@ function drawSources(){
  group('原版像素地图与城镇全景',row(mapSource,'stef-timmermans · poke-router-hgss','本站采用的心金魂银双地区像素拼图。按下方实况校准坐标，精灵球和分布图标为本站叠加。')+row('https://bulbapedia.bulbagarden.net/wiki/File:Johto-Kanto.png','MARXOR 与 Halcyon VI · 2009 年城都和关都拼图','Bulbapedia 收录的早期同类图。尚未确认与上述拼图的传承关系。')+`<p>原版地形供对照，剧情与人物位置以 The End 1.0 实机为准。城镇图由 Poképédia 用户上传，关都图片通过原站查看。${external('https://www.pokepedia.fr/Pok%C3%A9p%C3%A9dia:Copyrights','Poképédia 版权说明')} ${external(townLicense,'百科默认 CC BY-NC-SA 3.0')}。游戏图像权利归 Pokémon、Nintendo、Creatures、GAME FREAK 及相应权利人。</p><details><summary>城镇图出处与上传者</summary>${towns.map(v=>row(v.url,v.label,v.author)).join('')}</details>`)+
  group('游戏地图与实景',[...frames,...fieldShots].map(f=>row(frameUrl(f),(f.n||f.desc)+' · 第 '+f.p+' 集 '+Math.floor(f.t/60)+' 分 '+(f.t%60)+' 秒','刨根问底的70君 · 绝对魂银 The End 1.0 '+(f.n?'飞翔选点画面。':'城镇实况。'))).join('')+
  `<details><summary>地点画面与出处 · ${scenes.length} 处</summary>${scenes.map(v=>row(v.url,v.place+' · '+v.site+' · '+v.author,external(v.img,v.site==='哔哩哔哩'?'视频封面':'原图')+' '+v.note)).join('')}</details>`)+
- group('原版参照与图像',row('https://github.com/pret/pokeheartgold/tree/master/files/poketool','pret · 心金魂银原版数据','对照第四世代基础表、进化、招式与学习器标记。')+row('https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv','PokéAPI · 公开数据表','通行译名、第四世代属性、未调整种族值、原版招式与进化的历史对照。图鉴统计按默认形态，额外形态单列于详情。')+row('https://www.npmjs.com/package/@pkmn/dex/v/0.11.3','@pkmn/dex 0.11.3','按第四世代的 493 个默认形态交叉核对种族值、属性和普通特性。比较时统一译名并忽略特性排列顺序。原表个别增减箭头与数值不符，本站以数值计算差额。')+row(src.map+'Johto','Bulbapedia · 城都','地点、道路与相邻区域参考。')+row(src.map+'Kanto','Bulbapedia · 关都','地图为自行绘制的区域示意图，不表示改版的实际通行条件。')+row(src.sprite,'PokéAPI · 第四世代像素图','图鉴取自心金魂银，站头洛奇亚取自白金。宝可梦相关形象归原权利人所有。')+row('https://lucide.dev/','Lucide','界面图标，许可见站点 assets/LUCIDE-LICENSE.txt。')+row('https://sum-light.github.io/azoth-wiki/locations/atlas/','宝可梦水银百科 · 地点地图','地图查询功能的设计参考。'));
+ group('原版参照与图像',row('https://github.com/pret/pokeheartgold/tree/master/files/poketool','pret · 心金魂银原版数据','对照第四世代基础表、进化、招式与学习器标记。')+row('https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv','PokéAPI · 公开数据表','通行译名、第四世代属性、未调整种族值、原版招式与进化的历史对照。图鉴统计按默认形态，额外形态单列于详情。')+row('https://www.npmjs.com/package/@pkmn/dex/v/0.11.3','@pkmn/dex 0.11.3','按第四世代的 493 个默认形态交叉核对种族值、属性和普通特性。比较时统一译名并忽略特性排列顺序。原表个别增减箭头与数值不符，本站以数值计算差额。')+row(src.map+'Johto','Bulbapedia · 城都','地点、道路与相邻区域参考。')+row(src.map+'Kanto','Bulbapedia · 关都','地图为自行绘制的区域示意图，不表示改版的实际通行条件。')+row(src.sprite,'PokéAPI · 第四世代像素图','图鉴取自心金魂银，站头洛奇亚取自白金。宝可梦相关形象归原权利人所有。')+row('https://github.com/PokeAPI/sprites/blob/98a4cf94388cbe17071e060640be8a217a1c7a93/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/397.png','姆克鸟 · 心金魂银原图','图鉴编号 397，普通色正面像素图。已核对 1.0 的普通色表。')+row('https://lucide.dev/','Lucide','界面图标，许可见站点 assets/LUCIDE-LICENSE.txt。')+row('https://sum-light.github.io/azoth-wiki/locations/atlas/','宝可梦水银百科 · 地点地图','地图查询功能的设计参考。'));
 }
 function section(n,body){
  return body?`<section class="block"><h3>${n}</h3>${body}</section>`:'';

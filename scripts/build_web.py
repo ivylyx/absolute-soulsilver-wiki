@@ -53,6 +53,9 @@ def build(dest):
     esbuild = which("esbuild", path=str(root / "node_modules/.bin")) or which("esbuild")
     if not esbuild or subprocess.check_output([esbuild, "--version"], text=True).strip() != "0.28.2":
         raise SystemExit("Run npm ci in the repository before building the website.")
+    # Keep the individual 80 px sprite available even if the shared sheet stalls.
+    staravia = b64encode((dest / "assets/staravia.png").read_bytes()).decode("ascii")
+    assets["js"] = assets["js"].replace("./assets/staravia.png", "data:image/png;base64," + staravia)
     compiled = subprocess.run(
         [esbuild, "--target=es2018", "--format=iife", "--tree-shaking=false",
          "--legal-comments=inline", "--charset=utf8", "--sourcefile=wiki.js"],

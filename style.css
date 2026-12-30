@@ -140,6 +140,10 @@ select{padding:0 12px;cursor:pointer}
 .mon b{font-size:16px}
 .mon:hover,.item:hover{border-color:#7daffa;box-shadow:0 3px 16px #2768b714}
 .sprite{display:inline-block;width:var(--w);height:var(--w);flex:none;background-image:url(./assets/pokemon.png);background-size:2500% 2000%}
+.sprite.singleSprite{background:none;object-fit:contain;forced-color-adjust:none}
+@media (max-resolution:1.49dppx){
+ .sprite.singleSprite{image-rendering:auto}
+}
 .scroll{overflow:auto}
 table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
 th,td{padding:13px 18px;text-align:left;border-bottom:1px solid var(--line)}
