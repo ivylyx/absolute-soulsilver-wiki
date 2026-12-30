@@ -118,3 +118,24 @@
 .buildEstimate>i>i{background:var(--rim,#97bdf6)}
 .buildEstimate i i i{background:var(--blue)}
 .guideLesson small{display:inline-block;white-space:nowrap}
+.pveLinks,.pveTiming{display:grid;gap:6px;margin:10px 0}
+.pveLinks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pveLinks a{padding:7px 2px;text-align:center;border-radius:10px;background:var(--soft);color:var(--blue);font-size:14px;font-weight:650;line-height:1.55;text-decoration:none}
+.pveLinks a:hover,.pveLinks a:focus-visible{box-shadow:inset 0 0 0 1px currentColor}
+.pveLinks small{display:block;color:var(--sub);font-size:12px;font-weight:400}
+.pveTiming>div{display:grid;grid-template-columns:3em 1fr;align-items:start}
+.pveTiming b,.pveBrief strong{color:var(--blue);font-size:13px}
+.pveBrief{border-left:3px solid var(--blue);margin:12px 0;padding:1px 12px;font-size:14px;line-height:1.65}
+.pveBrief p{margin:4px 0}
+.pveBrief strong{margin-right:9px;white-space:nowrap}
+.pveTrial,.pveBench{font-size:14px;line-height:1.7;overflow-wrap:anywhere;margin:6px 0}
+.pveTrial summary,.pveBench summary{cursor:pointer;color:var(--blue);font-weight:600;padding:5px 0}
+.pveTrial summary span{display:block;color:var(--sub);font-size:13px;font-weight:400}
+.pveTrial small,.pveBench small{display:block;line-height:1.65;color:var(--sub);font-size:12px;margin:7px 0}
+.pveLine{font-variant-numeric:tabular-nums;line-height:1.75;padding:6px 0;border-bottom:1px solid var(--line)}
+.pveLine a{display:inline-block;font-size:13px}
+.pveLine b{font-size:14px}
+@media(max-width:480px){.pveLinks a{font-size:13px}.pveBrief,.pveTrial,.pveBench,.pveTiming{font-size:13px}.pveBrief{padding:0 8px}}
+.pveCompare{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px;font-variant-numeric:tabular-nums;font-size:13px;border-bottom:1px solid var(--line);padding:7px 0}
+.pveCompare strong{color:var(--blue)}
+.pveTrial>summary>span:before{content:"↳ ";color:var(--blue)}

@@ -10,13 +10,13 @@ const ssRows=(a,d,opts)=>unique(a.moves).map(id=>ssHit(a,d,id,opts)).filter(h=>!
 function ssMatch(u,v,idx,b){
  const weather=ssTeam.weather==='auto'||[u,v].some(t=>['Air Lock','Cloud Nine'].includes(ssBridge.abilities[t.ability]))?ssWeatherFor(u,v):ssTeam.weather;
  const opts={weather,doubles:ssDoubles(b)};
- const go=ssRows(u,v,opts)[0],risk=ssRows(v,u,opts)[0];
+ const go=ssRows(u,v,opts)[0],replies=ssRows(v,u,opts).sort((x,y)=>y.hi-x.hi),risk=replies[0];
  const speed=ssSpeed(u,weather),foe=ssSpeed(v,weather);
  const tie=(go?.m.priority||0)===(risk?.m.priority||0);
  const faster=tie?speed>foe:(go?.m.priority||0)>(risk?.m.priority||0);
  const offense=go?go.lo/go.hp:0,incoming=risk?risk.hi/risk.hp:0;
  const score=Math.min(1,offense)*1.4-Math.min(1.6,incoming)+(faster?0.22:0)+(go?.ko||0)*(faster?1:0.4)-(!faster&&incoming>=1?0.85:0);
- return {u,v,idx,go,risk,speed,foe,score,weather,offense,incoming};
+ return {u,v,idx,go,risk,speed,foe,score,weather,offense,incoming,first:faster,priority:replies.find(h=>h.hi&&h.m.priority>(go?.m.priority||0)),d:v};
 }
 function ssMatchTeam(b){
  return b.team.map(m=>{
@@ -48,7 +48,7 @@ function ssVsSummary(b,matrix){
  if(!lead)return '';
  const alt=matrix.map((rows,i)=>({top:rows[0],second:rows[1],i})).filter(x=>x.i>0&&x.top.offense>0&&x.top.score>-.45)
   .sort((x,y)=>(y.top.score-(y.second?.score??0))-(x.top.score-(x.second?.score??0)))[0];
- const danger=lead.incoming>=1&&!(lead.speed>lead.foe&&lead.go?.ko===1);
+ const danger=!lead.go?.hi||lead.incoming>=1&&!(lead.first&&lead.go?.ko===1);
  return `<div class="ssSummary">
   <div>${sprite(lead.u.id,50)}<span><small>${danger?'首发需谨慎':'首发候选'} · 对位 ${ssName(lead.v)}</small><b>${ssName(lead.u)}</b>${lead.go?.hi?' · '+lead.go.m.name+' '+ssPercent(lead.go):' · 缺少有效攻击'}</span></div>
   <div>${alt?sprite(alt.top.u.id,50):ic('info',22)}<span><small>${alt?'留给后排 · '+ssName(alt.top.v):'换人提醒'}</small>${alt?`<b>${ssName(alt.top.u)}</b> · ${alt.top.go.m.name} ${ssPercent(alt.top.go)}`:ssParty.length===1?'再加入队员可对比备选。':'本场暂无明确的后排优势。'}</span></div></div>
@@ -57,7 +57,7 @@ function ssVsSummary(b,matrix){
 function ssPairCard(r,no){
  const {u,go,risk,speed,foe,idx}=r;
  return `<div class="ssPair">
- <div class="ssPairWho">${sprite(u.id,50)}<span><b>${ssName(u)}</b> <small>Lv.${u.lv}</small><small class="${speed>foe?'ssSafe':''}">速 ${speed} / ${foe} · ${ssOrder(speed,foe)}${r.weather?' · '+ssWeather[r.weather]:''}</small></span></div>
+ <div class="ssPairWho">${sprite(u.id,50)}<span><b>${ssName(u)}</b> <small>Lv.${u.lv}</small><small class="${speed>foe?'ssSafe':''}">速 ${speed} / ${foe} · ${ssOrder(speed,foe)}${r.weather?' · '+ssWeather[r.weather]:''}</small><small>${pveRisk(r)}</small></span></div>
  <div class="ssPairHits">${[[go,'进攻'],[risk,'承伤']].map(([h,name])=>`<div><small>${name}</small>${h?skillLink(h.m):'无直接估算'}<b class="${h?.hi>=h?.hp&&h?.ko>0?(name==='进攻'?'ssSafe':'ssRisk'):''}">${h?ssPercent(h):'—'}</b></div>`).join('')}</div>
  <a href="#calc/fight/${ssTeam.battle}/${no}/${idx}" class="link">试算 ${ic('chevron-right',14)}</a>
  </div>`;
@@ -111,7 +111,7 @@ function ssIdeas(b){
   const chosen=lock&&travel.marks[lock.key];
   if(Number.isInteger(chosen)&&chosen!==r.root)return null;
   const fit=ssParty.length?unique(ssParty.flatMap(u=>ssDex(u).types)).filter(t=>dex[r.id-1].types.includes(t)).length:0;
-  const help=ssTypeNames.filter(t=>ssParty.filter(u=>ssDefense(t,u)>1).length>=2&&ssDefense(t,ssUnit(r.id,cap))<1);
+  const help=ssTypeNames.filter(t=>ssParty.filter(u=>ssDefense(t,u)>1).length>=2&&ssDefense(t,ssUnit(r.id,cap,{ability:pveChosenAbility(r.id)}))<1);
   return {k,r,src,n,help,score:help.length*3-fit};
  }).filter(Boolean).sort((x,y)=>y.score-x.score);
  return `<section class="card ssPanel ssSuggest">
@@ -119,8 +119,8 @@ function ssIdeas(b){
  <p class="ssMini">${s.name}战前 · 优先补共同弱点。路线按推荐流程，需另行练级，互斥奖励按清单选择过滤。</p>
  ${candidates.map(({k,r,src,n,help})=>`<div class="ssIdea">
  <div>${pLink(r.id)} ${skillLink(skills[r.move-1])}<button class="ssAdd" data-ss-recruit="${esc(k)}">${ic('plus',15)} ${ssParty.length>=6?'替换':'加入'}</button></div>
- <p>${help.length?'能接'+help.join('、')+'系攻击。':''}${n}</p>
- <details><summary>${r.place}${r.root===r.id?'':' · '+dex[r.root-1].name+'进化'} · ${src.documented?'流程记录':'路线推定'}</summary>${tacticMember(k,n,cap)}</details>
+ <p>${help.length?'按推荐特性可减免'+help.join('、')+'系攻击。':''}${n}</p>
+ <details><summary>${r.place}${r.root===r.id?'':' · '+dex[r.root-1].name+'进化'} · ${src.documented?'流程记录':'路线推定'}</summary>${tacticMember(k,n,cap,b)}</details>
  </div>`).join('')||'<p class="ssMini">本场推荐的队员已在队中，或互斥路线不可用。可在阶段备战查更多选择。</p>'}
  </section>`;
 }

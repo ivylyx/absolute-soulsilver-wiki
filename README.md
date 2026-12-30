@@ -43,9 +43,11 @@
 ## 探索和备战
 
 - [探索清单与回访](https://ivylyx.github.io/absolute-soulsilver-wiki/#explore) 覆盖地图上的 95 个地点。标记到过或完成一项后，推进阶段即可查看本次新开放的项目。也可以单独收藏要回访的事件。每个地点的同种野外宝可梦合并计数，互斥奖励和烟墨问答只计一次，点开可记下自己的选择。完整探索包括进度待核的线索。
+- [过渡](https://soulsilver-wiki.netlify.app/#dex/builds/mid)看入队成本与第一招的等级，[终端](https://soulsilver-wiki.netlify.app/#dex/builds/end)看联盟、关都和强敌战的实际用途。[两者兼顾](https://soulsilver-wiki.netlify.app/#dex/builds/both)包括伦琴猫。定位与对局步骤为本站分析。未入选的形态也列出按学习表筛选的培养取舍。
+- 50 场关键战在阶段页和对战详情共用建议。点开推荐队员的对位可比较整队的受伤、反击和速度，再把同一组参数带进计算器。对位假设我方与本场最高等级持平、个体 15、努力 0、无道具、性格无修正。入场天气只计这一对，未模拟换人、强化过程或双打集火。公式及推算来源见站内计算器。
 - [通关轮椅](https://soulsilver-wiki.netlify.app/#dex/builds/easy) 包括纯朴沼王、龙舞鲶鱼王、日照熔岩蜗牛和叶绿素巨蔓藤。叶伊布列在「灵活补位」，也可在[晴天队](https://soulsilver-wiki.netlify.app/#dex/builds/sun)里查到。分类、过渡招式与对战建议均为本站分析。
 - [鲶鱼王](https://soulsilver-wiki.netlify.app/#dex/pokemon/340) 的龙之舞以泥泥鳅遗传记录为准。核对了 a/2/2/9、蛋组与暴鲤龙的升级表，遗传机制参考 [pret](https://github.com/pret/pokeheartgold/blob/master/src/get_egg.c#L358-L425)。定点教学另按脚本的物种判定及材料核实，只列已核实的组合。
-- [改版特色与培养推荐](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex/builds) 收录 42 只精选和全 493 只的培养卡。可按阶段、前期、特性、低成本等筛选。以[哈克龙](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex/pokemon/148)为例，作者资料标注文档行号和公开链接，实际数值按 1.0 对照，配招和对手选择为本站判断。
+- [改版特色与培养推荐](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex/builds) 收录 58 只精选和全 493 只的培养卡。可按阶段、前期、特性、低成本等筛选。以[哈克龙](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex/pokemon/148)为例，作者资料标注文档行号和公开链接，实际数值按 1.0 对照，配招和对手选择为本站判断。
 - [强敌对策](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) 以 50 场配置与出场记录为基础，提供常规、限级、战斗中不用药、不用传说与幻兽、低成本五种单选玩法。限级采用本场对方最高等级，低成本方案省去技能机、进化道具和交换，仍需练级。出招和换人建议没有模拟伤害或 AI。
 - [行前提醒](https://ivylyx.github.io/absolute-soulsilver-wiki/#alerts) 汇总 28 项互斥选择、错过风险、时段、队首条件与疑似异常。标注脚本成员、入口及十进制偏移，可从地点、精灵、道具或阶段进入。共用事件标记可能被其他剧情重置，实际影响需要存档测试。
 - 清单、备战进度与偏好只存于当前浏览器。网站不读取或修改游戏存档。资料来源和视频链接指向原站。

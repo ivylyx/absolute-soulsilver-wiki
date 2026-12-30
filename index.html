@@ -49,7 +49,7 @@
   var el=document.getElementById('bootStatus');
   var name=err&&/^(Syntax|Range|Type|Reference|Security)Error$/.test(err.name)?err.name:'';
   var detail=name||line?' · '+name+(line?' L'+line:''):'';
-  if(el)el.textContent='互动版启动失败（19 · '+code+detail+'）。请切换线路或使用在线速查。';
+  if(el)el.textContent='互动版启动失败（20 · '+code+detail+'）。请切换线路或使用在线速查。';
  }
  function start(){
   if(!loaded||ready||failed||document.querySelector('link[rel=stylesheet][media=print]'))return;
@@ -97,25 +97,25 @@
  },6500);
 })();
 </script>
-<link rel="stylesheet" media="print" href="./style.css?v=17">
+<link rel="stylesheet" media="print" href="./style.css?v=20">
 <script>try{if(localStorage.getItem('ss-night')==='1')document.documentElement.dataset.theme='dark'}catch{}</script>
-<link rel="stylesheet" media="print" href="./stages.css?v=10">
-<link rel="stylesheet" media="print" href="./player.css?v=7">
-<link rel="stylesheet" media="print" href="./atlas-ux.css?v=7">
-<link rel="stylesheet" media="print" href="./dex-ux.css?v=7">
-<link rel="stylesheet" media="print" href="./tactics.css?v=7">
-<link rel="stylesheet" media="print" href="./builds.css?v=19">
-<link rel="stylesheet" media="print" href="./explore.css?v=7">
-<link rel="stylesheet" media="print" href="./cautions.css?v=7">
-<link rel="stylesheet" media="print" href="./collection.css?v=7">
-<link rel="stylesheet" media="print" href="./editor.css?v=7">
-<link rel="stylesheet" media="print" href="./tools.css?v=7">
-<link rel="stylesheet" media="print" href="./battles.css?v=10">
-<link rel="stylesheet" media="print" href="./feedback.css?v=17">
+<link rel="stylesheet" media="print" href="./stages.css?v=20">
+<link rel="stylesheet" media="print" href="./player.css?v=20">
+<link rel="stylesheet" media="print" href="./atlas-ux.css?v=20">
+<link rel="stylesheet" media="print" href="./dex-ux.css?v=20">
+<link rel="stylesheet" media="print" href="./tactics.css?v=20">
+<link rel="stylesheet" media="print" href="./builds.css?v=20">
+<link rel="stylesheet" media="print" href="./explore.css?v=20">
+<link rel="stylesheet" media="print" href="./cautions.css?v=20">
+<link rel="stylesheet" media="print" href="./collection.css?v=20">
+<link rel="stylesheet" media="print" href="./editor.css?v=20">
+<link rel="stylesheet" media="print" href="./tools.css?v=20">
+<link rel="stylesheet" media="print" href="./battles.css?v=20">
+<link rel="stylesheet" media="print" href="./feedback.css?v=20">
 </head>
 <body data-boot>
 <section id="quick" aria-label="在线速查">
- <small>THE END 1.0　/　非官方资料站　·　网页 19</small>
+ <small>THE END 1.0　/　非官方资料站　·　网页 20</small>
  <strong>绝对魂银</strong>
  <p id="bootStatus" role="status">正在打开互动版，也可以直接使用在线速查。</p>
  <noscript>当前浏览器未启用脚本，以下资料可直接阅读。</noscript>
@@ -169,53 +169,55 @@
  }
 })();
 </script>
-<script defer src="./data/icons.js?v=7"></script>
-<script defer src="./data/places.js?v=7"></script>
-<script defer src="./data/paths.js?v=7"></script>
-<script defer src="./data/dex.js?v=7"></script>
-<script defer src="./data/evolutions.js?v=7"></script>
-<script defer src="./data/skills.js?v=7"></script>
-<script defer src="./data/learnset.js?v=7"></script>
-<script defer src="./data/events.js?v=7"></script>
-<script defer src="./data/story.js?v=7"></script>
-<script defer src="./data/bonus.js?v=7"></script>
-<script defer src="./data/training.js?v=7"></script>
-<script defer src="./data/quiz.js?v=7"></script>
-<script defer src="./data/scenes.js?v=7"></script>
-<script defer src="./data/frames.js?v=7"></script>
-<script defer src="./data/gen4.js?v=7"></script>
-<script defer src="./data/towns.js?v=7"></script>
-<script defer src="./data/battles.js?v=7"></script>
-<script defer src="./data/encounters.js?v=7"></script>
-<script defer src="./data/trainers.js?v=7"></script>
-<script defer src="./game.js?v=19"></script>
-<script defer src="./changes.js?v=18"></script>
-<script defer src="./battles.js?v=10"></script>
-<script defer src="./app.js?v=18"></script>
-<script defer src="./data/stages.js?v=7"></script>
-<script defer src="./stages.js?v=13"></script>
-<script defer src="./checks.js?v=7"></script>
-<script defer src="./player.js?v=11"></script>
-<script defer src="./atlas-ux.js?v=7"></script>
-<script defer src="./data/builds.js?v=19"></script>
-<script defer src="./builds.js?v=19"></script>
-<script defer src="./data/tactics.js?v=19"></script>
-<script defer src="./tactics.js?v=10"></script>
-<script defer src="./data/cautions.js?v=7"></script>
-<script defer src="./cautions.js?v=7"></script>
-<script defer src="./explore.js?v=13"></script>
-<script defer src="./collection.js?v=7"></script>
-<script defer src="./vendor/gen4.js?v=7"></script>
-<script defer src="./data/bridge.js?v=7"></script>
-<script defer src="./data/mechanics.js?v=7"></script>
-<script defer src="./data/foes.js?v=7"></script>
-<script defer src="./damage.js?v=7"></script>
-<script defer src="./squad.js?v=19"></script>
-<script defer src="./team.js?v=10"></script>
-<script defer src="./calc.js?v=9"></script>
-<script defer src="./data/battle-notes.js?v=9"></script>
-<script defer src="./profiles.js?v=10"></script>
-<script defer src="./feedback.js?v=11"></script>
+<script defer src="./data/icons.js?v=20"></script>
+<script defer src="./data/places.js?v=20"></script>
+<script defer src="./data/paths.js?v=20"></script>
+<script defer src="./data/dex.js?v=20"></script>
+<script defer src="./data/evolutions.js?v=20"></script>
+<script defer src="./data/skills.js?v=20"></script>
+<script defer src="./data/learnset.js?v=20"></script>
+<script defer src="./data/events.js?v=20"></script>
+<script defer src="./data/story.js?v=20"></script>
+<script defer src="./data/bonus.js?v=20"></script>
+<script defer src="./data/training.js?v=20"></script>
+<script defer src="./data/quiz.js?v=20"></script>
+<script defer src="./data/scenes.js?v=20"></script>
+<script defer src="./data/frames.js?v=20"></script>
+<script defer src="./data/gen4.js?v=20"></script>
+<script defer src="./data/towns.js?v=20"></script>
+<script defer src="./data/battles.js?v=20"></script>
+<script defer src="./data/encounters.js?v=20"></script>
+<script defer src="./data/trainers.js?v=20"></script>
+<script defer src="./game.js?v=20"></script>
+<script defer src="./changes.js?v=20"></script>
+<script defer src="./battles.js?v=20"></script>
+<script defer src="./app.js?v=20"></script>
+<script defer src="./data/stages.js?v=20"></script>
+<script defer src="./stages.js?v=20"></script>
+<script defer src="./checks.js?v=20"></script>
+<script defer src="./player.js?v=20"></script>
+<script defer src="./atlas-ux.js?v=20"></script>
+<script defer src="./data/builds.js?v=20"></script>
+<script defer src="./data/pve.js?v=20"></script>
+<script defer src="./pve.js?v=20"></script>
+<script defer src="./builds.js?v=20"></script>
+<script defer src="./data/tactics.js?v=20"></script>
+<script defer src="./tactics.js?v=20"></script>
+<script defer src="./data/cautions.js?v=20"></script>
+<script defer src="./cautions.js?v=20"></script>
+<script defer src="./explore.js?v=20"></script>
+<script defer src="./collection.js?v=20"></script>
+<script defer src="./vendor/gen4.js?v=20"></script>
+<script defer src="./data/bridge.js?v=20"></script>
+<script defer src="./data/mechanics.js?v=20"></script>
+<script defer src="./data/foes.js?v=20"></script>
+<script defer src="./damage.js?v=20"></script>
+<script defer src="./squad.js?v=20"></script>
+<script defer src="./team.js?v=20"></script>
+<script defer src="./calc.js?v=20"></script>
+<script defer src="./data/battle-notes.js?v=20"></script>
+<script defer src="./profiles.js?v=20"></script>
+<script defer src="./feedback.js?v=20"></script>
 
 </body>
 </html>

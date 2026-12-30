@@ -5,7 +5,7 @@ const ssFirstMove=u=>u.moves.find(id=>skills[id-1].category!=='变化'&&!ssUnsup
 function ssLabFor(bid,slot=0,at=0,autoBest=false){
  const b=battles[bid]||battles[0],enemy=b.team[slot]||b.team[0];
  const r=tacticRoutes[tacticPlans[b.id].options[0][0]];
- const sample=ssUnit(r.id,ssMax(b));
+ const sample=ssUnit(r.id,ssMax(b),{ability:pveChosenAbility(r.id)});
  if(!sample.moves.includes(r.move))sample.moves=[r.move,...sample.moves].slice(0,4);
  const a=ssCopy(ssParty[at]||sample),d=ssFoe(enemy);
  const f={weather:bid===ssTeam.battle&&autoBest&&state.page==='team'?ssTeam.weather:'auto',doubles:ssDoubles(b)};
@@ -17,7 +17,13 @@ function ssRoute(tab,k,id,arg,mine){
   if(k!=='vs'||!battles[id])return false;
   ssChangeBattle(id);
  }else if(tab==='calc'){
-  if(k==='from'){
+  if(k==='pve'){
+   const pid=Math.floor(mine/1000),mid=mine%1000,b=battles[id];
+   if(!b?.team[arg]||!dex[pid-1]||!skills[mid-1]||skills[mid-1].category==='变化')return false;
+   ssLabFor(id,arg);
+   const a=ssUnit(pid,ssMax(b),{ability:pveChosenAbility(pid),iv:Array(6).fill(15),moves:[mid]});
+   Object.assign(ssLab,{a,move:mid,sample:true,at:-1});
+  }else if(k==='from'){
    if(!battles[id]?.team[arg]?.moveIds.includes(mine)||!mine||skills[mine-1].category==='变化')return false;
    ssLabFor(id,arg);
    const {a,d,sample}=ssLab;

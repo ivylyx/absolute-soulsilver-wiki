@@ -7,7 +7,7 @@ function tacticSource(r){
  const valid=e=>e?.place===r.place&&e.method===r.method&&e.before===r.before&&e.pokemon.includes(r.root)&&(!r.encounter||e.note===r.encounter);
  return valid(events[r.index])?events[r.index]:events.find(valid);
 }
-function tacticMember(key,note,limit){
+function tacticMember(key,note,limit,b){
  const r=tacticRoutes[key],source=tacticSource(r);
  if(!source||r.need>limit)return '';
  const root=dex[r.root-1],mon=dex[r.id-1],move=skills[r.move-1];
@@ -24,7 +24,7 @@ function tacticMember(key,note,limit){
  <button class="crewIcon" data-detail="pokemon/${r.id}" aria-label="查看${mon.name}图鉴">${sprite(r.id,52)}</button>
  <div><div class="crewHeadline"><button class="link" data-detail="pokemon/${r.id}">${mon.name}</button>
  <button class="link" data-detail="move/${r.move}">${move.name}</button><small>${learn}</small></div>
- <p>${note}</p>
+ <p>${note}</p>${b?pveTacticTrial(r,b,limit):''}
  <details class="crewPath"><summary>${r.place}${how}${cost} · 获取路线</summary>
  <div>${locLink(r.place)}　${root.name} · ${routeNotes(source,r.root)}</div>
  ${r.chain?`<div>${r.chain.join('，')}</div>`:''}
@@ -59,9 +59,10 @@ function tacticalPanel(b,context='detail'){
  <select aria-label="选择对战玩法" data-tactic-style>${Object.entries(tacticStyles).map(([k,v])=>`<option value="${k}"${mode===k?' selected':''}>${v}</option>`).join('')}</select></div>
  <div class="dangerRow"><small>${gameMark()}</small> <b>${memberName(m)}</b> · <button class="link" data-detail="move/${t.move}">${skills[t.move-1].name}</button> · ${m.item}
  ${m.configOnly?'<span>仅配置</span>':watch}</div>
+ ${pveBrief(b)}
  ${modeText?`<p class="ruleNote">${modeText}</p>`:''}
- ${best.map(([k,n])=>tacticMember(k,n,ceiling)).join('')}
- ${extra?`<details class="crewExtra"><summary>可选支线 · ${dex[tacticRoutes[extra[0]].id-1].name}</summary>${tacticMember(...extra,ceiling)}</details>`:''}
+ ${best.map(([k,n])=>tacticMember(k,n,ceiling,b)).join('')}
+ ${extra?`<details class="crewExtra"><summary>可选支线 · ${dex[tacticRoutes[extra[0]].id-1].name}</summary>${tacticMember(...extra,ceiling,b)}</details>`:''}
  ${deep?`<details class="crewExtra deepLine"><summary>${deep[0]}</summary><ol>${deep.slice(1).map(line=>`<li>${line}</li>`).join('')}</ol></details>`:''}
  <small class="tacticDisclaimer">本站分析 · 先看对手实际出招，换人和技能选择会随战况变化。</small></section>`;
  return panel;
@@ -95,7 +96,7 @@ const tacticWalk={
   '用电击观察盔甲鸟的掉血量。若它先羽栖，临时只剩钢属性，电击失去克制。先控速或尝试催眠，下一回合抢在羽栖前打。没火主时，无壳海兔的水之波动也是特殊攻击。',
   '盔甲鸟残血时龙火果能提高特攻，别留低血量的队友试招。进大比鸟一段前安排好电系主攻。它带追打，残血换人有被拦截的风险。',
   '大比鸟带枝荔果和电光一闪。眼看触发果子时，宁可先保证接得下先制攻击，也不要只比较双方速度。燕返不受烟幕影响。'],
- 43:['联盟入场前，先分好五战的任务','麒麟奇抗不了恶系，但一般属性免疫幽灵。先让地面系挡电磁波，别用暗影球试探。','三条披带分属沙奈朵、宝石海星和太阳伊布。若开出隐形岩，之后可以把先制招式的次数留给下几战。','天然鸟的热风克制钢系，艾路雷朵的近身战威胁恶系。先观察对面出现谁，再决定用哪一只挡精神强念。下一战需要能压制盔甲鸟的队员。'],
+ 43:['联盟入场前，先分好五战的任务','麒麟奇抗不了恶系，但一般属性免疫幽灵。先让地面系挡电磁波，别用暗影球试探。','三条披带分属沙奈朵、宝石海星和太阳伊布。岩钉只能破沙奈朵的披带，另两只有魔法防守。给它们留先制招式。','天然鸟的热风克制钢系，艾路雷朵的近身战威胁恶系。先观察对面出现谁，再决定用哪一只挡精神强念。下一战需要能压制盔甲鸟的队员。'],
  44:['盔甲鸟已经撒菱怎么办？','先解除持续布场的压力，再考虑要不要高速旋转。对方还有幽灵属性的耿鬼，免疫一般系的高速旋转，会妨碍清场。','撒菱不会伤害飞行和飘浮的换入，隐形岩却可以。开战前已预留火招的话，记得巨钳螳螂还有巧可果。','清洗洛托姆是电与水属性，特性飘浮，不能靠地震一并处理。留地面系火力给龙王蝎，再为志霸的路卡利欧保存一部分次数。'],
  45:['把幽灵系的换入留给哪一招？','路卡利欧有冰冻拳和火焰踢，换幽灵系仅能躲吸取拳。它刚准备剑舞时可以直接打地面系伤害。','火焰鸡使用飞膝踢时，幽灵免疫或守住能让它落空。怪力的先制之爪使单靠速度的做法有风险。','电击魔兽和烈焰猴有披带。下一场更需要格斗输出处理恶系，别在这里白白损失格斗队员。'],
  18:['勾魂眼与月亮伊布的突袭怎么拆？','勾魂眼有幽灵属性，不吃格斗招。首回合先防击掌奇袭，再考虑挑衅。它的突袭只能在目标准备攻击时得手。','月亮伊布没有幽灵属性，可以用格斗招。若它已多次咒术，改用特殊攻击或先清强化，避免被月光磨光次数。','乌鸦头头的围巾会锁招。先弄清是热风还是勇鸟猛攻，再选耐火或抗飞行的队员。把冰、电系的核心输出留给下一场。'],

@@ -59,7 +59,11 @@ function ssMon(u){
  const data=ssDex(u);
  const ability=u.ability==='下载'&&!u.on?'':ssBridge.abilities[u.ability];
  const species={name:u.id===487&&u.form===1?'Giratina-Origin':dex[u.id-1].en,types:data.types.map(t=>ssTypes[t]),baseStats:ssTable(data.stats),weightkg:u.id===487&&u.form===1?650:(romWeights[u.id]??0)};
- return new SS4.Pokemon(ssGen,species.name,{level:u.lv,ability,abilityOn:!!u.on,gender:u.gender,nature:ssNature[u.nature],ivs:ssTable(u.iv),evs:ssTable(u.ev),boosts:ssTable(u.boost),status:u.status,curHP:u.hp||undefined,item:ssBridge.items[u.item],overrides:species});
+ // 第四世代的单纯仍然记作一级。库已在伤害公式中折算双攻、双防，
+ // 通用速度函数直接使用 boosts.spe，因此只在计算副本上处理速度。
+ const boosts=ssTable(u.boost);
+ if(ability==='Simple')boosts.spe=Math.max(-6,Math.min(6,2*boosts.spe));
+ return new SS4.Pokemon(ssGen,species.name,{level:u.lv,ability,abilityOn:!!u.on,gender:u.gender,nature:ssNature[u.nature],ivs:ssTable(u.iv),evs:ssTable(u.ev),boosts,status:u.status,curHP:u.hp||undefined,item:ssBridge.items[u.item],overrides:species});
 }
 function ssField(opts={}){
  return new SS4.Field({weather:opts.weather||undefined,gameType:opts.doubles?'Doubles':'Singles',isGravity:!!opts.gravity,
@@ -119,6 +123,14 @@ function ssHit(a,d,id,opts={}){
  if([67,447].includes(id)&&!def.weightkg)return {...info,skip:'体重数据待核'};
  if(id===363&&!ssBridge.berries[ssId(att.item||'')])return {...info,skip:'自然之恩需携带对应树果'};
  if(id===374&&!att.item)return {...info,skip:'投掷需携带道具'};
+ // 跨世代的 checkIntimidate 对单纯先扣两级，再由 DPP 加倍，会重复计算。
+ // 单纯遇威吓时在本次副本处理一级，保持双方原始记录不变。
+ for(const [src,dst] of [[att,def],[def,att]]){
+  if(src.ability==='Intimidate'&&src.abilityOn&&dst.ability==='Simple'){
+   dst.boosts.atk=Math.max(-6,dst.boosts.atk-1);
+   src.abilityOn=false;
+  }
+ }
  const result=SS4.calculateDPP(ssGen,att,def,move,field);
  let damage=result.damage;
  const type=ssZhType(move.type);
@@ -149,5 +161,6 @@ const ssModelSources=()=>`<details class="ssMethod"><summary>计算依据与适�
  <p>${gameMark()}　种族值、属性、特性槽、升级招式、威力和敌方队伍优先读取 1.0。${esc(mechanicsMethod.note)}</p>
  <p>${esc(foeMethod.note)} 实况明确显示的特性优先于推算。玩家默认个体 31、努力 0、性格认真，默认招式从升级表选取，均可调整。</p>
  <p>本站用 ${external('https://github.com/smogon/damage-calc/blob/master/calc/src/mechanics/gen4.ts','Smogon 第四世代公式')}（@smogon/calc 0.12.0 · <a href="./vendor/LICENSE-smogon.txt" target="_blank" rel="noopener">MIT</a>）估算命中后的直接伤害。按改版表顺序逐项取整。1.3 倍参与伤害，不单独触发效果绝佳判定。招式接触等标记优先按文件，特性和道具的具体作用大多沿用第四世代规则。</p>
+ <p>按${external('https://bulbapedia.bulbagarden.net/wiki/Simple_(Ability)#Generation_IV','第四世代单纯规则')}，能力等级填画面显示的变化。一次龙之舞填物攻、速度各 +1，试算按各 +2 处理。</p>
  <p>按当前状态单回合估算。未模拟命中、AI 换人、回合末伤害、场地陷阱、额外反击及全部改版特例。多段招式按选定次数全中计算。双打按多目标在场处理。旧译名仅辅助定位。</p>
  <div class="chips">${[...foeMethod.sources,...mechanicsMethod.sources,['满血气带与保留 1 HP','https://github.com/pret/pokeheartgold/blob/master/src/battle/battle_controller_player.c#L2840-L2865'],['第四世代气势披带','https://bulbapedia.bulbagarden.net/wiki/Focus_Sash#Generation_IV']].map(([title,url])=>external(url,title)).join('')}</div></details>`;

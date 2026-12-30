@@ -17,7 +17,7 @@ const context = vm.createContext({
 });
 const sources = fs.readFileSync(path.join(root,'index.html'),'utf8')
   .matchAll(/<script defer src="\.\/([\w./-]+\.js)/g);
-const required = ['game','app','stages','changes','battles','damage','vendor/gen4'];
+const required = ['game','app','stages','changes','battles','damage','vendor/gen4','player','pve','builds'];
 for(const [,name] of sources){
   if (name.startsWith('data/') || required.includes(name.slice(0,-3)))
     vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
@@ -75,9 +75,21 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
 </script></body></html>`;
    save(route,html);
  }
- if(stageBook.length!==27 || battles.length!==50 || dex.length!==493 ||
+ if(pveBattle.length!==battles.length||pveBattle.some(t=>t.length!==2||!t.every(Boolean))||stageBook.length!==27 || battles.length!==50 || dex.length!==493 ||
     new Set(stageBook.flatMap(s=>stageFights(s).map(b=>b.id))).size!==battles.length)
    throw Error('Review coverage before publishing');
+ for(const b of battles){
+  const targets=pveTargets[b.id];
+  if(targets?.length!==tacticPlans[b.id].options.length||targets.some(n=>!b.team[n-1]))throw Error('Bad example slots for '+b.name);
+ }
+ // Regression: use stored Gen IV stages once. Simple doubles speed and one
+ // Intimidate cancels the Attack gained from one Dragon Dance.
+ const fish=ssUnit(340,83,{ability:'单纯',iv:Array(6).fill(15)});
+ const cat=ssFoe(battles[25].team.find(t=>t.id===405));
+ const plain=ssHit(fish,{...cat,on:false},89);
+ const danced=ssHit({...fish,boost:[0,1,0,0,0,1]},cat,89);
+ if(danced.as!==plain.as*2||danced.lo!==plain.lo||danced.hi!==plain.hi)
+  throw Error('Check Gen IV Simple, speed and Intimidate');
  const rank=stageBook.map(s=>byCheckpoint(s.no));
  const key=parts=>`data-key="${esc(norm(parts.join(' ')))}"`;
  const op=`<p>选下一场挑战，直接查看对手阵容、道具和四个招式。</p>`;
@@ -107,7 +119,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   }
   const nav=chips(fights.map(b=>jump('#b'+b.id,b.name)));
   const card=b=>`<section id="b${b.id}"><h2>${esc(b.name)}　${tag(b.badge)}</h2>
-  ${team(b)}<p><b>本站对策</b>　${esc(b.advice)}</p>
+  ${team(b)}<p><b>本站对策</b>　${esc(pveBattle[b.id][0])}</p><p>${esc(pveBattle[b.id][1])}</p>
   <small>出场依据　${b.sources.map(a=>source(a.url,a.label)).join('　')}</small></section>`;
   page('stage-'+s.no,s.name+'战前','stages/'+s.no,
    `<p>${journeys[s.part]} · ${s.label} · ${place(s.town)}</p>
@@ -141,30 +153,36 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
    ${rows(wildIndex[p.id],show)||'<p>尚无已收录的获取记录。</p>'}
    <h2>其他道具与事件</h2>${rows(records.filter(e=>!e.pokemon.length),show)||'<p>暂无记录。</p>'}`);
  }
- const guides=new Map(buildPlans.filter(([id])=>buildGuides[id]).map(r=>[r[0],r]));
+ const guides=new Map(buildPlans.map(r=>[r[0],r]));
  for(const [id,[,,,ability,,names]] of guides){
   const moves=names.split(' ');
   const supported=k=>machines[k]?compat[id].includes(k):learnset[id].some(([,m])=>skills[m-1].name===k)||
-    buildSpecialMoves.some(([pid,m])=>pid===id&&skills[m-1].name===k);
-  if(!dex[id-1].abilities.includes(ability)||new Set(moves).size!==4||!moves.every(supported))
+    pveInherited(id).some(e=>e.m.name===k)||buildSpecialMoves.some(([pid,m])=>pid===id&&skills[m-1].name===k);
+  if(!dex[id-1].abilities.includes(ability)||(buildGuides[id]&&moves.length!==4)||new Set(moves).size!==moves.length||moves.length>4||!moves.every(supported))
    throw Error('Check ability and moves for featured Pokémon #'+id);
  }
- const featured=tag=>chips(Array.from(guides.values()).filter(row=>row[1].split(' ').includes(tag)).map(([id])=>mon(id,name(id)+' · '+buildGuides[id].label)));
+ const rowTitle=id=>guides.get(id)[2];
+ const featured=tag=>chips(Array.from(guides.values()).filter(row=>row[1].split(' ').includes(tag)).map(([id])=>mon(id,name(id)+' · '+(buildGuides[id]?.label||rowTitle(id)))));
  function guide(id){
-  const g=buildGuides[id];
-  if(!g)return '';
+  const g=buildGuides[id]||{steps:[],route:'',swap:''};
+  const plan=buildProfile(dex[id-1]);
+  if(!plan.moves.length||!dex[id-1].abilities.includes(plan.ability))throw Error('Check PVE profile '+id);
+  const how=v=>v.m.name+' '+(v.source==='进化前'?v.how:v.source||v.code||'Lv.'+v.levels.join('/'));
+  const labels=plan.moves.map(how).join(' ／ ');
+  if(!guides.has(id))return panel('本站分析 · '+plan.title,`<p>${plan.advice}</p><p>${plan.ability} · ${labels}</p>`);
+  const timing=rows(pveRoles[id]||[],t=>t?'<p>'+t+'</p>':'');
   const [,tags,title,ability,advice,names,battle,tip]=guides.get(id);
-  const moves=names.split(' ').map(k=>machines[k]?k+' '+skills[machines[k]-1].name:k).join(' ／ ');
   const lessons=buildSpecialMoves.filter(a=>a[0]===id&&!a[6]).map(([,mid,where,cost,bank,entry])=>`<p>${skills[mid-1].name} · ${place(where)} · ${cost}（脚本 #${bank} / ${entry}）</p>`).join('');
-  const more=`<p>${advice}</p>${rows(g.steps,t=>'<p>'+t+'</p>')}<b>${moves}</b><p>${g.swap}</p>${lessons}
+  const more=`${timing}<p>${advice}</p>${rows(g.steps,t=>'<p>'+t+'</p>')}<b>${labels}</b><p>${g.swap}</p>${lessons}
     <p>${battles[battle].name} · ${tip}</p><small>${g.proof||''} ${rows(g.refs||[],([url,t])=>source(url,t))} ${jump('../../#sources/qq/4','游戏原文件')}</small>`;
-  return `<p><b>${ability} · ${title}</b><br>${g.route}</p>`+panel('本站推荐 · '+tags.split(' ')[0]+' · 配招与打法',more);
+  return `<p><b>${ability} · ${title}</b><br>${g.route}</p>`+panel('本站推荐 · '+(pveRoleName(id)||tags.split(' ')[0]||'精选')+' · 配招与打法',more);
  }
  page('dex','改版图鉴','dex',`<h2>通关轮椅 · 本站推荐</h2>${featured('通关轮椅')}
+  ${['过渡','过渡＋终端','终端'].map(t=>panel(t,chips(buildPlans.filter(([id])=>pveRoleTags(id).includes(t)).map(([id])=>mon(id))))).join('')}
   ${panel('灵活补位',featured('灵活补位'))}<p>默认形态 · 括号内为相对第四世代的种族值总和增减。${source(src.dex,'对照资料')}</p><div class="grid">`+
   rows(dex,p=>{
     const c=changeFor(p),spots=spotsById.get(p.id);
-    return `<article id="p${p.id}" ${key([pad(p.id),p.name,p.alias,p.en,...p.types,...p.abilities,...(guides.has(p.id)?[buildGuides[p.id].keys,...guides.get(p.id).slice(1,6)]:[])])}><small>#${pad(p.id)}</small>　<strong>${p.name}</strong>　${tag(p.types.join(' / '))}
+    return `<article id="p${p.id}" ${key([pad(p.id),p.name,p.alias,p.en,...p.types,...p.abilities,...(guides.has(p.id)?[buildGuides[p.id]?.keys||'',...pveRoleTags(p.id),...guides.get(p.id).slice(1,6)]:[])])}><small>#${pad(p.id)}</small>　<strong>${p.name}</strong>　${tag(p.types.join(' / '))}
     <p>${p.abilities.join(' / ')}　合计 ${sum(p.stats)}${c.stats?'（'+signed(c.net)+'）':''}</p>${stats(p.stats)}
     ${c.stats?'<small>原版</small>'+stats(c.old.stats):''}
     ${guide(p.id)}<p>${spots.length?spots.map(a=>place(a.name)).join(' · '):'未收录直接获取地点'}</p>${jump('../../#dex/pokemon/'+p.id,'互动图鉴 ↗')}</article>`;
