@@ -1,4 +1,4 @@
 .itemIcon,.itemSymbol{display:inline-block;vertical-align:middle;width:var(--itemSize);height:var(--itemSize);flex:none;pointer-events:none}
-.itemIcon{background:url(./assets/items.png) no-repeat;background-size:2400% 2300%;image-rendering:pixelated}
+.itemIcon{color-scheme:only light;background:url(./assets/items.png) no-repeat;background-size:2400% 2300%;image-rendering:pixelated}
 .itemSymbol{display:inline-grid;place-items:center;color:var(--blue,#3658ad)}
 .itemSymbol svg{display:block}

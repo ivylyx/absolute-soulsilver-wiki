@@ -97,6 +97,33 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
  const danced=ssHit({...fish,boost:[0,1,0,0,0,1]},cat,89);
  if(danced.as!==plain.as*2||danced.lo!==plain.lo||danced.hi!==plain.hi)
   throw Error('Check Gen IV Simple, speed and Intimidate');
+ // The interactive stage view and the HTML pages must group the same one-time events.
+ for(const g of stageChoices){
+  if(g.ids.length!==(g.quiz?quizSpecies.length:g.partners?5:3)||g.rows.some(e=>e.place!==g.rows[0].place||e.before!==g.rows[0].before))
+   throw Error('Check exclusive event #'+g.script);
+ }
+ if(events.some(e=>(e.method==='问答'||e.gift&&/选/.test(e.choice))&&!stageChoiceFor.has(e)))
+  throw Error('Unmapped exclusive event');
+ function pickGroup(g){
+  const e=g.rows[0];
+  const options=g.quiz?jump('../../#guide/quiz','选择目标，查询答案 ↗'):g.partners?
+   rows(g.ids,id=>{
+    const {lead,item}=partnerRewards.get(id);
+    return `<div>${name(lead)}首发 → ${mon(id)}　${itemIcon(item,20)}${esc(item)}</div>`;
+   }):g.ids.map(id=>mon(id)).join('　/　');
+  return `<article><b>${g.title}</b>　${tag(g.ids.length+' 选 1')}
+   <p>${place(e.place)}　${g.note}</p>${options}
+   <div><small>${jump('../../#sources/qq/4','1.0 原文件')} · ${zoneRef(e)}</small></div></article>`;
+ }
+ function stageMons(r,no){
+  const current=stageMonList(r.mons,e=>e.before===no);
+  const earlier=stageMonList(r.mons,e=>e.before<no);
+  const list=part=>rows(part.groups,pickGroup)+'<ul>'+rows([...part.ordinary],([id,records])=>`<li>${mon(id)}　<small>${place(records[0].place)}</small></li>`)+'</ul>';
+  const count=current.count;
+  return panel('战前可得精灵 · 本段新增 '+count+' 项',
+   (count?'<p class="muted">单独获取 '+current.ordinary.size+' 种。'+(current.groups.length?'另有 '+current.groups.length+' 组限选，每组只能选一只。':'')+'</p>'+list(current):'<p>本段暂无新增获取途径。</p>')+
+   (earlier.count?panel('此前可得 · '+earlier.count+' 项',list(earlier),!count):''));
+ }
  const rank=stageBook.map(s=>byCheckpoint(s.no));
  const key=parts=>`data-key="${esc(norm(parts.join(' ')))}"`;
  const op=`<p>选下一场挑战，直接查看对手阵容、道具和四个招式。</p>`;
@@ -117,7 +144,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   function available(k,title){
    const fresh=[],old=[];
    for(const [v,records] of r[k]){
-    const label=k==='mons'?mon(v):bagIcon(v)+esc([machineTitle(v),v].filter(Boolean).join(' '));
+    const label=bagIcon(v)+esc([machineTitle(v),v].filter(Boolean).join(' '));
     const where=records[0].place;
     (prev&&prev[k].has(v)?old:fresh).push(`<li>${label}　<small>${place(where)}</small></li>`);
    }
@@ -133,8 +160,8 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
    ${fights.length>1?nav:''}
    <p>${esc(s.path)}</p>
    ${panel('推荐伙伴 · 本站分析',rows(s.picks,([id,why,note])=>`<p><b>${mon(id)} · ${esc(why)}</b><br>${esc(note)}</p>`))}
-   <p class="muted">下方按推荐路线列出直接获取途径，各取一处示例。进化、互斥选项和条件详见互动版。</p>
-   ${available('mons','战前可得精灵')}${available('gear','道具')}${available('machines','技能机与秘传机')}
+   <p class="muted">每种精灵列一处获取地点。限选活动每组计 1 项。</p>
+   ${stageMons(r,s.no)}${available('gear','道具')}${available('machines','技能机与秘传机')}
    ${rows(fights,card)}
    <nav>${s.no>1?jump('../stage-'+(s.no-1)+'/','‹ 上一阶段'):''}${s.no<27?jump('../stage-'+(s.no+1)+'/','下一阶段 ›'):''}</nav>`);
  }

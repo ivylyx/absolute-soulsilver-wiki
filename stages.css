@@ -342,3 +342,51 @@ a.phaseHint{color:var(--blue)}
 @container fighter (max-width:311px){
  .stageRight .stageRoster .sheetQuick span:first-child{display:block;font-size:10px}
 }
+
+/* 一次领取或问答只占一项。 */
+.choiceCount,.choiceGroup summary,.choiceRefs,.quizPicked,.stageQuiz,.pickMon{display:flex;align-items:center;gap:8px}
+.choiceCount{justify-content:space-between;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:14px 0 8px}
+.choiceCount b{color:var(--text);font-size:15px}
+.choiceGroup{padding:0;border:1px solid var(--line);border-radius:12px;margin:0 0 10px;background:var(--card);font-size:14px}
+.choiceGroup summary{color:var(--text);padding:11px 14px;cursor:pointer;list-style:none;font-size:15px}
+.choiceGroup summary::-webkit-details-marker{display:none}
+.choiceGroup summary b{color:var(--blue);background:var(--soft);border-radius:7px;padding:2px 8px;font-size:13px;white-space:nowrap}
+.choiceGroup summary .ic{margin-left:auto;color:var(--sub)}
+.choiceGroup[open] summary .ic{transform:rotate(180deg)}
+.choiceBody{padding:0 14px 11px}
+.choiceNote,.choiceRefs{font-size:13px;color:var(--sub)}
+.choiceNote .link{font-weight:550}
+.choiceNote .markStage{margin-left:4px}
+.choiceRefs{flex-wrap:wrap;gap:3px 10px;margin-top:9px;font-size:12px}
+.choiceRefs small,.choiceRefs .external{font-size:inherit}
+.pickOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pickMon{border-radius:9px;background:var(--fill);justify-content:center;gap:4px;line-height:1.35;padding:4px;min-width:0}
+.pickMon b{font-size:14px;font-weight:600}
+.pickMon:hover,.pickMon.pickHit{box-shadow:inset 0 0 0 1px var(--blue);background:var(--soft);color:var(--blue)}
+.partnerOptions>div{display:grid;grid-template-columns:1fr 15px 1.45fr 1fr;gap:6px;align-items:center;color:var(--sub);margin-top:6px}
+.partnerOptions>div>span{display:flex;align-items:center;gap:3px}
+.partnerOptions .sprite{width:36px;height:36px}
+.stageQuiz{flex-wrap:wrap;margin-top:10px}
+.stageQuiz select{flex:1;min-width:170px;max-width:100%}
+.stageQuiz a{display:flex;align-items:center;gap:4px;font-size:13px;padding:4px 0}
+.stageQuizAnswer:not(:empty){border-top:1px solid var(--line);padding-top:10px;margin-top:10px;font-size:13px}
+.quizPicked{color:var(--sub);gap:12px}
+@media(max-width:680px){
+ .choiceGroup summary{font-size:14px;padding:10px;gap:6px}
+ .choiceGroup summary b{font-size:12px;padding:2px 6px}
+ .choiceBody{padding:0 10px 10px}
+ .pickOptions{gap:5px}
+ .pickOptions .pickMon{flex-direction:column;padding:2px 0 8px;gap:0}
+ .pickMon b{font-size:13px}
+ .partnerOptions>div{grid-template-columns:1fr 12px 1.4fr 1.2fr;gap:3px;font-size:12px}
+ .partnerOptions .pickMon{gap:1px;padding:1px 0}
+ .partnerOptions .sprite{width:31px;height:31px}
+ .partnerOptions .pickMon b{font-size:12px}
+ .stageQuiz select{padding-inline:6px;font-size:13px}
+ .choiceRefs{gap:3px 8px}
+}
+@media(max-width:365px){
+ .partnerOptions .pickMon{flex-direction:column;padding:0 0 4px}
+ .partnerOptions>div{grid-template-columns:1fr 12px 1fr 1.25fr}
+ .stageQuizAnswer .answerSequence{gap:2px}
+}
