@@ -132,16 +132,52 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
    <p>${place(e.place)}　${g.note}</p>${options}
    <div><small>${jump('../../#sources/qq/4','1.0 原文件')} · ${zoneRef(e)}</small></div></article>`;
  }
- function stageMons(r,no){
-  const current=stageMonList(r.mons,e=>e.before===no);
-  const earlier=stageMonList(r.mons,e=>e.before<no);
-  const list=part=>rows(part.groups,pickGroup)+'<ul>'+rows([...part.ordinary],([id,records])=>`<li>${mon(id)}　<small>${place(records[0].place)}${records.some(e=>e.shiny)?' · '+shineLink(shinyFor(id)):''}</small></li>`)+'</ul>';
-  const count=current.count;
-  return panel('战前可得精灵 · 本段新增 '+count+' 项',
-   (count?'<p class="muted">单独获取 '+current.ordinary.size+' 种。'+(current.groups.length?'另有 '+current.groups.length+' 组限选，每组只能选一只。':'')+'</p>'+list(current):'<p>本段暂无新增获取途径。</p>')+
-   (earlier.count?panel('此前可得 · '+earlier.count+' 项',list(earlier),!count):''));
- }
  const rank=stageBook.map(s=>byCheckpoint(s.no));
+ // Compare the first-obtainable calculation against every previous checkpoint, before any UI filters.
+ const seenRegular=new Set();
+ for(const [i,r] of rank.entries()){
+  const no=i+1,current=stageNewMons(r,no),prev=rank[i-1];
+  for(const [id,records] of r.mons){
+   const now=records.some(e=>e.before===no&&!specialMon(e));
+   if(current.ordinary.has(id)!==(now&&!prev?.regular.has(id))||
+      current.repeats.has(id)!==(now&&!!prev?.regular.has(id))||
+      current.special.has(id)!==records.some(e=>e.before===no&&specialMon(e)&&!stageChoiceFor.has(e)))
+    throw Error('Check new stage species #'+id+' at '+no);
+  }
+  for(const [id,records] of current.ordinary){
+   if(seenRegular.has(id)||records.some(e=>specialMon(e)||e.before!==no))throw Error('Repeated regular species #'+id);
+   seenRegular.add(id);
+  }
+  for(const [id,path] of r.regular){
+   if(specialMon(path.source)||path.first!==(prev?.regular.get(id)?.first||no))
+    throw Error('Check first regular stage #'+id+' at '+no);
+  }
+  if(current.groups.length!==stageChoices.filter(g=>g.rows[0].before===no).length)
+   throw Error('Missing choice group at '+no);
+ }
+ const azalea=stageNewMons(rank[5],6);
+ if(!azalea.repeats.has(7)||!azalea.repeats.has(195)||!azalea.ordinary.has(114)||
+    !stageNewMons(rank[4],5).groups.some(g=>g.quiz&&g.ids.includes(114))||
+    rank[4].regular.has(114)||rank[4].regular.has(465)||!rank[5].regular.has(465)||
+    rank[4].regular.has(113)||rank[5].regular.has(113))
+  throw Error('Check surfing, evolution, held items and Blackthorn quiz separation');
+ function stageMons(r,no){
+  const current=stageNewMons(r,no),earlier=stageMonList(r.mons,e=>e.before<no);
+  const list=(map,repeated=false)=>'<ul>'+rows([...map],([id,records])=>{
+   const e=records[0],path=r.regular.get(id);
+   const previous=repeated?'<br>'+jump('../stage-'+path.first+'/',esc(firstMonRoute(path))):'';
+   return `<li>${mon(id)}　<small>${place(e.place)} · ${esc(e.how||e.method)}${e.documented?'':' · 推定'}${records.some(e=>e.shiny)?' · '+shineLink(shinyFor(id)):''}${previous}</small></li>`;
+  })+'</ul>';
+  const special=part=>rows(part.groups,pickGroup)+(part.special.size?'<h3>定点与固定闪光 · '+part.special.size+' 种</h3>'+list(part.special):'');
+  const specials=special(current);
+  return panel('常规新增 · '+current.ordinary.size+' 种',
+   (current.ordinary.size?list(current.ordinary):'<p>本段暂无常规新增。</p>')+
+   (current.repeats.size?panel('此前可得，本段另有途径 · '+current.repeats.size+' 种',list(current.repeats,true)):''),
+   no>1&&current.ordinary.size<12&&!!current.ordinary.size)+
+   (specials?panel('本段特殊获取 · 限选 '+current.groups.length+' 组 · 定点与固定闪光 '+current.special.size+' 种',specials,true):'')+
+   (earlier.ordinary.size?panel('此前常规获取 · '+earlier.ordinary.size+' 种',list(earlier.ordinary)):'')+
+   (earlier.groups.length||earlier.special.size?panel('此前特殊获取',special(earlier)):'');
+ }
  const key=parts=>`data-key="${esc(norm(parts.join(' ')))}"`;
  // 定点战以明确的异色分支计数。同一事件的不同等级保留在一张卡里。
  if(shinyGroups.length!==38||shinyGroups.filter(g=>g.e.lead).length!==22||
@@ -199,7 +235,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
    ${fights.length>1?nav:''}
    <p>${esc(s.path)}</p>
    ${panel('推荐伙伴 · 本站分析',rows(s.picks,([id,why,note])=>`<p><b>${mon(id)} · ${esc(why)}</b><br>${esc(note)}</p>`))}
-   <p class="muted">每种精灵列一处获取地点。限选活动每组计 1 项。</p>
+   <p class="muted">常规新增按图鉴编号去重，此前可通过常规途径进化获得的也会排除（不限级推算）。问答、限选、定点与固定闪光单列，不影响常规首获。每种列一处地点。</p>
    ${stageMons(r,s.no)}${available('gear','道具')}${available('machines','技能机与秘传机')}${available('tutor','定点教学')}
    ${rows(fights,card)}
    <nav>${s.no>1?jump('../stage-'+(s.no-1)+'/','‹ 上一阶段'):''}${s.no<27?jump('../stage-'+(s.no+1)+'/','下一阶段 ›'):''}</nav>`);

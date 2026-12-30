@@ -31,20 +31,57 @@ function byCheckpoint(no){
  const mons=entries(list,'pokemon'),gear=entries(list.filter(e=>!e.machine),'items');
  const machines=entries(list.filter(e=>e.machine&&e.machine!=='定点教学'),'items');
  const tutor=entries(list.filter(e=>e.machine==='定点教学'),'items');
- // 进化是培养路线，不列为对应地点的直接遭遇。消耗道具须有战前来源。
+ // 最早可得与当前最方便的拿法分开。后来的直接捕捉不能覆盖更早的进化路线。
+ const gearById=new Map([...gear.keys()].map(name=>[itemIconIds.get(norm(name)),name]));
+ const paths=directPaths(mons,false);
+ const earliest=withEvolution(paths,gear,gearById);
+ const regular=withEvolution(directPaths(mons,true),gear,gearById);
+ for(const [id,path] of earliest)if(!paths.has(id))paths.set(id,path);
+ return {mons,gear,machines,tutor,paths,earliest,regular};
+}
+function specialMon(e){
+ return stageChoiceFor.has(e)||e.method==='定点'||!!e.shiny;
+}
+function directPaths(mons,regularOnly){
  const paths=new Map();
- for(const [id,records] of mons)paths.set(id,{origin:id,chain:[],first:Math.min(...records.map(e=>e.before))});
- for(let i=0;i<3;i++)for(const e of evolutions){
-  if(!paths.has(e.from)||mons.has(e.to))continue;
-  const base=paths.get(e.from);
-  const key=e.method.match(/携带(.+?)升级|使用(.+)$/);
-  const item=key&&(key[1]||key[2]);
-  if(item&&!gear.has(item))continue;
-  if(!item&&!/达到 Lv\.|亲密度/.test(e.method)&&!(e.methodId===20&&learnset[e.from]?.some(([,id])=>id===e.param)))continue;
-  const first=Math.max(base.first,item?Math.min(...gear.get(item).map(r=>r.before)):0);
-  paths.set(e.to,{origin:base.origin,chain:[...base.chain,{...e,item}],first});
+ for(const [id,all] of mons){
+  const records=regularOnly?all.filter(e=>!specialMon(e)):all;
+  if(!records.length)continue;
+  const first=records[records.length-1].before;
+  const source=records.find(e=>e.before===first&&!e.choice)||records.find(e=>e.before===first);
+  paths.set(id,{origin:id,chain:[],first,source});
  }
- return {mons,gear,machines,tutor,paths};
+ return paths;
+}
+function withEvolution(paths,gear,gearById){
+ const earliest=new Map(paths);
+ // 1.0 进化表按条件编号取参数。每一段进化都要等前置精灵与所需物品齐全。
+ for(let i=0;i<3;i++)for(const e of evolutions){
+  const base=earliest.get(e.from),method=e.methodId;
+  if(!base||earliest.get(e.to)?.first<=base.first)continue;
+  let first=base.first,item;
+  if([7,16,17,18,19,14].includes(method)){
+   item=method===14?'精灵球':gearById.get(e.param);
+   if(!gear.has(item))continue;
+   first=Math.max(first,Math.min(...gear.get(item).map(r=>r.before)));
+  }else if(method===20){
+   if(!learnset[e.from]?.some(([,id])=>id===e.param))continue;
+  }else if(method===21){
+   const partner=earliest.get(e.param);
+   if(!partner)continue;
+   first=Math.max(first,partner.first);
+  }else if(![1,2,3,4,8,9,10,11,12,13,22,23].includes(method))continue;
+  if(earliest.get(e.to)?.first<=first)continue;
+  earliest.set(e.to,{origin:base.origin,chain:[...base.chain,{...e,item}],first,source:base.source});
+ }
+ return earliest;
+}
+function firstMonRoute(path){
+ const {first,source,origin,chain}=path;
+ const group=stageChoiceFor.get(source);
+ const why=group?group.title+'限选':source.place+' · '+(source.how||source.method);
+ const steps=chain.length?' · '+dex[origin-1].name+' → '+chain.map(e=>dex[e.to-1].name).join(' → ')+'（进化推算）':'';
+ return `第 ${first} 段 · ${stageOf(first).name}战前 · ${why}${source.documented?'':'（路线推定）'}${steps}`;
 }
 function routeText(chain){
  return chain.map(e=>`<span class="evoStep">${ic('arrow-right',13)} ${e.method} · ${dex[e.to-1].name} ${gameMark()}</span>`).join('');
@@ -103,15 +140,15 @@ function resourceRow(name,rows,tab,prior=''){
  const visual=mon?(rows.every(e=>e.shiny)?shinyImage(name,55):sprite(name,55)):bagIcon(name,32,tutor);
  return `<article class="resourceRow">
  <button class="resTitle" data-detail="${detailTarget}">${visual}<span><b>${label}</b><small>${mon?mon.types.join(' / '):tutor?'定点教学':machineTitle(name)||howFound(rows[0])}</small></span></button>
- <div>${recordsFold(rows,e=>`<div class="resSite"><div>${locLink(e.place)} ${mon?`<small>${e.method}</small>`:''} ${pathBadge(e)} ${prior?`<small class="shinyPrior">${prior}</small>`:''}</div>
+ <div>${prior?`<div class="priorRoute">${prior}</div>`:''}${recordsFold(rows,e=>`<div class="resSite"><div>${locLink(e.place)} ${mon?`<small>${e.method}</small>`:''} ${pathBadge(e)}</div>
  <p>${shinyBadge(e)} ${routeNotes(e,name)}　${stageCitations(e,name)}</p></div>`,2)}</div></article>`;
 }
 function evolutionEntry(id,path,r){
- const base=r.mons.get(path.origin),e=base.find(v=>!v.choice)||base[0];
+ const e=path.source;
  return `<article class="resourceRow">
  <button class="resTitle" data-detail="pokemon/${id}">${sprite(id,55)}<span><b>${dex[id-1].name}</b><small>培养路线</small></span></button>
- <div class="resSite">${pLink(path.origin)} ${locLink(e.place)} ${e.choice||e.how||e.method} ${stageCitations(e)}
- ${routeText(path.chain)}${path.chain.filter(s=>s.item).map(s=>`<span class="evoStep">${itemLink(s.item)}　${locLink(r.gear.get(s.item)[0].place)}</span>`).join('')}</div></article>`;
+ <div class="resSite">${specialMon(e)?'<strong>特殊获取 · </strong>':''}${pLink(path.origin)} ${locLink(e.place)} ${e.choice||e.how||e.method} ${stageCitations(e)}
+ ${routeText(path.chain)}${path.chain.filter(s=>s.item).map(s=>`<span class="evoStep">${itemLink(s.item)}　${locLink(r.gear.get(s.item).find(v=>v.before<=path.first).place)}</span>`).join('')}</div></article>`;
 }
 // 仅在搜索缺少直取结果的进化形态时，按阶段缓存已有来源的培养路线。
 const laterEvolutions=new Map();
@@ -126,13 +163,26 @@ function laterEvolution(no,limit,matches){
   if(candidate)return {stage:stageOf(i),id:candidate[0],path:candidate[1]};
  }
 }
+function stageMethod(e,filter){
+ if(filter==='常规')return !specialMon(e);
+ if(filter==='特殊')return specialMon(e);
+ return matchesMonMethod(e,filter);
+}
 function resourceHint(s,r,key){
  const {tab,filter,scope}=stageProgress;
- const fallback=scope==='new'?'本段没有新增的取得途径。':'没有匹配当前条件的记录。';
+ const fallback=scope==='new'?(tab==='mons'?'当前范围没有首次可得的精灵。':'当前范围没有首次可得的项目。'):scope==='routes'?'本段没有匹配的获取途径。':'没有匹配当前条件的记录。';
  const action=(mode,label)=>`<button class="link" data-find-route="${mode}">${label} ${ic('arrow-right',14)}</button>`;
  const hint=(text,link='')=>`<div class="resHint">${text} ${link}</div>`;
  const reset=()=>hint(fallback,action('','查战前累计'));
- // 只把范围放宽到战前累计，保留有结果的来源筛选。
+ if(tab==='mons'&&key&&scope==='new'){
+  const previous=[...r.earliest].filter(([id,path])=>path.first<s.no&&matchDex(dex[id-1],key));
+  if(previous.length===1){
+   const [id,first]=previous[0];
+   const path=r.regular.get(id)?.first<s.no?r.regular.get(id):first;
+   const direct=r.mons.has(id);
+   return hint(`${pLink(id)}${specialMon(path.source)?'此前有特殊获取机会。':'此前已可获得。'}<br>${stageLink(path.first,firstMonRoute(path))}<br>`,action(direct?'':'培养路线',direct?'查战前累计':'查看培养路线'));
+  }
+ }
  if(tab==='mons'&&filter==='定点闪光'){
   const hits=shinyGroups.filter(g=>shinyMatch(g,key));
   const jump='<a class="link" href="#guide/shiny'+(hits.length===1?'/'+hits[0].id:'')+'">查全部定点闪光 →</a>';
@@ -140,7 +190,7 @@ function resourceHint(s,r,key){
   return hint('当前范围没有匹配的定点闪光。',jump);
  }
  if(tab==='mons'&&scope==='new'&&filter&&filter!=='培养路线'){
-  const earlier=events.some(e=>e.before>0&&e.before<s.no&&matchesMonMethod(e,filter)&&
+  const earlier=events.some(e=>e.before>0&&e.before<s.no&&stageMethod(e,filter)&&
    (!key||isPlaceMatch(byPlace[e.place],key)||e.pokemon.some(id=>matchDex(dex[id-1],key)||norm(routeNotes(e,id)).includes(key))));
   if(earlier)return hint('本段没有新增的匹配记录。',action(filter,'查战前累计'));
  }
@@ -202,20 +252,31 @@ const partnerRewards=new Map(stageChoices.find(g=>g.partners).rows.map(e=>{
  const lead=parties.find(t=>t[0]===trainer)[3][0][0];
  return [id,{lead,item:e.note.match(/携带([^\s]+)/)?.[1],trainer}];
 }));
+// 限选、定点与固定闪光保留各自的事件时间。它们及其进化形态都不占常规首获。
 function stageMonList(mons,include){
- const ordinary=new Map(),found=new Set();
+ const ordinary=new Map(),special=new Map(),found=new Set();
  for(const [id,records] of mons){
-  const own=[];
   for(const e of records){
    const group=stageChoiceFor.get(e);
    if(!include(e,id,group))continue;
-   if(group)found.add(group);
-   else own.push(e);
+   if(group){found.add(group);continue}
+   const dest=specialMon(e)?special:ordinary;
+   if(!dest.has(id))dest.set(id,[]);
+   dest.get(id).push(e);
   }
-  if(own.length)ordinary.set(id,own);
  }
  const groups=stageChoices.filter(g=>found.has(g)).sort((a,b)=>b.rows[0].before-a.rows[0].before);
- return {ordinary,groups,count:ordinary.size+groups.length};
+ return {ordinary,special,groups};
+}
+function stageNewMons(r,no,match=()=>true){
+ const list=stageMonList(r.mons,(e,id,g)=>e.before===no&&match(e,id,g));
+ const repeats=new Map();
+ for(const [id,records] of list.ordinary){
+  if(r.regular.get(id).first===no)continue;
+  repeats.set(id,records);
+  list.ordinary.delete(id);
+ }
+ return {...list,repeats};
 }
 function stageQuizResult(id){
  return id?`<div class="quizPicked">${pLink(id)}<span>一组可用答案</span></div>${answerPreview(id)}`:'';
@@ -232,7 +293,7 @@ function stageQuizChoices(g,hits){
 }
 function stageChoiceCard(g,key){
  const first=g.rows[0],hits=key?g.ids.filter(id=>matchDex(dex[id-1],key)):[];
- const open=key||stageProgress.filter||first.before===stageProgress.current;
+ const open=key||stageProgress.filter;
  const button=id=>`<button class="pickMon${hits.includes(id)?' pickHit':''}" data-detail="pokemon/${id}">${sprite(id,46)}<b>${dex[id-1].name}</b></button>`;
  let options;
  if(g.quiz)options=stageQuizChoices(g,hits);
@@ -244,7 +305,8 @@ function stageChoiceCard(g,key){
  const citations=unique(g.rows.map(e=>e.support).filter(Boolean)).map(url=>ref({url,note:''})).join(' ');
  return `<details class="choiceGroup" data-choice-script="${g.script}" ${open?'open':''}>
  <summary><strong>${g.title}</strong><b>${g.ids.length} 选 1</b>${ic('chevron-down',16)}</summary>
- <div class="choiceBody"><div class="choiceNote">${locLink(first.place)} ${pathBadge(first)}　${g.note}</div>${options}
+ <div class="choiceBody"><div class="choiceNote">${locLink(first.place)} ${pathBadge(first)}　${g.note}</div>
+ ${options}
  <div class="choiceRefs">${stageCitations({...first,support:''})} ${citations}</div></div></details>`;
 }
 
@@ -252,10 +314,12 @@ function showResources(s,r){
  const {tab,scope,q,filter}=stageProgress,mon=tab==='mons',evo=mon&&filter==='培养路线',tutor=tab==='machines'&&filter==='定点教学';
  const key=norm(q),pending=scope==='pending';
  const rows=[];
- let groups=[];
+ let groups=[],special=new Map(),otherRoutes=0;
  if(evo){
-  for(const [id,path] of r.paths){
-   if(!path.chain.length||scope==='new'&&path.first!==s.no)continue;
+  for(const [id,possible] of r.paths){
+   const path=r.regular.get(id)||possible;
+   if(!path.chain.length||r.mons.get(id)?.some(e=>!specialMon(e)))continue;
+   if(scope==='new'&&(path.first!==s.no||specialMon(path.source)))continue;
    const root=r.mons.get(path.origin);
    if(key&&!matchDex(dex[id-1],key)&&!matchDex(dex[path.origin-1],key)&&!root.some(e=>isPlaceMatch(byPlace[e.place],key)))continue;
    rows.push(()=>evolutionEntry(id,path,r));
@@ -269,11 +333,13 @@ function showResources(s,r){
    }
   }else all=tutor?r.tutor:r[tab];
   const nameMatch=new Map();
+  const named=key&&mon&&dex.find(p=>norm(p.name)===key||pad(p.id)===key);
   const match=(e,v,g)=>{
-   if(scope==='new'&&e.before!==s.no)return false;
+   if(scope==='routes'&&e.before!==s.no)return false;
    if(scope==='game'&&!primaryRecord(e))return false;
    if(scope==='documented'&&!e.documented)return false;
-   if(filter&&!(mon?matchesMonMethod(e,filter):filter===howFound(e)))return false;
+   if(filter&&!(mon?stageMethod(e,filter):filter===howFound(e)))return false;
+   if(named)return v===named.id||!!(e.shiny&&shinyFor(v)?.family.includes(named.id));
    if(key&&mon&&e.shiny&&shinyMatch(shinyFor(v),key))return true;
    if(!key||isPlaceMatch(byPlace[e.place],key))return true;
    if(g&&norm(g.title+g.note+g.ids.length+'选1').includes(key))return true;
@@ -281,25 +347,48 @@ function showResources(s,r){
    return nameMatch.get(v)||norm(routeNotes(e,v)).includes(key);
   };
   if(mon){
-   const list=stageMonList(all,match);
+   const list=scope==='new'?stageNewMons(r,s.no,match):stageMonList(all,match);
    groups=list.groups;
+   special=list.special;
+   otherRoutes=list.repeats?.size||0;
    for(const [v,sources] of list.ordinary){
-    // 在物种已有记录时，明确这次新开放的途径。
-    const earlier=scope==='new'?all.get(v).filter(e=>e.before>0&&e.before<s.no):[];
-    const prior=earlier.length?earlier.some(e=>!stageChoiceFor.has(e))?'此前可得 · 新途径':'此前仅限选':'';
+    const path=r.regular.get(v),priorPath=r.earliest.get(v);
+    let prior='';
+    if(scope==='routes'&&path.first<s.no)prior=stageLink(path.first,'此前可得 · '+firstMonRoute(path));
+    else if((scope==='new'||scope==='routes')&&priorPath.first<s.no){
+     const from=stageChoiceFor.get(priorPath.source)?.title||priorPath.source.place+priorPath.source.method;
+     prior=stageLink(priorPath.first,`第 ${priorPath.first} 段 · ${from}${priorPath.chain.length?'后进化':''}`);
+    }
     rows.push(()=>resourceRow(v,sources,tab,prior));
    }
   }else for(const [v,list] of all){
+   if(scope==='new'&&list.some(e=>e.before<s.no))continue;
    const sources=list.filter(e=>match(e,v));
    if(sources.length)rows.push(()=>resourceRow(v,sources,tutor?'tutor':tab));
   }
  }
- const count=rows.length+groups.length;
- $('#resCount').textContent=count+(mon&&!groups.length?' 种':' 项');
- const hint=pending?'下列记录有获取线索，但解锁时间尚未核清，不计入任何阶段。':evo?'这里列出等级、亲密度及已有道具支持的进化路线。还需自行培养，不计入直接获取数量。':scope==='game'?'仅列可由 1.0 游戏表或脚本核对的记录。解锁进度标为「路线推定」时，仍可能有前置条件。':scope==='new'?'列出本段新增的获取途径，含此前也能获得的种类。':tutor?'教学与技能机分开统计。请先确认教学材料和适用的宝可梦。':'“路线推定”按首次可到达或攻略回访时间整理，可能还需触发事件。互斥赠送与异色问答只能各选一只。';
- const summary=groups.length?`<div class="choiceCount"><b>限选 ${groups.length} 组</b>${rows.length?'另有 '+rows.length+' 种可单独获取':''}</div>`:'';
+ const count=rows.length+groups.length+special.size;
+ $('#resCount').textContent=!mon?count+' 项':rows.length||!count?rows.length+' 种':special.size?'特殊 '+special.size+' 种':'限选 '+groups.length+' 组';
+ const hint=pending?'解锁时间待核，未计入任何阶段。':
+  evo?'按 1.0 进化表推算，不限等级。本段新增只看常规来源，战前累计也可查看需特殊获取的路线。':
+  scope==='game'?'获取方式可查 1.0 游戏表或脚本。「路线推定」的前置条件仍需核对。':
+  scope==='routes'?'本段开放的直接获取途径，含以前能拿到的精灵。点击「此前可得」可回看最早阶段。':
+  scope==='new'&&mon?'常规新增只看第一次能拿到的精灵。此前能进化得到的也会排除（不限级推算）。':
+  scope==='new'?'按首次取得阶段统计，同一道具或招式换地点不重复计算。':
+  tutor?'教学与技能机分开统计。请先确认教学材料和适用的宝可梦。':'「路线推定」可能还需触发事件。每组限选只能选一只。';
+ const moreRoutes=otherRoutes?`<button class="link stageMoreRoutes" data-stage-routes>查看本段全部途径（含 ${otherRoutes} 种此前可得）${ic('arrow-right',14)}</button>`:'';
+ const thisStage=scope==='new'||scope==='routes';
+ const specialIds=[...special.keys()];
+ const fixed=special.size?`<details class="choiceGroup fixedGroup" ${key||filter||!rows.length?'open':''}>
+ <summary><strong>定点与固定闪光</strong><b>${special.size} 种</b>${ic('chevron-down',16)}</summary>
+ <div class="choiceBody">${specialIds.map(id=>resourceRow(id,special.get(id),tab)).join('')}</div></details>`:'';
+ const specials=groups.length||special.size?`<section class="stageSpecial"><div class="choiceCount"><b>${thisStage?'本段':''}特殊获取</b><small>与常规分开统计</small></div>
+ ${groups.map(g=>stageChoiceCard(g,key)).join('')}${fixed}</section>`:'';
+ const heading=mon&&!evo&&rows.length?`<div class="choiceCount"><b>${scope==='new'?'常规新增':scope==='routes'?'本段常规途径':'常规获取'} · ${rows.length} 种</b></div>`:'';
  $('#resRows').innerHTML=`<p class="planHint">${ic('info',15)}<span>${mon&&!pending&&!evo?`<a href="#atlas/before/${s.no}" class="resMap">${ic('map',14)} 查看战前分布地图</a>　<a class="resMap" href="#guide/shiny">${ic('sparkles',14)} 全阶段定点闪光</a>　`:''}${hint}</span></p>`+
-  summary+groups.map(g=>stageChoiceCard(g,key)).join('')+(count?'':resourceHint(s,r,key));
+  specials+heading+moreRoutes+(count?'':resourceHint(s,r,key));
+ const routes=$('[data-stage-routes]');
+ if(routes)routes.onclick=()=>{stageProgress.scope='routes';renderStagePane()};
  const quizPicker=$('[data-stage-quiz]');
  if(quizPicker)quizPicker.onchange=()=>{$('.stageQuizAnswer').innerHTML=stageQuizResult(+quizPicker.value)};
  const route=$('[data-find-route]');
@@ -316,7 +405,7 @@ function showResources(s,r){
   $('#resRows').insertAdjacentHTML('beforeend',rows.slice(next,end).map(fn=>fn()).join(''));
   next=end;
   if(next<rows.length){
-   $('#resRows').insertAdjacentHTML('beforeend',`<button class="moreRes" id="moreRes">继续显示 · 已列 ${next+groups.length} / ${count}</button>`);
+   $('#resRows').insertAdjacentHTML('beforeend',`<button class="moreRes" id="moreRes">继续显示 · 已列 ${next} / ${rows.length}</button>`);
    $('#moreRes').onclick=more;
   }
  };
@@ -324,8 +413,9 @@ function showResources(s,r){
 }
 function renderStagePane(){
  const active=stageProgress,s=stageOf(active.current),r=active.resources;
- const fresh=stageMonList(r.mons,e=>e.before===s.no);
- const choices=[['roster','阵容',stageFoe(s).team.length],['plan','对策',stageAdvice(s,r).count],['mons','可得精灵','新增 '+fresh.count],['gear','道具',r.gear.size],['machines','技能机',r.machines.size]];
+ const fresh=stageNewMons(r,s.no);
+ const total=fresh.ordinary.size?'新增 '+fresh.ordinary.size+' 种':fresh.special.size?'特殊 '+fresh.special.size+' 种':'新增 0 种';
+ const choices=[['roster','阵容',stageFoe(s).team.length],['plan','对策',stageAdvice(s,r).count],['mons','可得精灵',total],['gear','道具',r.gear.size],['machines','技能机',r.machines.size]];
  const tab=active.tab,mon=tab==='mons',machine=tab==='machines';
  $('#stageTabs').innerHTML=choices.map(([k,n,c])=>`<button data-prep="${k}" aria-pressed="${tab===k}">${n}<b>${c}</b></button>`).join('');
  const panel=$('#stagePane');
@@ -337,15 +427,16 @@ function renderStagePane(){
  }
  const opt=(arr,key)=>arr.map(([v,n])=>`<option value="${v}" ${key===v?'selected':''}>${n}</option>`).join('');
  const scopes=[['all','战前累计'],['new','本段新增']];
+ if(mon&&active.filter!=='培养路线')scopes.splice(1,0,['routes','本段全部途径']);
  const scopeOptions=[...(mon?scopes.reverse():scopes),...(active.filter==='培养路线'?[]:[['game','原文件可查'],['documented','有流程记录'],['pending','进度待核']])];
- const methods=mon?[['','全部直接获取'],['野外','野外与捕虫'],['水域','水域与钓鱼'],['定点','定点'],['定点闪光','定点闪光'],['领取','领取与交换'],['问答','烟墨异色问答'],['培养路线','培养路线']]:tab==='gear'?[['','全部方式'],['剧情与商店','剧情与商店'],['地图拾取','地图拾取'],['野生携带','野生携带']]:[['','技能机与秘传机'],['技能机','技能机'],['秘传机','秘传机'],['定点教学','定点教学 · '+r.tutor.size]];
+ const methods=mon?[['','全部直接获取'],['常规','仅常规获取'],['特殊','仅特殊获取'],['野外','野外与捕虫'],['水域','水域与钓鱼'],['定点','定点'],['定点闪光','定点闪光'],['领取','领取与交换'],['问答','烟墨异色问答'],['培养路线','培养路线']]:tab==='gear'?[['','全部方式'],['剧情与商店','剧情与商店'],['地图拾取','地图拾取'],['野生携带','野生携带']]:[['','技能机与秘传机'],['技能机','技能机'],['秘传机','秘传机'],['定点教学','定点教学 · '+r.tutor.size]];
  panel.innerHTML=`<div class="resControls">${searchBox('resQ',mon?'搜精灵、地点或条件':machine?'搜招式、TM 编号或地点':'搜道具或地点')}<select id="scopeStage" aria-label="进度范围">${opt(scopeOptions,active.scope)}</select>
  <select id="methodStage" aria-label="资源类别">${opt(methods,active.filter)}</select><small id="resCount" aria-live="polite"></small></div><div id="resRows"></div>`;
  $('#resQ').value=active.q;$('#resQ').oninput=e=>{active.q=e.target.value;showResources(s,r)};
  $('#scopeStage').onchange=e=>{active.scope=e.target.value;showResources(s,r)};
  if($('#methodStage'))$('#methodStage').onchange=e=>{
   const wasEvolution=active.filter==='培养路线';active.filter=e.target.value;
-  if(active.filter==='培养路线'&&['pending','documented','game'].includes(active.scope))active.scope='all';
+  if(active.filter==='培养路线'&&['pending','documented','game','routes'].includes(active.scope))active.scope='all';
   if(wasEvolution||active.filter==='培养路线')renderStagePane();else showResources(s,r);
  };
  showResources(s,r);
@@ -451,7 +542,7 @@ function drawStages(){
  ${typeof stageCautions==='function'?stageCautions(s.no):''}${stageHeading(s)}
  <section class="card prepCard"><div id="stagePane"></div></section>
  ${stepControls(s)}
- <p class="stageNote">进度仅保存于当前浏览器。可得精灵按本段新增途径统计。普通来源按种类去重，每组限选计 1 项。 <a href="#sources">查看判定依据 ↗</a></p></div></div>`;
+ <p class="stageNote">进度仅保存于当前浏览器。常规新增按首次可得的种类统计，特殊获取单列。路线时间为本站整理。 <a href="#sources">查看判定依据 ↗</a></p></div></div>`;
  bindStagePicker();
  $('#stageTabs').onclick=e=>{
   const button=e.target.closest('[data-prep]');if(!button)return;
