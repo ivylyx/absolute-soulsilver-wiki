@@ -101,9 +101,10 @@ function resourceRow(name,rows,tab){
  const skill=!mon&&tab!=='gear'&&skills.find(m=>m.name===name||m.alias===name||battleMoveIds[name]===m.id);
  const detailTarget=mon?'pokemon/'+name:skill&&!['报复'].includes(name)?'move/'+skill.id:'item/'+items.indexOf(name);
  const label=mon?mon.name:name;
- const visual=mon?sprite(name,55):ic(tab==='gear'?'backpack':tab==='tutor'?'book-open':'zap',20);
+ const tutor=tab==='tutor'||rows.every(e=>e.machine==='定点教学');
+ const visual=mon?sprite(name,55):bagIcon(name,32,tutor);
  return `<article class="resourceRow">
- <button class="resTitle" data-detail="${detailTarget}">${visual}<span><b>${label}</b><small>${mon?mon.types.join(' / '):machineTitle(name)||howFound(rows[0])}</small></span></button>
+ <button class="resTitle" data-detail="${detailTarget}">${visual}<span><b>${label}</b><small>${mon?mon.types.join(' / '):tutor?'定点教学':machineTitle(name)||howFound(rows[0])}</small></span></button>
  <div>${recordsFold(rows,e=>`<div class="resSite"><div>${locLink(e.place)} ${mon?`<small>${e.method}</small>`:''} ${pathBadge(e)}</div>
  <p>${routeNotes(e,name)}　${stageCitations(e,name)}</p></div>`,2)}</div></article>`;
 }
@@ -440,7 +441,7 @@ function counterMoves(id,r){
   if(machineNow&&(!how||level>ceiling))how=how?code+' / '+how:code;
   if(!how)return '';
   const high=level>ceiling&&!machineNow;
-  return `<button data-detail="move/${skill.id}">${name} <small>${how}${high?' · 高于对手等级':''}</small></button>`;
+  return `<button data-detail="move/${skill.id}">${code&&how.startsWith(code)?itemIcon(code):''}${name} <small>${how}${high?' · 高于对手等级':''}</small></button>`;
  }).join('');
  return refs?`<div class="tmList counterMoves">${refs}</div>`:'';
 }

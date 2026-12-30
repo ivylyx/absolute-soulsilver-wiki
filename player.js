@@ -1,6 +1,7 @@
 'use strict';
 // 只规范搜索输入，游戏数据继续用原编号关联。
 const queryAliases=new Map(Object.entries({
+ ...ticketNames,
  '葛拉西蒂亚花':'冰空花束','虹色之羽':'彩虹羽毛','银色羽毛':'银色之羽','火山镇石':'火山巨石','向尾喵的尾巴':'向尾喵玩偶','剩饭':'吃剩的东西','金属膜':'金属外套','龙之鳞片':'龙鳞','护具':'护身防具','电力增幅器':'电力驱动器','熔岩增幅器':'火力驱动器',
  '经验分享':'学习装置','经验共享':'学习装置','生命玉':'生命宝珠','专爱围巾':'讲究围巾','专爱头带':'讲究头带','气息腰带':'气势披带','闪光问答':'异色问答'
 }));
@@ -48,7 +49,7 @@ function mapAlternatives(q){
  const matches=visibleItems.filter(n=>machineMatches(n,q)&&n!==move?.name).sort((a,b)=>Number(norm(b)===name)-Number(norm(a)===name));
  const result=(n,d)=>{
   const list=inOrder(itemRefs(n)),e=list.find(r=>!state.limit||r.before&&r.before<=state.limit);
-  return `<button class="extraHit" data-detail="${d}" data-direct>${ic(d.startsWith('move')?'zap':'backpack')}<span><b>${machineTitle(n)} ${n}</b><small>${e?e.place+' · '+timing(e):list.length?'本段未收录，请查看其他阶段':'查看招式详情'}</small></span>${ic('chevron-right',16)}</button>`;
+  return `<button class="extraHit" data-detail="${d}" data-direct>${d.startsWith('move')&&!moveNumber(n)?ic('zap'):bagIcon(n,28)}<span><b>${machineTitle(n)} ${n}</b><small>${e?e.place+' · '+timing(e):list.length?'本段未收录，请查看其他阶段':'查看招式详情'}</small></span>${ic('chevron-right',16)}</button>`;
  };
  const html=(move?result(move.name,'move/'+move.id):'')+matches.slice(0,6).map(n=>result(n,'item/'+items.indexOf(n))).join('');
  return html+`<button class="link otherSearch" data-wider>${ic('search',15)} 在全站搜索「${esc(state.query.slice(0,18))}」</button>`;
@@ -102,7 +103,7 @@ function stashDetail(){
 const jumps={
  pokemon:[['培养建议','培养'],['种族值','种族值'],['获取地点','获取'],['进化条件','进化'],['升级招式','升级'],['能学的技能机','技能机'],['烟墨市异色问答','问答']],
  place:[['宝可梦分布','分布'],['道具与事件','道具'],['当地对战','对战'],['地图中的训练家','队伍'],['训练与招式','教学'],['流程提示','流程']],
- move:[['入手提示','获取'],['教学与购买','教学'],['机器学习','技能机'],['升级可学','升级'],['配置或实况','对手']],
+ move:[['入手提示','获取'],['教学','教学'],['机器学习','技能机'],['升级可学','升级'],['配置或实况','对手']],
  battle:[['1.0 队伍配置','完整阵容'],['本站分析与应对','应对思路'],['实况与攻略出处','实况与来源']]
 };
 function setupDetail(kind,id){
@@ -197,8 +198,8 @@ function globalSearch(initial=''){
   group('宝可梦',dex.filter(p=>matchDex(p,q)),showPoke,p=>exact([p.name,p.alias,p.en,...matchedForms(p.id,q).map(f=>f.name)])||/^\d+$/.test(q)&&p.id===+q?100:0);
   group('地点',places.filter(p=>isPlaceMatch(p,road)),p=>row('place/'+p.id,thumb(p)+p.name+'<small>'+regions[p.region]+'</small>'),p=>[p.name,...p.aliases].some(n=>norm(n)===road)?99:0);
   const moves=skills.filter(m=>matchMove(m,q));
-  group('招式',moves,m=>row('move/'+m.id,pill(m.type)+m.name+'<small>'+[machineTitle(m.name),m.category].filter(Boolean).join(' · ')+'</small>'),m=>exact(moveKeywords(m))?(/^\d+$/.test(q)?72:99):0);
-  group('道具',visibleItems.filter(n=>machineMatches(n,q)),n=>row('item/'+items.indexOf(n),ic('backpack')+n+'<small>获取地点</small>'),n=>norm(n)===key?92:0);
+  group('招式',moves,m=>row('move/'+m.id,itemIcon(moveNumber(m.name))+pill(m.type)+m.name+'<small>'+[machineTitle(m.name),m.category].filter(Boolean).join(' · ')+'</small>'),m=>exact(moveKeywords(m))?(/^\d+$/.test(q)?72:99):0);
+  group('道具',visibleItems.filter(n=>machineMatches(n,q)),n=>row('item/'+items.indexOf(n),bagIcon(n,24,itemRefs(n).every(e=>e.machine==='定点教学'))+n+'<small>获取地点</small>'),n=>norm(n)===key?92:0);
   group('阶段备战',stageBook.filter(s=>norm(s.town+s.name+s.label+journeys[s.part]).includes(q)),s=>row('#stages/'+s.no,ic('flag',16)+s.name+'战前 <small>'+s.label+' · '+s.town+'</small>'),s=>exact([s.name,s.label])?97:0);
   group('关键对战',battles.filter(b=>trainerMatch(b,q)),b=>row('battle/'+b.id,coachFace(b)+b.name+'<small>'+b.badge+'</small>'),b=>exact([b.name,b.badge])?90:0);
   group('行前提醒',cautions.filter(t=>alertMatches(t,q)),t=>row('warning/'+cautions.indexOf(t),ic('flag',16)+t.title+'<small>'+t.kind+'</small>'),()=>0);

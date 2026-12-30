@@ -50,7 +50,7 @@ function battleMember(b,i,full){
  <a class="boardCalc" href="#calc/vs/${b.id}/${i}" aria-label="对${name}试算伤害">${ic('zap',13)}试算</a>
  <div class="boardGear">
  <span><small>特性</small>${u.ability}<em title="${where}">${where==='推算'?'推算':full?where:''}</em></span>
- <span><small>道具</small><button data-detail="${boardItemPath(u.item)}">${item}</button></span>
+ <span><small>道具</small><button data-detail="${boardItemPath(u.item)}">${itemIcon(u.item,20)}${item}</button></span>
  ${m.configOnly&&!full?'<em>仅配置</em>':''}</div>
  </div>
  <div class="boardMoves" role="group" aria-label="${name}的四个招式槽">${m.moveIds.map(battleMove).join('')}</div>

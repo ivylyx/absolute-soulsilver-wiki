@@ -86,7 +86,10 @@ const fieldIndex=new Map(travelLists.flat().map(t=>[t.key,t]));
 const travelKey='ss-explore-v1';
 function loadJourney(){
  const data=read(travelKey,{});
- const clean=(v,fn)=>Object.fromEntries(Object.entries(v||{}).filter(([k,x])=>fn(k,x)));
+ const clean=(v,fn)=>Object.fromEntries(Object.entries(v||{}).map(([k,x])=>{
+  const key=k.replace(/:item:([^:]+)$/,(part,n)=>ticketNames[n]?':item:'+ticketNames[n]:part);
+  return [key,x];
+ }).filter(([k,x])=>fn(k,x)));
  return {
   at:stageOf(data?.at)?.no||0,
   marks:clean(data?.marks,(k,x)=>fieldIndex.has(k)&&(x===true||fieldIndex.get(k).options?.includes(x))),
@@ -147,7 +150,7 @@ function visitRoutes(t,n){
  let rows=t.rows;
  if(travelUI.scope==='now')rows=rows.filter(e=>e.before&&e.before<=n);
  const choice=t.options?.length>1?`<label class="fieldChoice">记录结果<select data-choice="${esc(t.key)}" aria-label="记录${esc(t.title)}的选择"><option value="">未选择</option>${t.options.map(id=>`<option value="${id}" ${travel.marks[t.key]===id?'selected':''}>${pad(id)} · ${dex[id-1].name}</option>`).join('')}</select></label>`:'';
- const link=t.mon?pLink(t.mon):t.item?(t.group==='tm'&&moveNumber(t.item)?skillLink(skills[machines[moveNumber(t.item)]-1]):itemLink(t.item)):'';
+ const link=t.mon?pLink(t.mon):t.item?(t.group==='tm'&&moveNumber(t.item)?bagIcon(t.item,24,t.rows.every(e=>e.machine==='定点教学'))+skillLink(skills[machines[moveNumber(t.item)]-1]):itemLink(t.item)):'';
  return `<div class="trackProof">${choice}${link}${t.quiz?'<a class="link" href="#guide/quiz">查询烟墨异色问答 →</a>':''}
  ${recordsFold(rows,e=>`<div class="taskRoute">${t.options&&!t.quiz?e.pokemon.map(pLink).join(''):''}${routeNotes(t.options?{...e,choice:''}:e,t.mon||t.item)}
  <div>${stageCitations(e,t.item||t.mon)} ${progressTag(e)}</div></div>`,3)}</div>`;
@@ -158,7 +161,7 @@ function travelRow(t,n){
  return `<div class="taskRow${done?' checkedTask':''}" data-task="${key}">
  <div class="fieldLine"><label class="markTask"><input type="checkbox" aria-label="已完成 · ${esc(t.title)}" data-mark-task="${key}" ${done?'checked':''}></label>
  <button class="taskPeek" data-peek-task="${key}" aria-expanded="${open}">
- ${t.mon?sprite(t.mon,42):''}<span><b>${esc(t.title)}${result?' · '+result.name:''}</b>
+ ${t.mon?sprite(t.mon,42):t.item?bagIcon(t.item,30,t.rows.every(e=>e.machine==='定点教学')):''}<span><b>${esc(t.title)}${result?' · '+result.name:''}</b>
  <small class="${due?'fieldDue':''}">${travelLabel(t,n)} ${t.rom?'· 1.0':''}</small>
  ${t.hint?`<span class="taskHint">${esc(t.hint)}</span>`:''}</span>${ic(open?'chevron-down':'chevron-right',14)}</button>
  ${done?'':`<button class="setReturn" data-pin-task="${key}" aria-pressed="${!!back}" title="${back?'移除回访':'加入回访'}" aria-label="${back?'移除回访':'加入回访'} · ${esc(t.title)}">${ic(back?'check':'bookmark',15)}<span>${back?(pin?'已记':'提醒'):'回访'}</span></button>`}</div>

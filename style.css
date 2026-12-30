@@ -145,8 +145,8 @@ th{color:var(--sub);background:var(--fill)}
 tr[data-detail]{cursor:pointer}
 .itemgrid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 .item{padding:16px 19px}
-.item .name{gap:9px;width:100%;font-size:16px;font-weight:650;margin-bottom:10px}
-.item .name .ic:first-child{color:var(--blue)}
+.item .name{gap:9px;width:100%;font-size:16px;font-weight:650;margin-bottom:10px;overflow-wrap:anywhere;text-align:left}
+.item .name small{color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums}
 .item .row{font-size:14px;padding:4px 0}
 .item .name .ic:last-child,.result .ic:last-child,.dialogbar button:last-child{margin-left:auto}
 .guideTabs{gap:25px;margin:0 0 18px;white-space:nowrap;overflow:auto;scrollbar-width:none}

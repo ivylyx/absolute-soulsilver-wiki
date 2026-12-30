@@ -374,7 +374,7 @@ function distribution(p){
  const hit=e=>focused?.length&&e.pokemon.some(id=>focused.includes(id))&&(state.page!=='atlas'||!state.method||methodGroup[e.method]===state.method);
  const grouped=methods.map(m=>({m,arr:rows.filter(e=>!e.slots&&e.method===m).sort((a,b)=>Number(!!hit(b))-Number(!!hit(a)))})).sort((a,b)=>Number(!!hit(b.arr[0]))-Number(!!hit(a.arr[0])));
  return section('宝可梦分布 · '+wildIds(rows).length+' 种',(state.page==='atlas'&&state.limit?'<div class="sub">仅显示'+stageOf(state.limit).name+'战前的直接获取途径。部分进度按路线推定。</div>':'')+wildGroup(rows.filter(e=>e.slots),e=>!!hit(e))+grouped.map(({m,arr})=>m==='问答'?`<details class="fold" ${arr.some(hit)?'open':''}><summary>烟墨异色问答 · ${wildIds(arr).length} 种</summary><p>Lv. 10 异色野生战，触发后需要捕捉。${gameMark()} · 脚本 #943</p><a class="link" href="#guide/quiz">按选项反查 →</a><div class="obtainIcons">${wildIds(arr).map(id=>`<button class="${focused?.includes(id)?'foundMon':''}" data-detail="pokemon/${id}">${sprite(id,52)}${dex[id-1].name}</button>`).join('')}</div></details>`:`<div class="obtain"><h4>${m==='领取'?'领取与交换':m} <small>${wildIds(arr).length} 种</small></h4>
- ${arr.map(e=>`<div class="obtainRow"><div class="obtainIcons">${e.pokemon.map(id=>`<button class="${hit(e)&&focused.includes(id)?'foundMon':''}" data-detail="pokemon/${id}">${sprite(id,58)}<span>${dex[id-1].name}</span></button>`).join('')}</div><div>${e.note}　${e.items.map(itemLink).join(" ")} ${stageCitations(e)} ${progressTag(e)}</div></div>`).join('')}</div>`).join(''));
+ ${arr.map(e=>`<div class="obtainRow"><div class="obtainIcons">${e.pokemon.map(id=>`<button class="${hit(e)&&focused.includes(id)?'foundMon':''}" data-detail="pokemon/${id}">${sprite(id,58)}<span>${dex[id-1].name}</span></button>`).join('')}</div><div>${e.note}　${e.items.map(n=>itemLink(n,e.machine==='定点教学')).join(" ")} ${stageCitations(e)} ${progressTag(e)}</div></div>`).join('')}</div>`).join(''));
 }
 
 function applyTransform(){
@@ -422,7 +422,7 @@ const matchMove=(m,q)=>!q||moveKeywords(m).some(v=>norm(v).includes(queryKey(q))
 const items=itemPermalinks,visibleItems=items.filter(n=>!itemAliases[n]);
 const itemIndex=new Map(items.map(n=>[n,events.filter(e=>e.items.includes(n))]));
 const itemRefs=n=>itemIndex.get(itemAliases[n]||n)||[];
-const itemSample=n=>inOrder(itemRefs(n)).slice(0,3).map(e=>`<div class="row">${locLink(e.place)}${e.scriptRefs?.[n]?gameMark():ref(e)}</div>`).join('')+(itemRefs(n).length>3?`<button data-detail="item/${items.indexOf(n)}" class="link">查看全部 ${itemRefs(n).length} 条</button>`:'');
+const itemSample=(n,rows,path)=>inOrder(rows).slice(0,3).map(e=>`<div class="row">${locLink(e.place)}${e.scriptRefs?.[n]?gameMark():ref(e)}</div>`).join('')+(rows.length>3?`<button data-detail="${path}" class="link">查看全部 ${rows.length} 条</button>`:'');
 function pageBase(label,filters,tip=''){
  main.innerHTML=`<section class="card filter"><div class="controls">${searchBox('q',label)}${filters}<span id="total"></span></div>${tip?'<div class="sub">'+tip+'</div>':''}</section><div id="results"></div>`;
 }
@@ -440,14 +440,42 @@ function drawMoves(){
  watch(q=>{
  const t=$('#typ').value,k=$('#cat').value,n=$('#scope').selectedIndex;
  const arr=skills.filter(m=>matchMove(m,q)&&(!t||t===m.type)&&(!k||m.category===k)&&(!n||(n===1?m.adjusted:trainFor(m).length)));
- return [arr,`<div class="card scroll movesTable"><table><thead><tr><th>编号</th><th>招式</th><th>属性</th><th>分类</th><th>威力</th><th>命中</th><th>PP</th><th>1.0 调整</th></tr></thead><tbody>${arr.map(m=>`<tr data-detail="move/${m.id}"><td>#${pad(m.id)} ${machineTitle(m.name)}</td><td>${skillLink(m)}</td><td>${pill(m.type)}</td><td>${m.category}</td><td>${m.power??'—'}</td><td>${m.accuracy??'—'}</td><td>${m.pp}</td><td ${m.changes.length?'':'data-same'}>${displayChange(m)||'—'}</td></tr>`).join('')}</tbody></table></div>`]
+ return [arr,`<div class="card scroll movesTable"><table><thead><tr><th>编号</th><th>招式</th><th>属性</th><th>分类</th><th>威力</th><th>命中</th><th>PP</th><th>1.0 调整</th></tr></thead><tbody>${arr.map(m=>`<tr data-detail="move/${m.id}"><td>#${pad(m.id)} ${itemIcon(moveNumber(m.name))}${machineTitle(m.name)}</td><td>${skillLink(m)}</td><td>${pill(m.type)}</td><td>${m.category}</td><td>${m.power??'—'}</td><td>${m.accuracy??'—'}</td><td>${m.pp}</td><td ${m.changes.length?'':'data-same'}>${displayChange(m)||'—'}</td></tr>`).join('')}</tbody></table></div>`]
  });
 }
 function drawItems(){
- pageBase('搜道具、地点或 TM 编号',pick('area',['全部地区','城都','关都']), '按已收录的获取记录整理，点击道具可查看地点、相关进化与原始出处。');
+ pageBase('搜道具、地点、TM 或 HM 编号',pick('itemKind',['全部类别','道具','技能机','秘传机','定点教学'])+pick('area',['全部地区','城都','关都']),
+  `${gameMark()}　共 92 张技能机、8 张秘传机。点击光盘查看招式和可学习的宝可梦。书本表示定点教学。`);
+ // 同一招式可以有教学和光盘两种来源。保持原有道具详情链接的序号不变。
+ const catalog=[],other=[];
+ for(const name of visibleItems){
+  for(const kind of ['道具','定点教学']){
+   const rows=itemRefs(name).filter(e=>kind==='道具'?!e.machine:e.machine===kind);
+   if(rows.length){
+    const group=kind==='道具'&&itemIconIds.has(norm(name))?catalog:other;
+    group.push({name,kind,rows,path:'item/'+items.indexOf(name)});
+   }
+  }
+ }
+ for(const [code,id] of Object.entries(machines)){
+  const name=skills[id-1].name,kind=code.startsWith('TM')?'技能机':'秘传机';
+  const rows=itemRefs(name).filter(e=>e.machine&&e.machine!=='定点教学');
+  catalog.push({name,code,kind,rows,path:'move/'+id});
+ }
+ catalog.push(...other);
  watch(q=>{
- let arr=visibleItems.filter(n=>itemRefs(n).some(e=>(!$('#area').value||regions[byPlace[e.place].region]===$('#area').value)&&(machineMatches(n,q)||isPlaceMatch(byPlace[e.place],q)||norm(e.note).includes(q))));
- return [arr,`<div class="itemgrid">${arr.map(n=>`<div class="card item"><button class="name" data-detail="item/${items.indexOf(n)}">${ic('backpack',20)}${n}${ic('chevron-right')}</button>${itemSample(n)}</div>`).join('')}</div>`]
+  const area=$('#area').value,kind=$('#itemKind').value;
+  const arr=[];
+  for(const entry of catalog){
+   if(kind&&entry.kind!==kind)continue;
+   const {name,code}=entry;
+   const hit=code?machineMatches(name,q):norm(name).includes(queryKey(q));
+   const rows=entry.rows.filter(e=>(!area||regions[byPlace[e.place].region]===area)&&(hit||isPlaceMatch(byPlace[e.place],q)||norm(e.note).includes(q)));
+   if(rows.length||(!area&&hit&&!entry.rows.length))arr.push({...entry,rows});
+  }
+  return [arr,`<div class="itemgrid">${arr.map(({name,code,kind,rows,path})=>`<div class="card item">
+   <button class="name" data-detail="${path}">${bagIcon(name,36,kind==='定点教学')}${code?'<small>'+code+'</small>':''}${name}${ic('chevron-right')}</button>
+   ${rows.length?itemSample(name,rows,path):'<div class="sub">光盘获取地点待核</div>'}</div>`).join('')}</div>`];
  });
 }
 const tutorMatch=(s,m)=>s.split(' ').some(n=>n===m.name||n===m.alias);
@@ -524,10 +552,17 @@ function section(n,body){
  return body?`<section class="block"><h3>${n}</h3>${body}</section>`:'';
 }
 const evolutionRow=e=>`<div class="evo">${pLink(e.from)}<span>${e.method}<br>${gameMark()+(e.unchanged?'':' · 改版调整')}</span>${ic('arrow-right',16)}${pLink(e.to)}</div>`;
-const itemLink=n=>`<button class="link" data-detail="item/${items.indexOf(n)}">${ic('backpack',15)}${n}</button>`;
+const itemLink=(n,tutor=false)=>`<button class="link" data-detail="item/${items.indexOf(n)}">${bagIcon(n,24,tutor)}${n}</button>`;
 function record(e,list='place',which){
  const condition=e.gate&&!e.note.includes(e.gate)?e.gate:'';
- return `<div class="record"><div class="chips">${list!=='place'?locLink(e.place):''}${list!=='pokemon'?e.pokemon.map(pLink).join(''):''}${list!=='item'?e.items.map(itemLink).join(''):''}</div><p>${e.note} ${slotInfo(e,which)} ${condition}　${stageCitations(e,which)} ${progressTag(e)}</p></div>`;
+ return `<div class="record"><div class="chips">${list!=='place'?locLink(e.place):''}${list!=='pokemon'?e.pokemon.map(pLink).join(''):''}${list!=='item'?e.items.map(n=>itemLink(n,e.machine==='定点教学')).join(''):''}</div><p>${e.note} ${slotInfo(e,which)} ${condition}　${stageCitations(e,which)} ${progressTag(e)}</p></div>`;
+}
+function moveAcquisition(m){
+ const code=moveNumber(m.name),rows=inOrder(itemRefs(m.name).filter(e=>e.machine));
+ const render=e=>record(e,'item',m.name);
+ const machines=rows.filter(e=>e.machine!=='定点教学').map(render).join('');
+ const tutors=rows.filter(e=>e.machine==='定点教学').map(render).join('');
+ return (code?section('入手提示 · '+code,machines||'<p class="sub">光盘获取地点待核</p>'):'')+section('教学地点 · 定点教学',tutors);
 }
 function showDetail(k,id){
  let title,body='',head='';
@@ -568,18 +603,19 @@ function showDetail(k,id){
  }else if(k==='battle'&&battles[id]){
   const b=battles[id];title=b.name;head=battleHead(b,true);body=battleBody(b);
  }else if(k==='held'&&boardHeld[id]&&!items.includes(romItems[id])){
-  title=romItems[id];body=boardItemDetail(id)+'<div class="sub">1.0 训练家队伍中有此道具，玩家获取途径待核实。</div>';
+  title=romItems[id];head=`${itemIcon(id,48)}<h2 id="dialogTitle">${title}</h2>`;body=boardItemDetail(id)+'<div class="sub">1.0 训练家队伍中有此道具，玩家获取途径待核实。</div>';
  }else if(k==='evidence'&&id===1){
   title='对战数据与计算依据';body=boardProfileEvidence();
  }else if(k==='move'&&skills[id-1]){
-  const m=skills[id-1];title=m.name;head=`<h2 id="dialogTitle">${m.name}</h2><b class="tm-code">${machineTitle(m.name)}</b>`;
+  const m=skills[id-1];title=m.name;head=`${itemIcon(moveNumber(m.name),48)}<h2 id="dialogTitle">${m.name}</h2><b class="tm-code">${machineTitle(m.name)}</b>`;
   body=`<div class="row">${pill(m.type)}${m.category}　威力 ${m.power??'—'}　命中 ${m.accuracy??'—'}　PP ${m.pp}</div><p class="sub">#${pad(id)}　${m.en} ${m.alias?' · 旧称 '+m.alias:''}</p>
   <p>${(m.adjusted?displayChange(m):'表内参数与原版一致')+'　'+(m.note||'')}　${gameMark()} ${m.nameSource?external(m.nameSource,'实况招式名'):''} ${csv('move_changelog','历史变更')}</p>`+
 
-  boardMoveDetail(m)+(m.category!=='变化'?`<a class="ssTrial link" href="#calc/test/${id}">${ic('zap',15)} 试算这个招式的伤害 →</a>`:'')+collectionToggle('move',id)+contextCautions('items',m.name)+section('入手提示',inOrder(itemRefs(m.name).filter(e=>e.machine)).map(e=>record(e,'item',m.name)).join(''))+section('教学与购买',trainFor(m).map(trainRow).join(''))+
+  boardMoveDetail(m)+(m.category!=='变化'?`<a class="ssTrial link" href="#calc/test/${id}">${ic('zap',15)} 试算这个招式的伤害 →</a>`:'')+collectionToggle('move',id)+contextCautions('items',m.name)+moveAcquisition(m)+section('教学与购买',trainFor(m).map(trainRow).join(''))+
   buildExtraList(0,m.id)+tmDetail(m)+relatedBattles(b=>b.team.some(t=>t.moves.some(n=>n===m.name||n===m.alias||battleMoveIds[n]===m.id)),'配置或实况中有此招的对手')+section('升级可学 · The End 1.0',gameMark()+'<div class="chips">'+(dex.filter(p=>learnset[p.id]?.some(t=>t[1]===id)).map(p=>pLink(p.id)).join('')||'1.0 升级表未收录')+'</div>');
  }else if(k==='item'&&items[id]){
   title=itemAliases[items[id]]||items[id];
+  head=`${bagIcon(title,48,itemRefs(title).every(e=>e.machine==='定点教学'))}<h2 id="dialogTitle">${title}</h2>`;
   body=collectionToggle('item',items.indexOf(title))+boardItemDetail(boardItemId[title])+contextCautions('items',title)+section('获取记录',inOrder(itemRefs(title)).map(e=>record(e,'item',title)).join(''))+
    section('相关进化',evolutions.filter(e=>e.method.includes(title)).map(evolutionRow).join(''))+
    section('对应招式',skills.filter(m=>m.name===title).map(skillLink).join(''));

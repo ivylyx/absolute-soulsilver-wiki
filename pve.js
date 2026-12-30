@@ -253,7 +253,7 @@ function pveLine(row,compact=false){
  const ret=risk?risk.m.name+' '+ssPercent(risk):'无可估算攻击';
  const who=memberName(t)+' Lv.'+d.lv;
  return `<div class="pveLine">${compact?'<b>'+who+' · '+pveRisk(row)+'</b>':''}
- <div>${d.ability} · ${t.item||'无道具'}${weather?' · '+ssWeather[weather]:''}</div>
+ <div>${d.ability} · ${itemIcon(t.itemId)}${t.item||'无道具'}${weather?' · '+ssWeather[weather]:''}</div>
  <div>速度　我 ${speed} / 敌 ${foe}　${ssOrder(speed,foe)}</div>
  <div>我方　${hit}${go?.hits>1?'（'+go.hits+' 段）':''}</div><div>对手　${ret}</div>
  ${warn.length?'<div>另防　'+warn.join('、')+'</div>':''}

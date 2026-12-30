@@ -21,13 +21,13 @@ const partiesById=new Map(parties.map(([id,kind,held,t])=>{
 const rawLink=(id,label)=>`<button class="link" data-detail="trainer/${id}">${label||'训练家 #'+id} ${ic('chevron-right',14)}</button>`;
 const rawMoves=m=>m.moves?`<div class="rawMoves">${m.moves.map((k,i)=>`<div><small>${i+1}</small>${k?skillLink(skills[k-1]):'<small>空位</small>'}</div>`).join('')}</div>`:'<p class="sub">本队没有指定招式。</p>';
 const fileMember=m=>`<div class="rawMon">
- <div class="row">${sprite(m.id,50)}<span><small>队位 ${m.slot}　·　Lv. ${m.lv}</small><br><button data-detail="pokemon/${m.id}" class="link">${m.name}</button>　${m.item||'无携带物'}</span>
+ <div class="row">${sprite(m.id,50)}<span><small>队位 ${m.slot}　·　Lv. ${m.lv}</small><br><button data-detail="pokemon/${m.id}" class="link">${m.name}</button>　${itemIcon(m.item)}${m.item||'无携带物'}</span>
  ${repeated(m)||gapped(m)?`<a class="phaseHint" href="#checks">${repeated(m)?'重复招式':'中间空位'}</a>`:''}</div>
  ${rawMoves(m)}</div>`;
 function partyBody(t){
  return `<div class="sub">${gameMark()} · 训练家类别编号 ${t.kind} · ${t.team.length} 只</div>
  ${t.zones.length?section('地图中的引用',t.zones.map(([pl,a,mid,bank,sc,how])=>`<p>${locLink(pl)} ${a} <small>${how} · 地图 ${mid} · 脚本 ${bank} / ${sc}</small></p>`).join('')+'<small>地图名沿用基底分区。多人战可能是同伴或对手，是否登场需结合流程。</small>'):''}
- <p>训练家道具　${t.held.join('、')||'无'}</p>
+ <p>训练家道具　${t.held.map(n=>itemIcon(n)+n).join('、')||'无'}</p>
  ${t.matches.length?section('已对应的关键对战',t.matches.map(b=>`<button class="link" data-detail="battle/${b.id}">${b.name} · ${b.badge} ${ic('arrow-right',16)}</button>`).join('　')):'<div class="sub">未对应到具体战斗。配置存在不代表正常流程一定能遇到。</div>'}
  ${section('原始队伍与招式顺序',t.team.map(m=>fileMember(m)+`<a class="ssTrial link" href="#calc/npc/${t.id}/${m.slot}">${ic('zap',15)} 用${m.name}试算 →</a>`).join(''))}
  <p class="sub">编号依据训练家配置表 a/0/5/5 和队伍表 a/0/5/6。空位与重复招式按原顺序保留。</p>`;

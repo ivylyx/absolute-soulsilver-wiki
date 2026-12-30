@@ -8,7 +8,8 @@ const collectionUi={group:'pokemon',filter:'all',status:'all',limit:'',q:'',impo
 let collectionCache;
 function collectionLoad(){
  const keys=read(collectionKey,[]);
- return new Set(Array.isArray(keys)?keys.filter(x=>typeof x==='string'):[]);
+ const list=Array.isArray(keys)?keys.filter(x=>typeof x==='string'):[];
+ return new Set(list.map(k=>k.startsWith('i:')&&ticketNames[k.slice(2)]?'i:'+ticketNames[k.slice(2)]:k));
 }
 let collectionOwned=collectionLoad();
 const collectionItemName=n=>norm(n)==='pp提升剂'?'PP提升剂':itemAliases[n]||n;
@@ -182,7 +183,7 @@ function collectionRow(r,where){
  return `<article class="card collectRow" data-owned="${owned}">
  <label class="collectCheck"><input type="checkbox" data-collect-check="${esc(r.key)}" aria-label="${collectionLabel(r)} · ${r.code||''} ${esc(r.name)}" ${owned?'checked':''}></label>
  <button class="collectTarget" data-detail="${r.path}" aria-label="查看${esc(r.name)}详情">
- ${r.p?sprite(r.id,54):`<span class="collectIcon">${ic(r.code?'zap':'backpack',19)}</span>`}
+ ${r.p?sprite(r.id,54):`<span class="collectIcon">${bagIcon(r.code||r.name,32)}</span>`}
  <span><b>${esc(r.name)}</b>${r.p?'<small>#'+pad(r.id)+'</small>':''}${r.code?'<small>'+r.code+'</small>':''}${suffix?'<em>'+suffix+'</em>':''}</span>${ic('chevron-right',14)}</button>
  <button class="collectWhere" data-detail="${target}" aria-label="${esc(r.name)} · ${esc(line)}">${ic(place?'map-pin':'circle-help',13)} ${esc(line)}</button></article>`;
 }

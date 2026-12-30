@@ -74,7 +74,7 @@ function boardProfile(b,i){
  <div class="sheetFacts"><strong>${ssNatureText(u.nature)}</strong><span>种族值合计 ${sum(d.stats)}</span></div>
  <div class="sheetHint">面板按 Lv.${m.lv}、各项个体 ${u.iv[0]}、努力 0 和推算性格计算，未计道具、特性和场地。</div>
  <div class="sheetEffect"><b>特性 · ${u.ability}</b><small>${source}</small>　${boardAbilityNotes[u.ability]}</div>
- <div class="sheetEffect"><button class="link" data-detail="${boardItemPath(u.item)}">道具 · ${ssItemName(u)} ${ic('chevron-right',12)}</button>　${boardItemText(u.item)}${boardItemEstimate(u,raw)}</div>
+ <div class="sheetEffect"><button class="link" data-detail="${boardItemPath(u.item)}">道具 · ${itemIcon(u.item)}${ssItemName(u)} ${ic('chevron-right',12)}</button>　${boardItemText(u.item)}${boardItemEstimate(u,raw)}</div>
  <div class="sheetMoveHead sheetLegend"><span>招式 · 属性 · 分类</span><span>威力</span><span>命中</span><span>PP</span></div>
  ${m.moveIds.map((id,j)=>boardSheetMove(id,j,u,b.id,i)).join('')}
  <div class="sheetHint">参数按 1.0 招式表，概率为基础值。道具、特性与效果说明按第四世代规则整理。</div>

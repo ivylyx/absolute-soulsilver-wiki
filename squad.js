@@ -105,7 +105,7 @@ const ssHeldOpts=()=>{
  const keys=unique([...favorite,...Object.keys(ssBridge.items).map(Number).filter(id=>id>=149||[112,135,136,213].includes(id))]);
  return [[0,'无携带物'],...keys.filter(i=>romItems[i]).map(i=>[i,romItems[i]])];
 };
-const ssEdSelect=(k,arr,v,label)=>`<label>${label}${ssSelect('edit-'+k,arr,v,label)}</label>`;
+const ssEdSelect=(k,arr,v,label)=>`<label>${k==='item'?itemIcon(v,20):''}${label}${ssSelect('edit-'+k,arr,v,label)}</label>`;
 const ssNumber=(k,v,label,lo=0,hi=255)=>`<input aria-label="${label}" type="number" inputmode="numeric" min="${lo}" max="${hi}" step="1" value="${v}" data-ss-number="${k}">`;
 function ssEdit(keep=false){
  ssDraft.removing=false;

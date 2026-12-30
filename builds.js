@@ -192,7 +192,7 @@ function buildMoveRow({m,levels,code,site,source:method,place,how:info},no,id){
  const available=no&&site&&site.before>no?' · 后续入手':'';
  const early=id===93&&m.id===247?'打完小松可先用 TM30':id===219&&m.id===53?'熔岩虫 Lv. 38 可先学':id===465&&m.id===282?'蔓藤怪 Lv. 27 可先学':id===195&&m.id===89?'乌波 Lv. 33 可先学':'';
  const source=early|| (site?`${locLink(site.place)} · ${timing(site)}${available}`:code?'取得进度待核':levels[0]===1&&levels.length===1?'初始招式，可能需要回忆':'升级学习');
- return `<div class="buildMove"><div>${pill(m.type)} ${skillLink(m)} <small>${how}</small></div><div>${source}</div></div>`;
+ return `<div class="buildMove"><div>${pill(m.type)} ${skillLink(m)} <small>${itemIcon(code,20)}${how}</small></div><div>${source}</div></div>`;
 }
 function buildSection(p){
  const plan=buildProfile(p);

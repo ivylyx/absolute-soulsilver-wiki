@@ -16,19 +16,19 @@ function tacticMember(key,note,limit,b){
  const supplies=(r.proof||[]).map(([name,place,before])=>{
    const machine=name.match(/^([TH]M\d+) (.+)$/);
    const entry=events.find(e=>e.before===before&&e.place===place&&e.items.includes(machine?machine[2]:name)&&!e.held);
-   return `<div>${machine?esc(name):itemLink(name)} · ${locLink(place)} ${entry?esc(entry.note)+' '+stageCitations(entry,machine?machine[2]:name):''}</div>`;
+   return `<div>${machine?itemIcon(machine[1])+esc(name):itemLink(name)} · ${locLink(place)} ${entry?esc(entry.note)+' '+stageCitations(entry,machine?machine[2]:name):''}</div>`;
  }).join('');
  const how=r.root===r.id?'':' · 从'+root.name+'培养';
  const cost=r.proof?.length?' · 需'+r.proof[0][0].split(' ')[0]:source.choice?' · 限选':source.gate||r.method==='定点'?' · 有条件':'';
  return `<article class="tacticMember">
  <button class="crewIcon" data-detail="pokemon/${r.id}" aria-label="查看${mon.name}图鉴">${sprite(r.id,52)}</button>
  <div><div class="crewHeadline"><button class="link" data-detail="pokemon/${r.id}">${mon.name}</button>
- <button class="link" data-detail="move/${r.move}">${move.name}</button><small>${learn}</small></div>
+ <button class="link" data-detail="move/${r.move}">${move.name}</button><small>${itemIcon(r.tm)}${learn}</small></div>
  <p>${note}</p>${b?pveTacticTrial(r,b,limit):''}
  <details class="crewPath"><summary>${r.place}${how}${cost} · 获取路线</summary>
  <div>${locLink(r.place)}　${root.name} · ${routeNotes(source,r.root)}</div>
  ${r.chain?`<div>${r.chain.join('，')}</div>`:''}
- <div>${move.name} · ${learn}。${learnTip}</div>${supplies}
+ <div>${move.name} · ${itemIcon(r.tm)}${learn}。${learnTip}</div>${supplies}
  <div>${source.documented?'有流程记录':'路线推定'} · ${stageCitations(source,r.root)}</div></details></div>
  </article>`;
 }
@@ -57,7 +57,7 @@ function tacticalPanel(b,context='detail'){
  const panel=`<section class="tacticBox" data-tactics="${b.id}" data-tactic-context="${context}" data-style="${mode}">
  <div class="tacticTitle"><h3>${ic('swords',17)} ${context==='stage'?'对阵'+b.name:'本站对策'}</h3>
  <select aria-label="选择对战玩法" data-tactic-style>${Object.entries(tacticStyles).map(([k,v])=>`<option value="${k}"${mode===k?' selected':''}>${v}</option>`).join('')}</select></div>
- <div class="dangerRow"><small>${gameMark()}</small> <b>${memberName(m)}</b> · <button class="link" data-detail="move/${t.move}">${skills[t.move-1].name}</button> · ${m.item}
+ <div class="dangerRow"><small>${gameMark()}</small> <b>${memberName(m)}</b> · <button class="link" data-detail="move/${t.move}">${skills[t.move-1].name}</button> · ${itemIcon(m.itemId)}${m.item}
  ${m.configOnly?'<span>仅配置</span>':watch}</div>
  ${pveBrief(b)}
  ${modeText?`<p class="ruleNote">${modeText}</p>`:''}

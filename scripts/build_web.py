@@ -3,6 +3,7 @@
 The first few KB offer text routes while the rest of the document streams.
 The interactive route renders even if every secondary request is blocked.
 """
+from base64 import b64encode
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -62,6 +63,9 @@ def build(dest):
         raise SystemExit("Unexpected HTML delimiter in bundled source.")
     # The visible text links must precede large inline blocks. Main data is
     # independent of the image CDN, preload support and third-party cookies.
+    # A single embedded sheet keeps item icons usable on partial connections.
+    icons = b64encode((dest / "assets/items.png").read_bytes()).decode("ascii")
+    assets["css"] = assets["css"].replace("url(./assets/items.png)", f"url(data:image/png;base64,{icons})")
     inline = f'<style>{assets["css"]}</style>\n<script>\n{compiled}\n</script>'
     html = re.sub(r"\n{3,}", "\n\n", html).replace("</body>", inline + "\n</body>")
     (dest / "_headers").write_text("/wiki-*\n  Access-Control-Allow-Origin: *\n", encoding="utf8")

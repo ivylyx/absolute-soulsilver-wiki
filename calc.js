@@ -72,7 +72,7 @@ function ssSide(key){
  <div class="ssHeading"><small>${key==='a'?'攻方':'守方'}</small><button class="link" data-ss-edit="${key}">修改参数 ${ic('chevron-right',14)}</button></div>
  <button class="ssHero" data-ss-change="${key}" aria-label="更换${key==='a'?'攻方':'守方'}宝可梦">${sprite(u.id,76)}<span><b>${ssName(u)}</b> ${ic('chevrons-up-down',14)}<small>Lv.${u.lv} · 速度 ${speed}</small></span></button>
  <div class="ssKinds">${ssTags(u)}</div>
- <div class="ssMini">${meta}<br>${ssNLabel[u.nature]} · ${u.ability}${['威吓','引火','正电','负电','轻装','慢启动','下载'].includes(u.ability)?u.on?'（已发动）':u.ability==='引火'?'（未强化）':'（未发动）':''}<br>${ssItemName(u)}${u.status?' · '+ssStatuses[u.status]:''}</div>
+ <div class="ssMini">${meta}<br>${ssNLabel[u.nature]} · ${u.ability}${['威吓','引火','正电','负电','轻装','慢启动','下载'].includes(u.ability)?u.on?'（已发动）':u.ability==='引火'?'（未强化）':'（未发动）':''}<br>${itemIcon(u.item)}${ssItemName(u)}${u.status?' · '+ssStatuses[u.status]:''}</div>
  <div class="ssHP"><span>HP ${m.curHP()} / ${m.maxHP()}</span><i style="--hp:${100*m.curHP()/m.maxHP()}%"></i></div>
  </section>`;
 }

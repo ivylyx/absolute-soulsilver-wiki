@@ -13,11 +13,12 @@ function save(page, html) {
 const context = vm.createContext({
   location:{protocol:'https:',href:'https://soulsilver-wiki.netlify.app/'}, URL,
   document:{querySelector:()=>({}),addEventListener(){}},window:{addEventListener(){}},
-  save, css: fs.readFileSync(path.join(__dirname,'quick.css'),'utf8')
+  save, iconCss: fs.readFileSync(path.join(root,'item-icons.css'),'utf8'),
+  css: fs.readFileSync(path.join(__dirname,'quick.css'),'utf8')
 });
 const sources = fs.readFileSync(path.join(root,'index.html'),'utf8')
   .matchAll(/<script defer src="\.\/([\w./-]+\.js)/g);
-const required = ['game','app','stages','changes','battles','damage','vendor/gen4','player','pve','builds'];
+const required = ['game','app','stages','changes','battles','damage','vendor/gen4','player','pve','builds','item-icons'];
 for(const [,name] of sources){
   if (name.startsWith('data/') || required.includes(name.slice(0,-3)))
     vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
@@ -27,6 +28,12 @@ console.log('HTML routes under /fast/ ready');
 
 function generate(){
  const site = '绝对魂银';
+ // Catch missing disc numbers and mismatches between script rewards and the shared sheet.
+ const ids=Object.keys(machines).map(code=>itemIconIds.get(norm(code))).sort((a,b)=>a-b);
+ if(ids.length!==100||ids.some((id,i)=>id!==328+i))throw Error('Check TM/HM icon IDs');
+ for(const [,,,name,id] of scriptItems){
+  if(itemIconIds.get(norm(name))!==id)throw Error('Check item icon '+name+' #'+id);
+ }
  const jump=(href,label)=>`<a href="${esc(href)}">${label}</a>`;
  const source=(url,label)=>/^https:\/\//.test(url||'')?`<a rel="noreferrer" href="${esc(url)}">${esc(label)} ↗</a>`:'';
  const rows=(list,fn)=>list.map(fn).join('');
@@ -44,7 +51,7 @@ function generate(){
    const here=route?'fast/'+route+'/':'fast/';
    const mirror='https://soulsilver-wiki.pages.dev/'+here;
    const index=jump(prefix,'阶段备战')+jump(prefix+'atlas/','精灵分布')+jump(prefix+'dex/','改版图鉴');
-   const cssHere=css.replaceAll('\n','');
+   const cssHere=(css+iconCss.replace('./assets/',home+'assets/')).replaceAll('\n','');
    const find=filter?`<label hidden id="finder"><input aria-label="${filter}" type="search" placeholder="${filter}"><span id="total"></span></label>`:'';
    const html=`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101932"><link rel="icon" href="data:,">
 <title>${title} · ${site} The End 1.0</title><style>${cssHere}</style></head><body>
@@ -99,7 +106,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
    const m=b.team[i],u=ssFoe(m),d=ssDex(u),raw=ssMon(u).rawStats;
    const moves=Array.from({length:4},(_,i)=>m.moveIds[i]?skills[m.moveIds[i]-1].name:'空位');
    return `<article><strong>${mon(m.id,memberName(m))}　Lv.${m.lv}</strong>　${tag(d.types.join(' / '))}
-   <p>特性　${esc(u.ability)}${m.ability?'':'（推算）'}<br>道具　${esc(romItems[u.item]||'无道具')}</p>
+   <p>特性　${esc(u.ability)}${m.ability?'':'（推算）'}<br>道具　${itemIcon(u.item)}${esc(romItems[u.item]||'无道具')}</p>
    <div class="moves">${rows(moves,n=>`<b>${esc(n)}</b>`)}</div>
    <small>推算面板 · ${ssNLabel[u.nature]} · 个体 ${u.iv[0]}</small>${stats(ssStats.map(k=>raw[k]))}
    <small>种族值</small>${stats(d.stats)}${m.conflict?`<p>${esc(m.conflict)}</p>`:''}</article>`;
@@ -110,7 +117,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   function available(k,title){
    const fresh=[],old=[];
    for(const [v,records] of r[k]){
-    const label=k==='mons'?mon(v):esc([machineTitle(v),v].filter(Boolean).join(' '));
+    const label=k==='mons'?mon(v):bagIcon(v)+esc([machineTitle(v),v].filter(Boolean).join(' '));
     const where=records[0].place;
     (prev&&prev[k].has(v)?old:fresh).push(`<li>${label}　<small>${place(where)}</small></li>`);
    }
@@ -144,7 +151,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   const show=e=>{
    const trail=[zoneRef(e),e.before?stageOf(e.before).name+'前':'进度待核',e.gate,e.choice].filter(Boolean).map(esc).join(' · ');
    const names=rows(e.pokemon,id=>`<li>${mon(id)} <small>${slotInfo(e,id)}</small></li>`);
-   return `<article><b>${esc(e.method||howFound(e))}</b>　${esc(e.note||'')}<p>${e.items.map(esc).join('、')}</p>${names?'<ul>'+names+'</ul>':''}
+   return `<article><b>${esc(e.method||howFound(e))}</b>　${esc(e.note||'')}<p>${e.items.map(n=>bagIcon(n,24,e.machine==='定点教学')+esc(n)).join('、')}</p>${names?'<ul>'+names+'</ul>':''}
    <small>${trail}　${source(e.url,'原文')} ${source(e.routeURL,'实况')}</small></article>`;
   };
   page('place-'+p.id,p.name,'atlas/place/'+p.id,`<p>${esc(p.desc)}　${p.neighbors.map(place).join(' · ')}</p>
@@ -170,7 +177,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   const g=buildGuides[id]||{steps:[],route:'',swap:''};
   const plan=buildProfile(dex[id-1]);
   if(!plan.moves.length||!dex[id-1].abilities.includes(plan.ability))throw Error('Check PVE profile '+id);
-  const how=v=>v.m.name+' '+(v.source==='进化前'?v.how:v.source||v.code||'Lv.'+v.levels.join('/'));
+  const how=v=>itemIcon(v.code)+v.m.name+' '+(v.source==='进化前'?v.how:v.source||v.code||'Lv.'+v.levels.join('/'));
   const labels=plan.moves.map(how).join(' ／ ');
   if(!guides.has(id))return panel('本站分析 · '+plan.title,`<p>${plan.advice}</p><p>${plan.ability} · ${labels}</p>`);
   const timing=rows(pveRoles[id]||[],t=>t?'<p>'+t+'</p>':'');

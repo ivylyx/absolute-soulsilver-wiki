@@ -69,7 +69,7 @@ function ssMatchPanel(b,matrix){
  return `<section class="ssPanel card">
  <div class="ssHeading"><h2>逐只对位</h2>${ssSelect('weather',[['auto','按入场特性'],...ssOptDict(ssWeather)],ssTeam.weather,'备战天气')}</div>
  ${ssEnemyBar(b,i,'ss-enemy')}
- <div class="ssInfoBar"><b>${ssName(v)}</b> ${ssTags(v)}<span>${v.ability} · ${ssItemName(v)}</span></div>
+ <div class="ssInfoBar"><b>${ssName(v)}</b> ${ssTags(v)}<span>${v.ability} · ${itemIcon(v.item)}${ssItemName(v)}</span></div>
  <div class="chips">${v.moves.map(id=>skillLink(skills[id-1])).join('')}</div>
  ${ssFoeInfo(v)}
  ${rows.length?`<div class="ssThreats">${[...threat].map(([id,list])=>`<div>${ic('swords',14)} ${skillLink(skills[id-1])} 对 ${list.join('、')} 的估算伤害最高</div>`).join('')||'对手缺少可估算的直接攻击。'}</div>
@@ -137,7 +137,7 @@ function ssTMs(b){
  list.sort((a,b)=>b.rank-a.rank);
  return `<section class="card ssPanel ssTMs"><h2>本阶段可得的学习器 <small>${list.length}</small></h2>
  <p class="ssMini">${ssParty.length?'仅列队内有成员可学、尚未配置的机器。':'加入队员后可筛出适配的招式。'}按对本场的属性优势排序，使用前请确认是否需要保留。</p>
- ${list.length?recordsFold(list,({code,m,holders,good,e})=>`<div class="ssMachine"><div><b>${code}</b> ${skillLink(m)} ${pill(m.type)} ${locLink(e.place)}</div>
+ ${list.length?recordsFold(list,({code,m,holders,good,e})=>`<div class="ssMachine"><div>${itemIcon(code)}<b>${code}</b> ${skillLink(m)} ${pill(m.type)} ${locLink(e.place)}</div>
  <small>${good.length?'可打 '+good.map(memberName).join('、')+' 的属性弱点':'请结合战术选择'} · ${e.documented?'流程记录':'路线推定'}</small>
  ${holders.map(u=>`<button class="ssAdd" data-ss-equip="${ssParty.indexOf(u)}" data-teach="${m.id}">${ic('plus',13)} ${ssName(u)}</button>`).join('')}
  <details><summary>取得方式及来源</summary>${routeNotes(e,m.name)}　${stageCitations(e,m.name)}</details></div>`,5):'<p class="ssMini">暂无匹配机器。可调整队伍，或查看阶段备战中的定点教学。</p>'}</section>`;

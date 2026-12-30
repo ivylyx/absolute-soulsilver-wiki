@@ -78,6 +78,7 @@
 - 分布补充线索包括[绝对魂银吧分布帖](https://tieba.baidu.com/p/5216688388)、[定点帖](https://tieba.baidu.com/p/5205994536)、群内记录与公开攻略。群文件无公开下载链接，站内注明文件名、位置和日期。部分网页需登录或验证。
 - [游戏地图拼图](https://github.com/stef-timmermans/poke-router-hgss/blob/main/src/images/jhoto-kanto-map.png)按 70 君 1.0 飞翔画面对位，精灵球和宝可梦标记由本站叠加。原始实况截图和视频时间点保留供对照。绘制地图只示意地理位置。站点查询功能参考[水银百科](https://sum-light.github.io/azoth-wiki/locations/atlas/)。
 - 城都十城全景取自 Poképédia，关都十城提供原站跳转。详见[逐图原页面及上传者](data/towns.js)、[版权说明](https://www.pokepedia.fr/Pok%C3%A9p%C3%A9dia:Copyrights)与[百科默认许可](https://creativecommons.org/licenses/by-nc-sa/3.0/)。原版地形供参照，改版事件以 1.0 实况为准。
+- 道具、技能机和秘传机的图标取自 [The End 1.0 原文件](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources/qq/4) 的 `a/0/1/8`。按解压后 ARM9 的 `0xFF914 + 道具编号 × 8` 读取图形与调色板索引，[pret 的道具表](https://github.com/pret/pokeheartgold/blob/master/src/item.c#L131) 仅作格式参考。24 × 24 像素图标按编号每行 24 个排布，保留空号。定点教学、未明确编号的剧情物品和合集使用分类符号。
 - 宝可梦像素图来自 [PokéAPI sprites](https://github.com/PokeAPI/sprites)，训练家形象来自 [Pokémon Showdown](https://play.pokemonshowdown.com/sprites/trainers/)，界面图标见 [Lucide 许可](assets/LUCIDE-LICENSE.txt)。游戏相关形象与原作资料归相应权利人所有。本站不提供游戏本体。
 
 ## 维护
