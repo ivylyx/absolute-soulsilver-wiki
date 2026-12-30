@@ -7,6 +7,49 @@
 <title>精灵分布 · 绝对魂银 The End 1.0</title>
 <meta name="description" content="《绝对魂银 The End 1.0》非官方中文资料站。浏览城都与关都地图，分阶段查询战前可得精灵、对策、技能机、种族值改动、关键对战阵容和通关攻略。组建个人队伍，估算伤害并记录收集成就。附公开资料原文链接。">
 <link rel="icon" href="./assets/ball.svg" type="image/svg+xml">
+<style>
+ #slowStart{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));width:max-content;max-width:92vw;border:1px solid #355482;border-radius:14px;background:#112547;color:white;padding:12px 18px;font:14px/1.65 system-ui,sans-serif;box-shadow:0 4px 20px #07173630}
+ #slowStart a{color:#a4ddff;display:inline-block;margin-left:8px;font-weight:600}
+ #slowStart small{display:block;font-size:12px;color:#ccdaf1}
+ footer.wrap div{flex-wrap:wrap;gap:6px 14px}
+ footer.wrap a[data-mirror]{color:var(--blue);font-weight:600}
+</style>
+<script>
+// Keep the fallback usable even when the main script takes too long to arrive.
+(() => {
+ const cf='https://soulsilver-wiki.pages.dev/',nl='https://soulsilver-wiki.netlify.app/';
+ const alternate=location.origin+'/'===cf?nl:cf;
+ const onMirror=[cf,nl].includes(location.origin+'/');
+ function point(link){
+  link.href=alternate+(/^#[a-z0-9/_-]+$/i.test(location.hash)?location.hash:'');
+ }
+ function update(){document.querySelectorAll('[data-mirror]').forEach(point)}
+ window.addEventListener('hashchange',update);
+ document.addEventListener('click',event=>{
+  const link=event.target.closest?.('[data-mirror]');
+  if(link)point(link);
+ },true);
+ window.addEventListener('error',event=>{
+  const el=event.target;
+  if(!onMirror||!(el instanceof HTMLImageElement)||!el.src)return;
+  const url=new URL(el.src);
+  if(url.origin===location.origin&&url.pathname.startsWith('/assets/')){
+   el.referrerPolicy='no-referrer';
+   el.src=alternate+url.pathname.slice(1);
+  }
+ },true);
+ const timer=setTimeout(()=>{
+  const tip=document.getElementById('slowStart');
+  if(tip){update();tip.hidden=false}
+ },5500);
+ document.addEventListener('DOMContentLoaded',update,{once:true});
+ window.addEventListener('wiki-ready',()=>{
+  clearTimeout(timer);
+  document.getElementById('slowStart').hidden=true;
+  update();
+ },{once:true});
+})();
+</script>
 <link rel="stylesheet" href="./style.css?v=8">
 <script>try{if(localStorage.getItem('ss-night')==='1')document.documentElement.dataset.theme='dark'}catch{}</script>
 <link rel="stylesheet" href="./stages.css?v=10">
@@ -24,13 +67,14 @@
 <link rel="stylesheet" href="./feedback.css?v=10">
 </head>
 <body>
+<aside id="slowStart" role="status" hidden>加载时间较长<a data-mirror href="https://soulsilver-wiki.pages.dev/" rel="noreferrer">换条线路打开 ↗</a><small>队伍和收集进度分别保存在各站点。</small></aside>
 <header id="top"></header>
 <div class="hero">
  <div class="art"><img src="./assets/lugia.png" alt="洛奇亚"></div>
  <div class="wrap intro"><div class="kicker" id="kicker"></div><h1 id="title">精灵分布</h1><p id="tagline"></p></div>
 </div>
 <main class="wrap" id="main"><noscript>互动地图和图鉴需要启用 JavaScript。</noscript></main>
-<footer class="wrap"><span>绝对魂银 The End 1.0 · 非官方资料站</span><div><a href="#sources">资料来源</a><a href="#feedback" data-feedback>建议与纠错</a><a href="https://github.com/ivylyx/absolute-soulsilver-wiki" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
+<footer class="wrap"><span>绝对魂银 The End 1.0 · 非官方资料站</span><div><a data-mirror href="https://soulsilver-wiki.pages.dev/" rel="noreferrer" title="换条线路查看当前页面，队伍和进度在各站点分别保存">切换线路 ↗</a><a href="#sources">资料来源</a><a href="#feedback" data-feedback>建议与纠错</a><a href="https://github.com/ivylyx/absolute-soulsilver-wiki" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
 <dialog id="feedbackBox" aria-labelledby="feedbackTitle"></dialog>
 <dialog id="details" aria-labelledby="dialogTitle"></dialog>
 <dialog id="ssEditor" aria-label="队员和参数编辑"></dialog>
@@ -82,6 +126,6 @@
 <script defer src="./data/battle-notes.js?v=9"></script>
 <script defer src="./profiles.js?v=10"></script>
 <script defer src="./feedback.js?v=11"></script>
-<script>document.addEventListener('DOMContentLoaded',()=>render(),{once:true})</script>
+<script>document.addEventListener('DOMContentLoaded',()=>{render();window.dispatchEvent(new Event('wiki-ready'))},{once:true})</script>
 </body>
 </html>

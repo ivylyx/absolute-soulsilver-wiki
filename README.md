@@ -1,5 +1,9 @@
 # 绝对魂银 The End 1.0 非官方资料站
 
+**在线访问**　[Cloudflare](https://soulsilver-wiki.pages.dev/) · [Netlify](https://soulsilver-wiki.netlify.app/) · [GitHub Pages](https://ivylyx.github.io/absolute-soulsilver-wiki/)
+
+页脚的「切换线路」可打开另一站的对应页面。若首次加载较慢，也可以用浮出的链接切换。地图、图鉴和阶段备战的详情链接会保留，各站点的队伍和进度分别保存在当前浏览器。
+
 [阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) · [分布地图](https://ivylyx.github.io/absolute-soulsilver-wiki/) · [高清像素地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#original) · [改版图鉴](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex) · [关键对战](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles) · [训练家配置](https://ivylyx.github.io/absolute-soulsilver-wiki/#trainers) · [数据核对](https://ivylyx.github.io/absolute-soulsilver-wiki/#checks) · [资料来源](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources)
 
 ## 在阶段页查看对手
@@ -73,3 +77,7 @@
 静态站点，可直接打开 `index.html` 或在项目目录运行 `python3 -m http.server 8000` 预览。GitHub Pages 从 `main` 分支根目录部署，无需构建。
 
 地点及相邻关系在 `data/places.js`，道路折线在 `data/paths.js`，飞翔坐标在 `data/frames.js`。野外表在 `data/encounters.js`，道具和事件在 `data/events.js`，通过全国编号和地名关联。阶段路线在 `data/stages.js`，训练家与地图引用在 `data/trainers.js`。`data/dex.js` 与 `data/gen4.js` 分别记录改版和原版。调整地点、对战顺序时应保留已发布的详情链接。若发现错误或需要补充署名，可[提交反馈](https://github.com/ivylyx/absolute-soulsilver-wiki/issues/new)。
+
+## 更新在线站点
+
+GitHub Pages 从 main 分支更新。另两个站点使用直接上传。运行 `python3 scripts/build_web.py ../site-deploy`，目标须为源码目录以外的空目录或新目录。将生成的静态站点目录分别发布到 Cloudflare Pages 与 Netlify 中已有的 `soulsilver-wiki` 生产项目。发布后核对首页、地图、候选对手和页脚的线路链接。
