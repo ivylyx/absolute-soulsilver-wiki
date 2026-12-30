@@ -1,5 +1,7 @@
 # 绝对魂银 The End 1.0 非官方资料站
 
+[站长的话 · 我为什么做这个网站](https://soulsilver-wiki.netlify.app/about/)
+
 **[在线速查](https://soulsilver-wiki.netlify.app/fast/)**　[备用速查](https://soulsilver-wiki.pages.dev/fast/)　[精灵分布](https://soulsilver-wiki.netlify.app/fast/atlas/)　[改版图鉴](https://soulsilver-wiki.netlify.app/fast/dex/)
 
 **互动版**　[Cloudflare](https://soulsilver-wiki.pages.dev/) · [Netlify](https://soulsilver-wiki.netlify.app/) · [GitHub Pages](https://ivylyx.github.io/absolute-soulsilver-wiki/)

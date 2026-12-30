@@ -20,6 +20,14 @@ def build(dest):
     html = (root / "index.html").read_text(encoding="utf8")
     subprocess.run(["node", str(root / "scripts/quick.cjs"), str(dest)], check=True)
     html = html.replace('href="https://soulsilver-wiki.netlify.app/fast/', 'href="./fast/')
+    # Keep one page for GitHub Pages and both mirrors. Only fast routes use
+    # the build step, so the source page points to their public Netlify URL.
+    about = (root / "about/index.html").read_text(encoding="utf8")
+    (dest / "about").mkdir()
+    (dest / "about/index.html").write_text(
+        about.replace('href="https://soulsilver-wiki.netlify.app/fast/"', 'href="../fast/"'),
+        encoding="utf8",
+    )
     for name in ("assets", "vendor", "data"):
         copytree(root / name, dest / name, ignore=lambda _, files: [i for i in files if i.startswith(".")])
     # Existing HTML cached by visitors still references individual files.

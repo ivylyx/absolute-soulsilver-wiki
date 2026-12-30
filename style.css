@@ -410,6 +410,18 @@ nav{overflow:visible;position:relative;gap:clamp(22px,3vw,46px)}
 .obtainIcons button:hover,.roster button:hover,.foundMon{background:var(--soft);color:var(--blue)}
 .spotlights,.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .spotlights{margin:22px 0 0}
+.letterEntry{margin-top:20px;display:flex;align-items:center;gap:clamp(18px,3vw,44px);color:#f8fbff;background:linear-gradient(90deg,#101c3afc,#152850ed 45%,#1220483d 84%),#102142 url(./assets/moonrise.png) 100% 55%/cover;border-radius:15px;padding:20px clamp(20px,3vw,34px);line-height:1.65}
+.letterEntry small{color:#bcdbff;font-size:13px;letter-spacing:.11em}
+.letterEntry b{display:block;white-space:nowrap;font-size:18px}
+.letterPreview{font-size:14px;max-width:23em;color:#edf3ff;text-shadow:0 1px 3px #071527}
+.letterEntry>.ic{margin-left:auto;flex:none;box-sizing:content-box;padding:8px;background:#0a1b44ab;border:1px solid #a8caff8c;border-radius:50%}
+.letterEntry:hover{text-decoration:none;box-shadow:0 0 0 2px #7aaaf6}
+@media(max-width:720px){
+ .letterEntry{margin-top:12px;gap:6px 12px;padding:16px 18px;display:grid;grid-template-columns:1fr auto;background-position:54% center;background-image:linear-gradient(105deg,#102143ed,#14284ec2 60%,#10214347),url(./assets/moonrise.png)}
+ .letterEntry b{font-size:16px}
+ .letterEntry>.ic{grid-column:2;grid-row:1;padding:5px}
+ .letterPreview{grid-column:1/-1;font-size:13px;max-width:28em}
+}
 .spotlight{display:flex;align-items:center;gap:14px;padding:17px 22px;color:var(--text)}
 .spotlight>span:not(.sprite)>span,.spotlight small{font-size:13px;color:var(--sub)}
 .spotlight small{color:var(--blue);font-weight:600}

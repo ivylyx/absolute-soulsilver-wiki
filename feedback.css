@@ -1,4 +1,4 @@
-#more a[data-feedback]{grid-column:1/-1;justify-content:center;border-top:1px solid var(--line);margin-top:5px;color:var(--blue);font-weight:600}
+#more a[data-about],#more a[data-feedback]{border-top:1px solid var(--line);margin-top:5px;color:var(--blue);font-weight:600}
 #feedbackBox{width:min(490px,94%);max-height:94dvh}
 .feedbackHead,.feedbackHead h2,.feedbackCaption,.feedbackActions,.feedbackActions button,.feedbackContext,.feedbackList{display:flex;align-items:center;gap:8px}
 .feedbackHead,.feedbackCaption{justify-content:space-between}

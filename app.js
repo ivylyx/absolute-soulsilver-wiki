@@ -71,7 +71,7 @@ function header(){
  };
  $('#top').innerHTML=`<div class="wrap head">
  <a href="#atlas" class="brand"><img src="./assets/ball.svg" alt="" width="40" height="40"><div>绝对魂银<small>THE END 1.0</small></div></a>
- <nav aria-label="主要导航">${major.map(entry).join('')}<details id="more"><summary class="${major.includes(state.page)?'':'selected'}">更多${ic('chevron-down',15)}</summary><div>${['team','calc','explore','collection','battles','guide','skills','items','alerts','sources'].map(entry).join('')}<a href="#feedback" data-feedback>${ic('notebook-tabs',17)}建议与纠错</a></div></details></nav>
+ <nav aria-label="主要导航">${major.map(entry).join('')}<details id="more"><summary class="${major.includes(state.page)?'':'selected'}">更多${ic('chevron-down',15)}</summary><div>${['team','calc','explore','collection','battles','guide','skills','items','alerts','sources'].map(entry).join('')}<a href="./about/" data-about>${ic('scroll-text',17)}站长的话</a><a href="#feedback" data-feedback>${ic('notebook-tabs',17)}建议与纠错</a></div></details></nav>
  <div class="right"><button class="global" data-action="search" aria-label="全站搜索">${ic('search')}<span>全站搜索</span><kbd>/</kbd></button>
  <button class="theme" aria-label="切换明暗主题" title="切换明暗主题" data-action="theme">${ic(themes()?'sun':'moon',20)}</button></div></div>`;
 }
@@ -189,7 +189,11 @@ function drawAtlas(){
  <select aria-label="获取方式" id="method">${['全部方式','野外','水域','定点','领取','问答'].map((n,i)=>`<option value="${i?n:''}" ${state.method===n?'selected':''}>${n==='领取'?'领取与交换':n==='水域'?'水域与钓鱼':n==='野外'?'野外与捕虫':n}</option>`).join('')}</select></div>
  <div id="list"></div></section></div>
  <div class="mapnote">${ic('info',15)}<span>${state.original?`底图取自 ${external(mapSource,'HGSS 像素拼图')}，按 1.0 飞翔实况对位。`:'绘制地图按原版地理示意。'}图标代表该地的一种宝可梦，点击可查全部记录与条件。未收录的地点仍可能有其他遭遇。 <a href="#sources">资料来源 ↗</a></span></div>
- ${spotlights()}`;
+ ${spotlights()}
+ <a href="./about/" class="letterEntry">
+ <span><small>站长的话</small><b>我为什么做这个网站</b></span>
+ <span class="letterPreview">我的童年没有主机，只有一台配置很低的安卓手机和不怎么稳定的乡下带宽</span>
+ ${ic('arrow-right',21)}</a>`;
  let input=$('#locq');input.value=state.query;
  $('#mapLimit').onchange=e=>{state.limit=+e.target.value;history.replaceState(null,'',mapAddress());zoomReset();listPlaces(true);applyTransform()};
  input.oninput=()=>{state.query=input.value;zoomReset();listPlaces(true);applyTransform()};

@@ -49,7 +49,7 @@
   var el=document.getElementById('bootStatus');
   var name=err&&/^(Syntax|Range|Type|Reference|Security)Error$/.test(err.name)?err.name:'';
   var detail=name||line?' · '+name+(line?' L'+line:''):'';
-  if(el)el.textContent='互动版启动失败（16 · '+code+detail+'）。请切换线路或使用在线速查。';
+  if(el)el.textContent='互动版启动失败（17 · '+code+detail+'）。请切换线路或使用在线速查。';
  }
  function start(){
   if(!loaded||ready||failed||document.querySelector('link[rel=stylesheet][media=print]'))return;
@@ -97,7 +97,7 @@
  },6500);
 })();
 </script>
-<link rel="stylesheet" media="print" href="./style.css?v=8">
+<link rel="stylesheet" media="print" href="./style.css?v=17">
 <script>try{if(localStorage.getItem('ss-night')==='1')document.documentElement.dataset.theme='dark'}catch{}</script>
 <link rel="stylesheet" media="print" href="./stages.css?v=10">
 <link rel="stylesheet" media="print" href="./player.css?v=7">
@@ -111,11 +111,11 @@
 <link rel="stylesheet" media="print" href="./editor.css?v=7">
 <link rel="stylesheet" media="print" href="./tools.css?v=7">
 <link rel="stylesheet" media="print" href="./battles.css?v=10">
-<link rel="stylesheet" media="print" href="./feedback.css?v=10">
+<link rel="stylesheet" media="print" href="./feedback.css?v=17">
 </head>
 <body data-boot>
 <section id="quick" aria-label="在线速查">
- <small>THE END 1.0　/　非官方资料站　·　网页 16</small>
+ <small>THE END 1.0　/　非官方资料站　·　网页 17</small>
  <strong>绝对魂银</strong>
  <p id="bootStatus" role="status">正在打开互动版，也可以直接使用在线速查。</p>
  <noscript>当前浏览器未启用脚本，以下资料可直接阅读。</noscript>
@@ -148,7 +148,7 @@
  <div class="wrap intro"><div class="kicker" id="kicker"></div><h1 id="title">精灵分布</h1><p id="tagline"></p></div>
 </div>
 <main class="wrap" id="main"><noscript>互动地图和图鉴需要启用 JavaScript。</noscript></main>
-<footer class="wrap"><span>绝对魂银 The End 1.0 · 非官方资料站</span><div><a href="https://soulsilver-wiki.netlify.app/fast/">在线速查</a><a data-mirror href="https://soulsilver-wiki.pages.dev/" rel="noreferrer" title="换条线路查看当前页面，队伍和进度在各站点分别保存">切换线路 ↗</a><a href="#sources">资料来源</a><a href="#feedback" data-feedback>建议与纠错</a><a href="https://github.com/ivylyx/absolute-soulsilver-wiki" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
+<footer class="wrap"><span>绝对魂银 The End 1.0 · 非官方资料站</span><div><a href="./about/">站长的话</a><a href="https://soulsilver-wiki.netlify.app/fast/">在线速查</a><a data-mirror href="https://soulsilver-wiki.pages.dev/" rel="noreferrer" title="换条线路查看当前页面，队伍和进度在各站点分别保存">切换线路 ↗</a><a href="#sources">资料来源</a><a href="#feedback" data-feedback>建议与纠错</a><a href="https://github.com/ivylyx/absolute-soulsilver-wiki" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
 <dialog id="feedbackBox" aria-labelledby="feedbackTitle"></dialog>
 <dialog id="details" aria-labelledby="dialogTitle"></dialog>
 <dialog id="ssEditor" aria-label="队员和参数编辑"></dialog>
@@ -191,7 +191,7 @@
 <script defer src="./game.js?v=13"></script>
 <script defer src="./changes.js?v=7"></script>
 <script defer src="./battles.js?v=10"></script>
-<script defer src="./app.js?v=13"></script>
+<script defer src="./app.js?v=17"></script>
 <script defer src="./data/stages.js?v=7"></script>
 <script defer src="./stages.js?v=13"></script>
 <script defer src="./checks.js?v=7"></script>

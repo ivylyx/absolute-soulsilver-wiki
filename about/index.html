@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101932">
+<title>我为什么做这个网站 · 绝对魂银 The End 1.0</title>
+<meta name="description" content="我的童年没有主机，只有一台配置很低的安卓手机和不怎么稳定的乡下带宽。">
+<link rel="icon" href="../assets/ball.svg" type="image/svg+xml">
+<script>try{if(localStorage.getItem('ss-night')==='1')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<style>
+:root{--paper:#fcfcfa;--ink:#202d44;--muted:#546882;--blue:#225bb7;--line:#dce3ed;--dialog:#f4f8ff;--highlight:#ffe9a6;--rim:#93b6e5;--border:#263f68}
+:root[data-theme=dark]{color-scheme:dark;--paper:#10182b;--ink:#e0e9fb;--muted:#aabdde;--blue:#95c7ff;--line:#33405d;--dialog:#162540;--highlight:#725427;--rim:#456ca5;--border:#9dbce9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.98 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-underline-offset:.23em;text-decoration-thickness:1px}
+a:focus-visible{outline:3px solid #75a9ff;outline-offset:4px}
+nav,footer{font-size:14px}
+nav{background:#101932}
+nav>div,.heading,.text,footer{width:min(90%,720px);margin:auto}
+nav>div,nav a,.brand,footer,.origin,.links{display:flex;align-items:center}
+nav>div,footer,.origin{justify-content:space-between;gap:10px}
+nav>div{height:65px}
+nav a{color:#cfe2ff;text-decoration:none;gap:6px}
+nav a:hover,footer a:hover{text-decoration:underline}
+.brand{color:#fff;gap:10px;font-size:19px;line-height:1.1;letter-spacing:1px}
+.brand small{display:block;font:700 10px/1.3 Arial;letter-spacing:1.8px;color:#9bc4ff;margin-top:4px}
+header{background:#172750;position:relative;isolation:isolate;overflow:hidden}
+header::before,header::after{content:"";position:absolute;inset:0;z-index:-1}
+header::before{background:url(../assets/moonrise.png) 49% 50% /cover;image-rendering:pixelated}
+header::after{background:linear-gradient(90deg,#081538da 0%,#0c1c468f 39%,transparent 61%)}
+.heading{min-height:clamp(176px,15vw,228px);display:flex;flex-direction:column;justify-content:center;color:white;text-shadow:0 2px 5px #07153577}
+.heading span{display:flex;align-items:center;gap:10px;color:#cae7ff;font-size:14px;font-weight:650;letter-spacing:.16em}
+.heading span:before{content:"";width:24px;height:2px;background:#95ccff}
+h1{font-size:clamp(27px,3vw,38px);line-height:1.4;letter-spacing:.04em;margin:9px 0 0}
+.text{padding:clamp(30px,4vw,54px) 0 0;letter-spacing:.028em}
+p{margin:0 0 1.12em}
+.text p a{text-decoration-style:dotted;white-space:nowrap}
+.credit{white-space:nowrap}
+.text p a:hover{text-decoration-style:solid}
+figure{margin:30px 0 34px}
+.scene{position:relative;margin:5px 4px;padding:23px 28px 25px;border:3px solid var(--rim);background:var(--dialog);border-radius:11px;box-shadow:0 0 0 3px var(--border),0 5px 0 3px var(--line)}
+.scene::after{content:"";position:absolute;bottom:18px;right:22px;width:18px;height:12px;background:linear-gradient(#ef7365,#c94346);clip-path:polygon(0 0,100% 0,100% 25%,83% 25%,83% 50%,67% 50%,67% 75%,56% 75%,56% 100%,44% 100%,44% 75%,33% 75%,33% 50%,17% 50%,17% 25%,0 25%)}
+.origin{color:var(--muted);font-size:13px;letter-spacing:0;line-height:1.65;flex-wrap:wrap;margin:18px 3px 0}
+.origin a{color:inherit}
+.location{display:flex;gap:8px;align-items:center;color:var(--blue);font-size:14px;font-weight:650;margin-bottom:12px}
+.location svg{width:20px;flex:none}
+blockquote{margin:0;font:500 17px/1.8 ui-monospace,"PingFang SC","Microsoft YaHei",sans-serif;white-space:pre-line;letter-spacing:.055em}
+.ending{font:600 20px/1.94 "Songti SC","STSong","Noto Serif CJK SC",serif}
+mark{color:inherit;background:linear-gradient(transparent 70%,var(--highlight) 70%,var(--highlight) 94%,transparent 94%)}
+.stool{margin:29px auto 42px;display:block;width:88px;height:auto}
+footer{border-top:1px solid var(--line);padding:22px 0 42px;color:var(--muted);flex-wrap:wrap;font-size:13px}
+.links{gap:20px}
+footer a{color:inherit;text-decoration:none}
+@media(max-width:820px){
+ header::before{background-position:41% center}
+ header::after{background:linear-gradient(90deg,#081538d1 0%,#0c1c4691 45%,transparent 86%)}
+}
+@media(max-width:600px){
+ body{font-size:16px;line-height:1.92}
+ nav>div,.heading,.text,footer{width:89%}
+ nav>div{height:59px}
+ .brand{font-size:17px;gap:7px}
+ .brand img{width:32px;height:32px}
+ .heading{min-height:166px;justify-content:flex-end;padding-bottom:19px}
+ .heading span{font-size:12px}
+ h1{font-size:clamp(23px,6.7vw,30px);margin-top:5px}
+ header::before{background-position:57% 50%}
+ header::after{background:linear-gradient(15deg,#081538f2 5%,#081538a6 35%,transparent 65%)}
+ .text{letter-spacing:.01em}
+ .scene{padding:16px 15px 21px}
+ .scene::after{right:14px;bottom:14px;width:15px;height:10px}
+ .location{font-size:13px}
+ blockquote{font-size:16px;letter-spacing:.025em}
+ .origin{gap:4px 14px;font-size:12px}
+ .ending{font-size:18px}
+ .stool{width:76px;margin:25px auto 35px}
+ footer{justify-content:center;flex-direction:column;padding-bottom:58px}
+}
+@media(max-width:355px){blockquote{font-size:15px;letter-spacing:0}.scene{padding-inline:12px}}
+</style>
+</head>
+<body>
+<nav aria-label="资料站"><div>
+ <a class="brand" href="../"><img src="../assets/ball.svg" width="36" height="36" alt=""><b>绝对魂银<small>THE END 1.0</small></b></a>
+ <a href="../#atlas">返回分布地图 <span aria-hidden="true">→</span></a>
+</div></nav>
+<main>
+<article>
+<header><div class="heading"><span>站长的话</span><h1>我为什么做这个网站</h1></div></header>
+<div class="text">
+<p>首先感谢gf，创造了宝可梦的世界，这里就不公式骂gf了，</p>
+<p>感谢再感谢做改版的各位大大，包括但不限于<span class="credit">f大（<a href="https://space.bilibili.com/16671373" target="_blank" rel="noopener noreferrer" aria-label="@fevwind 的哔哩哔哩主页">@fevwind</a>）</span>，<span class="credit">e大（<a href="https://space.bilibili.com/1686625" target="_blank" rel="noopener noreferrer" aria-label="@Chaotix 的哔哩哔哩主页">@Chaotix</a>）</span>，各位在非ai时代耗费大量的精力，纯用爱发电自学改版制作，就为把自己的想法融入到热爱的宝可梦中，让大家在原版之外能拥有额外新的游戏体验。</p>
+<p>我的童年没有主机，只有一台配置很低的安卓手机和不怎么稳定的乡下带宽，是漆黑的魅影，釉色，白金光，圣灰，绝对魂银，乃至后来究绿等等改版给小小的我的世界带来了一抹色彩。</p>
+<p>而为什么最终选择制作绝对魂银the end1.0的网站，因其原创且优秀的剧情，更是因为其对原版宝可梦进行的对种族值、特性、道具乃至属性的修改，给了原本冷门且弱小的各位一次翻身的机会——适应力<a href="../#dex/pokemon/15">大针蜂</a>，高六维水桶<a href="../#dex/pokemon/195">沼王</a>，晴天高达<a href="../#dex/pokemon/465">巨蔓藤</a>等等。</p>
+<p>也不再说什么矫情的话，就用f大在绝银里借npc说的那段话结尾吧：</p>
+<figure id="mega">
+ <div class="scene">
+  <div class="location">
+   <svg viewBox="0 0 20 18" aria-hidden="true" shape-rendering="crispEdges"><path fill="#334363" d="M4 0h12v2h2v2h2v9h-2v2H9v1H7v2H4v-3H2v-2H0V4h2V2h2z"/><path fill="#fff" d="M4 2h12v2h2v9H7v2H6v-2H2V4h2z"/><path fill="#dc5247" d="M9 4h2v2h2v2h-2v2H9V8H7V6h2z"/></svg>
+   卡吉镇 · 宝可梦中心 1F
+  </div>
+  <blockquote cite="../#sources/qq/4">mega进化，
+完全打破了口袋世界的平衡性
+老任一边说为了平衡，
+一边却创造打破平衡
+热捧亲儿子
+这样真的好么？
+要是以后的训练师
+一人6只mega精灵...
+我就马上吓哭了...
+这个世界没有mega...
+真是不幸中的万幸</blockquote>
+ </div>
+ <figcaption class="origin">
+  <span><a href="../#atlas/place/5">卡吉镇</a>宝可梦中心一楼右侧的女性 NPC</span>
+  <span><a href="../#sources/qq/4">1.0 游戏原文件</a> · 文本库 615 / 对话 23</span>
+ </figcaption>
+</figure>
+<p class="ending">这并不只是抨击mega系统本身，也是提醒，记得<mark>给弱小的宝可梦垫个凳子</mark>，让它们看到更高点的风景，也能令人微微一笑，当然也许不仅是宝可梦。</p>
+<svg class="stool" viewBox="0 0 44 31" shape-rendering="crispEdges" aria-hidden="true">
+ <path fill="#9eb5d2" opacity=".44" d="M9 28h27v1h3v1H6v-1h3z"/>
+ <path fill="#403956" d="M12 13h3v-2h14v2h3v2h2v5h-3v5h1v4h-5v-4h-1v-2h-8v2h-1v4h-5v-4h1v-5h-3v-5h2z"/>
+ <path fill="#ba714e" d="M15 12h14v2h3v1H12v-1h3zM11 16h22v3H11zM14 20h3v4h-1v4h-3v-3h1zM27 20h3v5h1v3h-3v-4h-1zM18 21h8v1h-8z"/>
+ <path fill="#ffc679" d="M15 12h14v1H15zM13 14h18v1H13zM11 16h22v1H11zM14 21h1v4h-1zM27 21h1v3h-1z"/>
+ <path fill="#e9ac37" d="M22 0h1v3h1v1h3v1h-3v1h-1v3h-1V6h-1V5h-3V4h3V3h1zM7 6h1v2h2v1H8v2H7V9H5V8h2z"/>
+ <path fill="#7ea3dc" d="M35 3h1v2h2v1h-2v2h-1V6h-2V5h2zM4 18h1v1H4zM39 13h1v1h-1zM15 5h1v1h-1z"/>
+</svg>
+</div>
+</article>
+</main>
+<footer><span>绝对魂银 The End 1.0 · 非官方资料站</span><div class="links">
+ <a href="https://soulsilver-wiki.netlify.app/fast/">在线速查</a><a href="../#sources">资料来源</a><a href="../#feedback">建议与纠错</a>
+</div></footer>
+</body>
+</html>

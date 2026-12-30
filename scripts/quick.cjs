@@ -52,7 +52,7 @@ function generate(){
 <main><small class="eyebrow">在线速查　/　${site} The End 1.0</small><h1>${esc(title)}</h1>${find}${body}
 <footer><b>资料与说明</b><p>优先依据 fevwind 上传的《${qqFiles.game[0]}》。群文件没有公开直链。进度含路线推定，对策为本站分析，互斥选项不能同时取得。</p>
 ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文件记录')}　${jump(home+'#sources','全部来源')}
-<p>${jump(prefix,'阶段目录')}　<a id="switch" href="${mirror}">切换线路</a>　${jump(home+'#feedback','建议与纠错')}</p></footer></main>
+<p>${jump(prefix,'阶段目录')}　${jump(home+'about/','站长的话')}　<a id="switch" href="${mirror}">切换线路</a>　${jump(home+'#feedback','建议与纠错')}</p></footer></main>
 <script>
 (function(){
  var alt=document.getElementById('switch');
