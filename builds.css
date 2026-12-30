@@ -1,10 +1,6 @@
-#buildEntry,.buildLine,.buildMon,.buildMove>div,.buildFilters,.buildPoster>small{display:flex;align-items:center}
-#buildEntry{gap:12px;text-align:left;width:100%;margin-bottom:14px;padding:7px 17px;background:linear-gradient(110deg,var(--soft),var(--card) 76%);border-color:color-mix(in srgb,var(--blue) 21%,var(--line))}
-#buildEntry:hover,.buildPoster:hover{border-color:var(--blue)}
-#buildEntry>span:first-child{display:flex;align-items:center}
-#buildEntry .sprite+.sprite{margin-left:-15px}
-#buildEntry small,.buildMon small{display:block}
-#buildEntry>.ic,.buildMon>.ic{margin-left:auto;color:var(--blue)}
+.buildLine,.buildMon,.buildMove>div,.buildFilters,.buildPoster>small{display:flex;align-items:center}
+.buildMon small{display:block}
+.buildMon>.ic{margin-left:auto;color:var(--blue)}
 #buildPanel:not([hidden])~#dexPair{display:none}
 .buildTools{padding:17px 20px;margin-bottom:16px}
 .buildLine{justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -43,10 +39,6 @@
 .designSource{padding:10px 14px;border-left:3px solid var(--blue);background:var(--fill);border-radius:2px 9px 9px 2px;margin-top:15px}
 .designSource>b{color:var(--blue)}
 @media(max-width:640px){
- #buildEntry{gap:6px;padding:5px 9px;margin-bottom:11px}
- #buildEntry .sprite+.sprite{display:none}
- #buildEntry b{font-size:14px}
- #buildEntry small{font-size:11px}
  .buildTools{padding:13px}
  .buildLine h2{font-size:15px}
  .buildLine #buildClose{font-size:13px}
@@ -59,4 +51,60 @@
  .buildMove{display:block}
  .buildMove>div+div{font-size:12px;margin-left:45px}
  .buildRoute,.buildRival{font-size:13px}
+}
+#buildLead{margin:0 0 15px;padding:14px 17px 0;background:linear-gradient(113deg,var(--soft),var(--card) 80%)}
+.leadHead,.leadHead a,.leadRow button,#buildEntry,.guideTeaser{display:flex;align-items:center;gap:8px}
+.leadHead>b{font-size:17px}
+.leadHead span,#buildEntry small{font-size:13px;color:var(--sub)}
+.leadHead a{margin-left:auto;font-size:14px;font-weight:600;gap:4px}
+.leadRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:9px 0}
+.leadRow button{padding:5px 8px;border-radius:9px;text-align:left;justify-content:center;line-height:1.5}
+.leadRow button:hover,.leadRow button:focus-visible{background:var(--hover)}
+.leadRow small{display:block;color:var(--sub);font-size:13px}
+#buildEntry{width:100%;padding:10px 0;border-top:1px solid var(--line);font-size:14px;text-align:left;color:var(--blue)}
+#buildEntry .ic{margin-left:auto}
+.guideMoves{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.guideMoves>*{padding:4px 8px;border-radius:6px;background:var(--soft);color:var(--blue);font-weight:600;font-size:13px}
+.guidePoster .guideMoves{margin:0 0 13px}
+.guidePoster .guideMoves span{background:var(--fill);color:var(--text);font-weight:500}
+.guidePoster .buildSource{font-size:14px;line-height:1.6;margin-bottom:5px}
+.guidePoster>b+span{color:var(--text)}
+.guideTeaser{font-weight:600;gap:2px;justify-content:center;color:var(--blue);background:var(--soft);font-size:13px;padding:7px 0}
+.guideFind b{color:var(--blue)}
+.guideSteps{margin:12px 0;line-height:1.75}
+.guideSteps>b{display:block;font-size:14px;margin-top:9px}
+.guideSteps ol{margin:3px 0 6px;padding-left:1.6em}
+.guideSteps li+li{margin-top:5px}
+.guideSteps li::marker{color:var(--blue);font-weight:bold}
+.guideSteps .chips{margin:6px 0}
+.guideProof,.guideExtra small,.guideLesson small{font-size:13px;color:var(--sub);overflow-wrap:anywhere}
+.guideLesson,.guideExtra{border-top:1px solid var(--line);padding:7px 0}
+.guideExtra{font-size:14px}
+.guideProof{margin-top:12px;line-height:1.75}
+#buildPanel .buildFilters{gap:5px}
+@media(max-width:760px){
+ #buildLead{padding:10px 10px 0;margin-bottom:11px}
+ .leadHead{gap:6px}
+ .leadHead>b{font-size:15px}
+ .leadHead a,#buildEntry{font-size:13px}
+ .leadHead span,#buildEntry small{font-size:12px}
+ .leadRow button{flex-direction:column;text-align:center;font-size:14px;padding:1px;gap:2px}
+ .leadRow small{font-size:12px}
+ .leadRow .sprite{width:46px;height:46px}
+ .guidePoster .guideMoves{gap:4px}
+ .guidePoster .guideMoves span{font-size:12px;padding:4px 6px}
+ #buildEntry{padding:8px 0}
+ .guideSteps .monlink{font-size:13px}
+ .guideSteps .monlink .sprite{width:30px;height:30px}
+}
+@media(max-width:355px){
+ .leadRow button{font-size:13px}
+ .leadRow small{font-size:11px}
+ #buildEntry small{display:none}
+ .guidePoster{padding:10px 12px}
+}
+@media(min-width:850px){
+ #buildGrid.fourPicks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .guidePoster .guideMoves{margin-top:auto}
+ .guidePoster .buildSource{margin-top:0}
 }

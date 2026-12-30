@@ -90,11 +90,14 @@ function gameSources(row){
  return gameEvidence+
  `<details class="fold"><summary>读取了哪些数据</summary>
  <p>图鉴基本数据与学习器标记取自 a/0/0/2，升级招式与进化分别取自 a/0/3/3 和 a/0/3/4，招式取自 a/0/1/1。100 台技能机与秘传机编号取自游戏内的对应表。特性和物品名称按通用译名显示，特定招式替换另参考作者说明。</p>
+ <p>鲶鱼王的龙之舞追溯到泥泥鳅的遗传表 a/2/2/9，蛋组来自 a/0/0/2。叶伊布的水流尾按圆朱市商店 #917 入口 5 核实。定点教学逐项检查物种、招式、材料与扣除指令，当前只整理了部分组合。</p>
  <p>训练家配置与队伍取自 a/0/5/5、a/0/5/6，按实况核对身份。地图事件取自 a/0/3/2，脚本取自 a/0/1/2，交换参数来自 a/1/1/2。烟墨异色问答沿 #943 第 3 个入口逐分支核对。发放指令可能属于兑换、连战奖励或互斥事件。地面道具坐标取游戏格坐标，部分地图共用坐标系。</p>
  <p>普通遭遇取自 a/1/3/6，头锤取自 a/2/5/2，狩猎地带取自 a/2/3/0，捕虫大赛取自 data/mushi/mushi_encount.bin。地图与表号依游戏内 540 个地图头对应。百分比是触发相应遇敌后各槽位的基础权重，不表示每步、每次下竿或丢球的成功率。替换位仅列变化部分。</p>
  <p>事件脚本可区分五段。1.0 的小时表（ARM9 解压后偏移 0xF5874）对应深夜 00:00–03:59、早晨 04:00–09:59、白天 10:00–16:59、黄昏 17:00–19:59、夜间 20:00–23:59。提醒页的数字偏移按脚本成员内的十进制字节数标注。共用标记可能被其他剧情或系统重置，未实测的影响单独标注。</p>
  <p>普通野外遭遇按三段显示。早晨为 04:00–09:59，白天为 10:00–19:59，其余为夜晚。部分表未提供夜钓替换值，仅列可确认的时段。广播、树木、摆件点数和队首特性仍会影响结果。</p>
  ${row('https://github.com/pret/pokeheartgold/blob/master/include/struct_defs/personal_narc_structs.h','pret · 宝可梦基础数据结构','格式参考。改版数值从群内版本读取。')}
+ ${row('https://github.com/pret/pokeheartgold/blob/master/src/get_egg.c#L358-L425','pret · 孵蛋与招式遗传','父方携带招式与子代遗传表的匹配方式。')}
+ ${row('https://bulbapedia.bulbagarden.net/wiki/Simple_(Ability)#Generation_IV','Bulbapedia · 单纯','按第四世代机制解释能力变化的计算。')}
  ${row('https://github.com/pret/pokeheartgold/blob/master/include/trainer_data.h','pret · 训练家表结构','队伍成员、等级、招式与携带道具。')}
  ${row('https://github.com/pret/pokeheartgold/blob/master/src/field/encounter_check.c','pret · 遇敌规则','遇敌方法、时段与权重参考。')}
  ${row('https://github.com/pret/pokeheartgold/blob/master/include/constants/std_script.h','pret · 事件与脚本编号','物品赠送、道具球和隐藏物品。')}

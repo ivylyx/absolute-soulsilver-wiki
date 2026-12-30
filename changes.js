@@ -78,7 +78,7 @@ function drawDex(){
  const tabs=[['stats','种族值'],['abilities','特性'],['types','属性'],['all','全部图鉴']];
  const first=dexSources(),shiny=new Set(quiz.map(a=>a[5]));
  let mode='stats',pair=[],expanded=false;
- pageBase('搜索名称、编号或特性',chooseType()+pick('scope',['全部记录','有分布记录','烟墨异色问答','总和上升','总和下降','总和不变'])+
+ pageBase('搜名称、编号、特性或龙舞',chooseType()+pick('scope',['全部记录','有分布记录','烟墨异色问答','总和上升','总和下降','总和不变'])+
  pick('order',['总和增幅','图鉴顺序','改版总和','总和降幅',...axes.map(a=>a+'增幅'),'改版速度'])+
  pick('dexStage',['不限进度',...stageBook.map(s=>s.name+'战前 · '+s.label)]),
  `进度仅计直接获取。 <a href="#stages">查培养路线 ↗</a>
@@ -105,7 +105,7 @@ function drawDex(){
  const renderTable=()=>{
   const q=norm($('#q').value),t=$('#typ').value,o=$('#order').selectedIndex,s=$('#scope').selectedIndex,no=$('#dexStage').selectedIndex;
   state.limit=no;
-  const hits=new Map(),exact=new Set(),traits=new Set();
+  const hits=new Map(),exact=new Set(),traits=new Set(),guided=new Set();
   const filtered=dex.filter(p=>{
    const c=changeFor(p),e=first.get(p.id);
    if(t&&!p.types.includes(t)||no&&(!e?.before||e.before>no))return false;
@@ -115,20 +115,21 @@ function drawDex(){
    if(forms.length)hits.set(p.id,forms);
    if([...revised(p),...forms.flatMap(revised)].some(n=>norm(n)===q))traits.add(p.id);
    if([p.name,p.alias,p.en,...forms.map(f=>f.name)].some(v=>norm(v)===q)||/^\d+$/.test(q)&&+q===p.id)exact.add(p.id);
-   return forms.length||matchDex(p,q)||[...revised(p),...c.old.abilities].some(v=>norm(v).includes(q));
+   if(matchesGuide(p.id,q))guided.add(p.id);
+   return guided.has(p.id)||forms.length||matchDex(p,q)||[...revised(p),...c.old.abilities].some(v=>norm(v).includes(q));
   });
   const inMode=p=>mode==='all'||changeFor(p)[mode];
-  let arr=filtered.filter(p=>inMode(p)||exact.has(p.id)||traits.has(p.id));
+  let arr=filtered.filter(p=>inMode(p)||exact.has(p.id)||traits.has(p.id)||guided.has(p.id));
   if(q&&!arr.length)arr=filtered;
   const metric=p=>o===0?changeFor(p).net:o===2?sum(p.stats):o===3?-changeFor(p).net:o===10?p.stats[5]:changeFor(p).diff[o-4];
-  arr.sort((a,b)=>Number(exact.has(b.id))-Number(exact.has(a.id))||(o===1?0:metric(b)-metric(a)));
+  arr.sort((a,b)=>Number(exact.has(b.id))-Number(exact.has(a.id))||Number(guided.has(b.id))-Number(guided.has(a.id))||(o===1?0:metric(b)-metric(a)));
   $('#total').textContent='共 '+arr.length+' 种';
   $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
   const hint=q&&arr.some(p=>!inMode(p))?`<small class="dexExtra">包含${tabs.find(a=>a[0]===mode)[1]}未变的匹配结果</small>`:'';
   const grid=arr.map(p=>{
    const e=first.get(p.id);
    const progress=e?.before?`<a href="#stages/${e.before}" title="${e.place} · 查看战前准备">${dexProgress(e)}</a>`:`<small>${dexProgress(e)}</small>`;
-   return `<article class="card dexCard">${statCard(p,mode,hits.get(p.id))}<div class="dexFoot">${progress}<button data-duel="${p.id}" aria-label="对比${p.name}">+ 对比</button></div></article>`;
+   return `<article class="card dexCard">${statCard(p,mode,hits.get(p.id))}${buildGuides[p.id]?`<button class="guideTeaser" data-detail="pokemon/${p.id}">本站推荐 · ${buildGuides[p.id].label} ${ic("chevron-right",14)}</button>`:''}<div class="dexFoot">${progress}<button data-duel="${p.id}" aria-label="对比${p.name}">+ 对比</button></div></article>`;
   }).join('');
   $('#results').innerHTML=hint+(q&&filtered.length>arr.length?`<button class="link moreMatches" data-all>在全部图鉴中查看 ${filtered.length} 个匹配结果 ${ic('arrow-right',15)}</button>`:'')+
    (arr.length?`<div class="${mode==='all'?'dexgrid':'statgrid'}">${grid}</div>`:empty('当前筛选条件下没有匹配的宝可梦。')+'<button class="clear" data-dex-reset>重置筛选并查看全部图鉴</button>');

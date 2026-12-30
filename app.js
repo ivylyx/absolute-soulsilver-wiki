@@ -118,7 +118,7 @@ function render(){
    if(tab==='collection')main.insertAdjacentHTML('afterbegin',ssLinks());
    window.scrollTo(0,0);
  }
- if(tab==='dex'&&(!kind||kind==='builds'))$('#buildEntry')?.setPanel(kind==='builds');
+ if(tab==='dex'&&(!kind||kind==='builds'))$('#buildEntry')?.setPanel(kind==='builds',id);
  if(search.open)search.close();
  if(tab==='guide'&&kind==='quiz'&&$('#a0')&&!detail.open){
   if(dex[+id-1]){$('#q').value=dex[+id-1].name;$('#q').oninput()}
@@ -555,14 +555,14 @@ function showDetail(k,id){
   title=p.name;
   head=`${sprite(id,84)}<div><small>#${pad(id)}　${p.en}</small><h2 id="dialogTitle">${p.name} ${p.types.map(pill).join('')}</h2></div>`;
   body=`<div class="sub">${p.alias?'旧译 '+p.alias+' · ':''}${p.form||''} 特性　${p.abilities.join(' / ')}　${gameMark()}</div>`+
-  quickObtain(p,a)+ssPartyActions(id)+collectionToggle('pokemon',id)+contextCautions('mons',id)+(typeof buildSection==='function'?buildSection(p):'')+statDetail(p)+romStats(p)+formSection(p.id)+relatedBattles(b=>b.team.some(m=>m.id===p.id),'使用它的对手')+
+  (guideLinks(id)||quickObtain(p,a))+ssPartyActions(id)+collectionToggle('pokemon',id)+contextCautions('mons',id)+(typeof buildSection==='function'?buildSection(p):'')+statDetail(p)+romStats(p)+formSection(p.id)+relatedBattles(b=>b.team.some(m=>m.id===p.id),'使用它的对手')+
   (a.length?`<button class="callout" data-track="${p.id}">${ic('map-pinned',17)} 在分布地图中查看 ${unique(a.map(e=>e.place)).length} 个地点 →</button>`:'')+
   (id===354?`<a class="callout" href="#checks">文件里的招式顺序有倒置，查看核对结果 →</a>`:'')+section('进化条件',ev.map(evolutionRow).join(''))+
   section('获取地点',recordsFold(inOrder(a),e=>record(e,'pokemon',id))||'<p class="sub">暂无可核实的分布记录。还可参考进化条件、专题实况或下方问答。</p>')+
   section('烟墨市异色问答',qa.length?`<p class="sub">${gameMark()} · 脚本 #943 · Lv. 10 异色野生战，建议存档并备好球。按序选择，跳过未出现的问题。</p>${recordsFold(qa,t=>'<p>'+t.slice(0,5).join(' → ')+'</p>',3)}${answerLink(id)}`:'')+
   section('专题实况',bonus.filter(s=>s.title.includes(p.name)).map(s=>external(s.url,s.title)).join('<br>'))+
   (typeof buildHistory==='function'?buildHistory(p):'')+
-  tmLinks(id)+section('升级招式 · The End 1.0',`<div class="sub">${gameMark()} · 按等级排列。</div><div class="learn">${[...(learnset[id]||[])].sort((a,b)=>a[0]-b[0]).map(([l,m])=>`<div><small>Lv. ${l}</small>${skillLink(skills[m-1])}</div>`).join('')}</div>`);
+  buildExtraList(id)+tmLinks(id)+section('升级招式 · The End 1.0',`<div class="sub">${gameMark()} · 按等级排列。</div><div class="learn">${[...(learnset[id]||[])].sort((a,b)=>a[0]-b[0]).map(([l,m])=>`<div><small>Lv. ${l}</small>${skillLink(skills[m-1])}</div>`).join('')}</div>`);
  }else if(k==='trainer'&&partiesById.has(id)){
   title='训练家 #'+id;body=partyBody(partiesById.get(id));
  }else if(k==='battle'&&battles[id]){
@@ -577,7 +577,7 @@ function showDetail(k,id){
   <p>${(m.adjusted?displayChange(m):'表内参数与原版一致')+'　'+(m.note||'')}　${gameMark()} ${m.nameSource?external(m.nameSource,'实况招式名'):''} ${csv('move_changelog','历史变更')}</p>`+
 
   boardMoveDetail(m)+(m.category!=='变化'?`<a class="ssTrial link" href="#calc/test/${id}">${ic('zap',15)} 试算这个招式的伤害 →</a>`:'')+collectionToggle('move',id)+contextCautions('items',m.name)+section('入手提示',inOrder(itemRefs(m.name).filter(e=>e.machine)).map(e=>record(e,'item',m.name)).join(''))+section('教学与购买',trainFor(m).map(trainRow).join(''))+
-  tmDetail(m)+relatedBattles(b=>b.team.some(t=>t.moves.some(n=>n===m.name||n===m.alias||battleMoveIds[n]===m.id)),'配置或实况中有此招的对手')+section('升级可学 · The End 1.0',gameMark()+'<div class="chips">'+(dex.filter(p=>learnset[p.id]?.some(t=>t[1]===id)).map(p=>pLink(p.id)).join('')||'1.0 升级表未收录')+'</div>');
+  buildExtraList(0,m.id)+tmDetail(m)+relatedBattles(b=>b.team.some(t=>t.moves.some(n=>n===m.name||n===m.alias||battleMoveIds[n]===m.id)),'配置或实况中有此招的对手')+section('升级可学 · The End 1.0',gameMark()+'<div class="chips">'+(dex.filter(p=>learnset[p.id]?.some(t=>t[1]===id)).map(p=>pLink(p.id)).join('')||'1.0 升级表未收录')+'</div>');
  }else if(k==='item'&&items[id]){
   title=itemAliases[items[id]]||items[id];
   body=collectionToggle('item',items.indexOf(title))+boardItemDetail(boardItemId[title])+contextCautions('items',title)+section('获取记录',inOrder(itemRefs(title)).map(e=>record(e,'item',title)).join(''))+

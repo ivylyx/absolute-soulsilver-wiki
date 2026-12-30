@@ -76,6 +76,54 @@ const buildSpecial={
  292:'只有 1 点 HP。神奇守护不能防住天气、异常状态和入场伤害，先确认场地安全。',
  360:'先看清对手攻击分类再选双倍奉还或镜面反射。想留再来一次时先核对初始招式再进化。'
 };
+// 手选方案有少量遗传、定点教学和进化前招式。保持与升级表、技能机分列。
+function buildExtras(id){
+ return buildSpecialMoves.filter(row=>row[0]===id).map(([,mid,place,how,bank,entry,egg])=>({
+  m:skills[mid-1],place,how,bank,entry,egg,source:egg?'遗传':'定点教学'
+ }));
+}
+function buildExtraList(id,mid){
+ const cells=id?buildExtras(id).map(e=>[e,skillLink(e.m)]):
+  buildSpecialMoves.filter(a=>a[1]===mid).map(([pid])=>[buildExtras(pid).find(e=>e.m.id===mid),pLink(pid)]);
+ if(!cells.length)return '';
+ return section('已核对的遗传与定点教学',cells.map(([e,link])=>`<div class="guideExtra"><b>${link} · ${e.source}</b> ${locLink(e.place)}
+  <div>${e.how}</div><small>${gameMark()} · ${e.egg?'遗传表 #'+e.egg+' · 培育屋脚本 #'+e.bank:'脚本 #'+e.bank+' · 入口 '+e.entry} · 招式 #${e.m.id}</small></div>`).join('')+
+  '<div class="sub">这里只列本次逐项核过的路线。材料要另备，其他物种和招式未列全。</div>');
+}
+function buildGuideText(id){
+ const guide=buildGuides[id];
+ if(!guide)return '';
+ const plan=buildPicks.get(id);
+ return [guide.keys,guide.label,guide.route,guide.swap,plan.ability,plan.tags,plan.title,plan.names,plan.advice,
+  ...guide.steps,...buildExtras(id).map(e=>e.m.name),dex[id-1].name].join(' ');
+}
+function matchesGuide(id,key){
+ if(!buildGuides[id]||!key||/^\d+$/.test(key))return false;
+ const haystack=norm(buildGuideText(id)),words=key.split('+').filter(Boolean);
+ return words.length>0&&words.every(w=>haystack.includes(w));
+}
+const buildStart=(id,r)=>Math.max(r?.before||0,buildGuides[id]?.min||0);
+function guideLinks(id){
+ const g=buildGuides[id];
+ if(!g)return '';
+ const where=id===340?stageLink(g.min,'小茜战前 · 培育屋'):locLink(g.spot);
+ const note=id===340?'开局可拿泥泥鳅，龙舞需要另外孵蛋。':g.route;
+ return `<div class="quickFind guideFind">${ic('route',17)}<div><b>${g.label}</b>　${where}<div>${note}</div></div></div>`;
+}
+function guideSteps(p,plan,no){
+ const g=buildGuides[p.id],extra=buildExtras(p.id);
+ const team=g.other?.map(pLink).join('')||'';
+ return `<div class="guideSteps">
+ ${no&&g.min>no?`<div class="phaseHint">${p.id===340?'龙舞遗传要等培育屋开放，先留震级过渡。':'烧焦塔要到小松战前，当前可尝试桔梗市的暗语蛋。'}</div>`:''}
+ <b>怎么养</b>${g.steps.length===1?' <span>'+g.steps[0]+'</span>':'<ol>'+g.steps.map(t=>'<li>'+t+'</li>').join('')+'</ol>'}
+ ${team?'<div class="chips">'+team+'</div>':''}
+ <b>推荐四招</b><div class="guideMoves">${plan.moves.map(e=>skillLink(e.m)).join('')}</div>
+ <p>${g.swap}</p>
+ ${extra.filter(e=>!e.egg).map(e=>`<div class="guideLesson">${skillLink(e.m)}　${locLink(e.place)} · ${e.how} <small>脚本 #${e.bank} / ${e.entry}</small></div>`).join('')}
+ ${g.proof?`<div class="guideProof">${gameMark()}　${g.proof} ${(g.refs||[]).map(([url,title])=>external(url,title)).join(' ')}</div>`:''}
+ </div>`;
+}
+
 function buildOptions(p){
  const ups=[];
  for(const [lv,mid] of [...learnset[p.id]].sort((a,b)=>a[0]-b[0])){
@@ -92,7 +140,10 @@ function buildOptions(p){
 function buildProfile(p){
  const manual=buildPicks.get(p.id);
  const {ups,tms}=buildOptions(p);
- if(manual)return {...manual,moves:manual.names.split(' ').map(key=>machines[key]?tms.find(e=>e.code===key):ups.find(e=>e.m.name===key)).filter(Boolean)};
+ if(manual){
+  const options=[...ups,...buildExtras(p.id)];
+  return {...manual,moves:manual.names.split(' ').map(key=>machines[key]?tms.find(e=>e.code===key):options.find(e=>e.m.name===key)).filter(Boolean)};
+ }
  const [hp,atk,def,spa,spd,spe]=p.stats;
  const ability=Object.keys(buildAbilityHints).find(a=>p.abilities.includes(a))||p.abilities[0];
  const physical=atk>spa||['大力士','瑜伽之力'].includes(ability);
@@ -168,10 +219,12 @@ function buildMatch(p,plan,r){
  const b=battles[battle];
  return `<div class="buildRival"><button class="link" data-detail="battle/${battle}">${ic('swords',15)} ${b.name} · ${b.badge} ${ic('chevron-right',15)}</button><div>${tip}</div></div>`;
 }
-function buildMoveRow({m,levels,code,site},no){
+function buildMoveRow({m,levels,code,site,source:method,place,how:info},no,id){
+ if(method)return `<div class="buildMove"><div>${pill(m.type)} ${skillLink(m)} <small>${method}</small></div><div>${locLink(place)} · ${info}</div></div>`;
  const how=code||levels.map(l=>'Lv. '+l).join(' / ');
  const available=no&&site&&site.before>no?' · 后续入手':'';
- const source=site?`${locLink(site.place)} · ${timing(site)}${available}`:code?'取得进度待核':levels[0]===1&&levels.length===1?'初始招式，可能需要回忆':'升级学习';
+ const early=id===219&&m.id===53?'熔岩虫 Lv. 38 可先学':id===465&&m.id===282?'蔓藤怪 Lv. 27 可先学':id===195&&m.id===89?'乌波 Lv. 33 可先学':'';
+ const source=early|| (site?`${locLink(site.place)} · ${timing(site)}${available}`:code?'取得进度待核':levels[0]===1&&levels.length===1?'初始招式，可能需要回忆':'升级学习');
  return `<div class="buildMove"><div>${pill(m.type)} ${skillLink(m)} <small>${how}</small></div><div>${source}</div></div>`;
 }
 function buildSection(p){
@@ -179,19 +232,20 @@ function buildSection(p){
  const no=state.page==='stages'?stageProgress.current:state.page==='dex'&&$('#buildPanel:not([hidden])')?$('#buildLimit').selectedIndex:state.limit;
  const r=buildMainRoute(p.id,no);
  const ability=buildAbilityHints[plan.ability];
- const isPick=buildPicks.has(p.id);
+ const isPick=buildPicks.has(p.id),guide=buildGuides[p.id];
  const rival=buildMatch(p,plan,r);
  const next=evolutions.filter(ev=>ev.from===p.id);
  const later=next.length===1&&next[0].methodId===4&&plan.moves.some(v=>v.levels?.[0]>next[0].param);
- return section('培养建议',`<div class="buildBody"><div class="buildLine"><b>${plan.title}</b><small>${isPick?'本站精选':'本站按数据分析'}</small></div>
+ return section('培养建议',`<div class="buildBody"><div class="buildLine"><b>${plan.title}</b><small>${guide?'本站推荐 · '+plan.tags.split(' ')[0]+' · '+plan.ability:isPick?'本站精选':'本站按数据分析'}</small></div>
  <p>${plan.advice}</p>
- <details class="buildFold"><summary>路线与配招${rival?' · 对战参考':''}</summary>
+ ${guide?guideSteps(p,plan,no)+rival:''}
+ <details class="buildFold"><summary>${guide?'详细获取路线与招式等级':'路线与配招'+(rival?' · 对战参考':'')}</summary>
  <div class="buildRoute">${buildAccess(p,r)}</div>
  <div class="buildLine"><b>${p.abilities.length>1?'推荐特性':'特性'} · ${plan.ability}</b>${!isPick&&ability?'<span>'+ability+'</span>':''}</div>
- <div class="buildMoves">${plan.moves.map(v=>buildMoveRow(v,no)).join('')}</div>
+ <div class="buildMoves">${plan.moves.map(v=>buildMoveRow(v,no,p.id)).join('')}</div>
  ${later?`<small>有些招式晚于 Lv. ${next[0].param} 的进化等级。若按时进化，请另查 ${pLink(next[0].to)} 的升级表。</small>`:''}
- ${rival}
- <div class="sub">${gameMark()} · 招式按当前形态的升级表与机器兼容表列出。进度只计起点与道具，需另行练级。策略为本站建议。</div>
+ ${guide?'':rival}
+ <div class="sub">${gameMark()} · 等级按当前形态的升级表列出，遗传与教学另标。起点进度不含练级和收集材料的时间。策略为本站建议。</div>
  </details></div>`);
 }
 function buildTopics(plan){
@@ -204,6 +258,16 @@ function buildTopics(plan){
 }
 function buildPoster(plan,r){
  const p=dex[plan.id-1],c=changeFor(p),b=battles[plan.battle];
+ const guide=buildGuides[p.id];
+ if(guide){
+  const start=buildStart(p.id,r),label=plan.tags.split(' ')[0];
+  const moves=buildProfile(p).moves.map(v=>'<span>'+v.m.name+'</span>').join('');
+  return `<button class="card buildPoster guidePoster" data-detail="pokemon/${p.id}">
+  <span class="buildMon">${sprite(p.id,66)}<span><strong>${p.name}</strong> ${p.types.map(pill).join('')}<small>${plan.ability} · ${label}</small></span>${ic('chevron-right',16)}</span>
+  <b>${plan.title}</b><span>${guide.brief||plan.advice.split('。')[0]+'。'}</span>
+  <span class="guideMoves">${moves}</span>
+  <span class="buildSource">${guide.route}</span><small>${ic('route',14)} ${stageOf(start).name}战前${p.id===340?'可开始遗传':'可开始培养'} · ${b.name}对策</small></button>`;
+ }
  const stage=r?.before?stageOf(r.before).name+'战前'+(r.steps.length||!r.e.documented?' · 推定':''):'进度待核';
  const way=r?`${r.e.place} · ${r.e.method==='问答'?'一次问答':r.steps.length?dex[r.origin-1].name+'进化':r.e.how||r.e.method}`:'';
  return `<button class="card buildPoster" data-detail="pokemon/${p.id}">
@@ -212,34 +276,42 @@ function buildPoster(plan,r){
  <span class="buildSource">${stage} · ${way}</span><small>${ic('swords',14)} ${b.name} · ${b.badge}</small></button>`;
 }
 function installBuilds(){
- const topics=['全部精选','前期','改版加强','冷门','保留进化前','特性变化','低成本','针对强敌'];
- const notes=['点击查看技能等级、学习器获取和对战思路。','前三馆前能开始捕捉或培养，完整配招可能稍后才学会。','按默认形态比较，六项种族值总和高于第四世代。','本站挑选的非常规队员，不代表实际使用率。','保留当前形态有独立价值，进化与否可自行决定。','与第四世代的可用特性不同，已合并旧译名。','这套招式不消耗一次性技能机。仍可能需要回忆、练级或进化道具。','针对关都、再战与后续强敌，注意对手的补盲和道具。'];
+ const topics=['全部精选','前期','改版加强','冷门','保留进化前','特性变化','低成本','针对强敌','通关轮椅','灵活补位','晴天'];
+ const notes=['本站按通关用途推荐。点开看获取、过渡配招和实战。','前三馆前能开始捕捉或培养，完整配招可能稍后才学会。','按默认形态比较，六项种族值总和高于第四世代。','本站挑选的非常规队员，不代表实际使用率。','保留当前形态有独立价值，进化与否可自行决定。','与第四世代的可用特性不同，已合并旧译名。','这套招式不消耗一次性技能机。仍可能需要回忆、练级或进化道具。','针对关都、再战与后续强敌，注意对手的补盲和道具。','省心通关的四个选择。沼王适合前期，龙舞鲶鱼王要孵蛋，巨蔓藤和日照蜗牛适合搭档。','用来补队伍的短板。查清技能机、教学材料和可替换的招式，再决定练哪只。','熔岩蜗牛先开晴，叶绿素队友借晴天提速。留意其他天气手会换掉晴天。'];
  const filter=$('.dexFilter');
- filter.insertAdjacentHTML('beforebegin',`<button id="buildEntry" class="card" aria-expanded="false" aria-controls="buildPanel"><span>${sprite(148,52)}${sprite(431,48)}</span><span><b>改版特色精灵与培养推荐</b><small>${buildPicks.size} 只精选 · 前期队员、冷门与强敌对策</small></span>${ic('chevron-right',18)}</button>
+ const featured=[195,340,219,465];
+ filter.insertAdjacentHTML('beforebegin',`<div id="buildLead" class="card">
+ <div class="leadHead"><b>通关轮椅</b><span>本站推荐</span><a href="#dex/builds/easy">看这四只 ${ic('arrow-right',15)}</a></div>
+ <div class="leadRow">${featured.map(id=>`<button data-detail="pokemon/${id}">${sprite(id,54)}<span><b>${dex[id-1].name}</b><small>${buildGuides[id].label}</small></span></button>`).join('')}</div>
+ <button id="buildEntry" aria-expanded="false" aria-controls="buildPanel"><b>全部培养推荐 · ${buildPicks.size} 只</b><small>叶伊布等灵活补位</small>${ic('chevron-right',16)}</button></div>
  <section id="buildPanel" hidden>
  <div class="card buildTools"><div class="buildLine"><h2>改版特色精灵与培养推荐</h2><button class="link" id="buildClose">返回图鉴</button></div>
- <div class="buildFilters">${topics.map((title,i)=>`<button data-topic="${i}">${title}</button>`).join('')}</div>
- <div class="controls">${searchBox('buildQ','搜精灵、特性、招式或对手')}${pick('buildLimit',['不限培养进度',...stageBook.map(s=>s.name+'战前 · '+s.label)])}<span aria-live="polite" id="buildCount"></span></div>
- <div class="sub" id="buildNote"></div><details class="sub"><summary>筛选与资料依据</summary>进度筛选按入手起点与所需进化道具估算，不计练级时间。优先普通来源，烟墨市问答只可选一只。种族值、学习表和兼容性来自 ${gameMark()}。选角与战术由本站整理，其他精灵的详情也提供按数据整理的路线和招式建议。</details></div>
+ <div class="buildFilters">${[0,8,9,10,1,6,2,3,4,5,7].map(i=>`<button data-topic="${i}">${topics[i]}</button>`).join('')}</div>
+ <div class="controls">${searchBox('buildQ','搜精灵、龙舞、晴天或对手')}${pick('buildLimit',['不限培养进度',...stageBook.map(s=>s.name+'战前 · '+s.label)])}<span aria-live="polite" id="buildCount"></span></div>
+ <div class="sub" id="buildNote"></div><details class="sub"><summary>筛选与资料依据</summary>按入手起点与所需进化道具推定进度，龙舞鲶鱼王须抵达培育屋，熔岩蜗牛按烧焦塔捕捉路线。不计练级与收集材料的时间。优先普通来源，烟墨市问答只可选一只。种族值、学习表和兼容性来自 ${gameMark()}。选角与战术由本站整理，其他精灵的详情也提供按数据整理的路线和招式建议。</details></div>
  <div id="buildGrid"></div></section>`);
  let topic=0;
+ const lead=$('#buildLead');
  const panel=$('#buildPanel'),entry=$('#buildEntry'),limit=$('#buildLimit'),q=$('#buildQ');
  const show=()=>{
   const key=norm(q.value),no=limit.selectedIndex;
   const result=[];
   for(const plan of buildPicks.values()){
    const p=dex[plan.id-1],r=buildMainRoute(p.id,no);
-   if(topic&&!buildTopics(plan).includes(topics[topic])||no&&(!r?.before||r.before>no))continue;
-   if(key&&!matchDex(p,key)&&![...p.types,plan.title,plan.names,plan.tip,plan.advice,battles[plan.battle].name,...plan.names.split(' ').filter(k=>machines[k]).map(k=>skills[machines[k]-1].name)].some(v=>norm(v).includes(key)))continue;
-   result.push(buildPoster(plan,r));
+   if(topic&&!buildTopics(plan).includes(topics[topic])||no&&(!r?.before||buildStart(p.id,r)>no))continue;
+   if(key&&!matchDex(p,key)&&!matchesGuide(p.id,key)&&![...p.types,plan.tags,plan.title,plan.names,plan.tip,plan.advice,battles[plan.battle].name,...plan.names.split(' ').filter(k=>machines[k]).map(k=>skills[machines[k]-1].name)].some(v=>norm(v).includes(key)))continue;
+   const direct=key&&[p.name,p.alias,p.en,pad(p.id),String(p.id)].some(name=>norm(name)===key);
+   if(direct)result.unshift(buildPoster(plan,r));
+   else result.push(buildPoster(plan,r));
   }
   $$('[data-topic]',panel).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.topic===topic));
   $('#buildNote').textContent=notes[topic];
   $('#buildCount').textContent='共 '+result.length+' 只';
+  $('#buildGrid').classList.toggle('fourPicks',topic===8);
   $('#buildGrid').innerHTML=result.join('')||empty('没有匹配的精选方案。可切换分类，或返回图鉴查其他精灵。');
  };
  const toggle=open=>{
-  filter.hidden=$('#results').hidden=entry.hidden=open;
+  filter.hidden=$('#results').hidden=lead.hidden=open;
   panel.hidden=!open;
   entry.setAttribute('aria-expanded',open);
   if(open){limit.selectedIndex=$('#dexStage').selectedIndex;show();$('#buildClose').focus({preventScroll:true})}
@@ -247,7 +319,16 @@ function installBuilds(){
  };
  entry.onclick=()=>{location.hash='dex/builds'};
  $('#buildClose').onclick=()=>{location.hash='dex'};
- entry.setPanel=open=>{if(panel.hidden===open)toggle(open)};
+ entry.setPanel=(open,group)=>{
+  const start=group==='easy'?8:group==='sun'?10:0;
+  if(open&&panel.hidden){topic=start;q.value=''}
+  if(panel.hidden===open)toggle(open);
+ };
  q.oninput=limit.oninput=show;
- $$('[data-topic]',panel).forEach(b=>b.onclick=()=>{topic=+b.dataset.topic;show()});
+ $$('[data-topic]',panel).forEach(b=>b.onclick=()=>{
+  topic=+b.dataset.topic;
+  const tail=topic===8?'/easy':topic===10?'/sun':'';
+  history.replaceState(history.state,'','#dex/builds'+tail);
+  show();
+ });
 }
