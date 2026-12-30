@@ -103,7 +103,7 @@ const jumps={
  pokemon:[['培养建议','培养'],['种族值','种族值'],['获取地点','获取'],['进化条件','进化'],['升级招式','升级'],['能学的技能机','技能机'],['烟墨市异色问答','问答']],
  place:[['宝可梦分布','分布'],['道具与事件','道具'],['当地对战','对战'],['地图中的训练家','队伍'],['训练与招式','教学'],['流程提示','流程']],
  move:[['入手提示','获取'],['教学与购买','教学'],['机器学习','技能机'],['升级可学','升级'],['配置或实况','对手']],
- battle:[['出场记录','阵容招式'],['应对建议','打法'],['对战出处','来源']]
+ battle:[['1.0 队伍配置','完整阵容'],['本站分析与应对','应对思路'],['实况与攻略出处','实况与来源']]
 };
 function setupDetail(kind,id){
  const h=history.state;
@@ -118,12 +118,12 @@ function setupDetail(kind,id){
   if(el)targets.push([el,label]);
  }
  if(targets.length>1){
-  bar.insertAdjacentHTML('beforeend',`<div class="jumpRow" role="group" aria-label="快速定位"><button data-jump="-1">概览</button>${targets.map(([,label],i)=>`<button data-jump="${i}">${label}</button>`).join('')}</div>`);
+  bar.insertAdjacentHTML('beforeend',`<div class="jumpRow" role="group" aria-label="快速定位">${kind==='battle'?'':'<button data-jump="-1">概览</button>'}${targets.map(([,label],i)=>`<button data-jump="${i}">${label}</button>`).join('')}</div>`);
   const btns=$$('[data-jump]',bar);
   const top=el=>el.getBoundingClientRect().top-detail.getBoundingClientRect().top+detail.scrollTop-bar.offsetHeight-16;
   btns.forEach(b=>b.onclick=()=>{
    const i=+b.dataset.jump;
-   detail.scrollTop=i<0?0:Math.max(0,top(targets[i][0]));
+   detail.scrollTop=i<0||(kind==='battle'&&i===0)?0:Math.max(0,top(targets[i][0]));
    btns.forEach(n=>n.classList.toggle('selected',n===b));
   });
  }

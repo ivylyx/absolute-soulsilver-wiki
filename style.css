@@ -407,8 +407,8 @@ nav{overflow:visible;position:relative;gap:clamp(22px,3vw,46px)}
 .obtainRow:last-child{border-bottom:0}
 .obtainIcons{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
 .obtainIcons button,.roster button{display:flex;align-items:center;flex-direction:column;justify-content:center;border-radius:8px;font-size:13px;padding:2px 5px;min-width:72px}
-.obtainIcons button:hover,.roster button:hover,.foundMon,.unit button:hover{background:var(--soft);color:var(--blue)}
-.spotlights,.battleGrid,.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.obtainIcons button:hover,.roster button:hover,.foundMon{background:var(--soft);color:var(--blue)}
+.spotlights,.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .spotlights{margin:22px 0 0}
 .spotlight{display:flex;align-items:center;gap:14px;padding:17px 22px;color:var(--text)}
 .spotlight>span:not(.sprite)>span,.spotlight small{font-size:13px;color:var(--sub)}
@@ -425,7 +425,7 @@ nav{overflow:visible;position:relative;gap:clamp(22px,3vw,46px)}
 .moreMatches{margin:0 0 13px}
 .statgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
 .statcard{padding:14px 17px 17px;text-align:left;display:block;width:100%}
-.monhead,.gain,.pair,.authornote,.unit{display:flex;align-items:center}
+.monhead,.gain,.pair,.authornote{display:flex;align-items:center}
 .monhead{gap:11px;margin-bottom:8px}
 .monhead strong{display:block;font-size:18px;line-height:1.35}
 .monhead>span:nth-child(2){flex:1}
@@ -455,7 +455,7 @@ nav{overflow:visible;position:relative;gap:clamp(22px,3vw,46px)}
 button.callout{color:var(--blue);font-size:14px}
 /* 训练家 */
 .battleCard{overflow:hidden;display:flex;flex-direction:column}
-.coachHead,.battleFoot,.unit button{display:flex;align-items:center;gap:10px}
+.coachHead,.battleFoot{display:flex;align-items:center;gap:10px}
 .coachHead{width:100%}
 .battleCard .coachHead{background:linear-gradient(108deg,var(--soft),var(--fill));padding:10px 22px 0 18px;gap:14px}
 .coachHead>div,.coachHead>.tactic{margin-bottom:9px}
@@ -470,11 +470,6 @@ button.callout{color:var(--blue);font-size:14px}
 .battleCard p{font-size:14px;line-height:1.8;padding:12px 22px 16px}
 .battleFoot{border-top:1px solid var(--line);padding:13px 22px;justify-content:space-between;margin-top:auto}
 .battleFoot .link{font-weight:600;font-size:14px}
-.unit{gap:15px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
-.unit>button{min-width:156px;border-radius:8px;gap:2px}
-.unit .sub{margin-top:3px}
-.unit .moves{margin-top:5px}
-.unit .link{font-size:13px;padding:2px 6px}
 .battleSources{display:grid;gap:8px;margin-top:9px}
 .battleSources .external{margin:0}
 .result .coach{width:48px;height:48px}
@@ -517,9 +512,6 @@ button.callout{color:var(--blue);font-size:14px}
  #mapKey{gap:14px}
  .dirhead{height:50px}
  .mapnote{line-height:1.6}
- .unit{gap:6px}
- .unit>button{flex-direction:column;min-width:95px}
- .unit .chips{gap:4px}
  .coachHead h2{font-size:19px}
 }
 @media(max-width:610px){
@@ -554,7 +546,6 @@ button.callout{color:var(--blue);font-size:14px}
  .spotlight .sprite{width:58px;height:58px}
  .spotlight small,.spotlight>span:not(.sprite)>span{font-size:12px}
  .barChart>div{gap:6px}
- .battleCard .coachHead>div{max-width:40%}
  .detailhead .coachHead .tactic{max-width:100%;margin-left:0}
 }
 @media(max-width:375px){

@@ -1,0 +1,154 @@
+/* 对战列表与详情共用同一套配置。按内容区宽度换列，四个招式保留原序。 */
+body[data-page=battles] .hero{height:122px}
+body[data-page=battles] h1{font-size:28px;margin:3px 0}
+body[data-page=battles] main{padding-top:18px}
+body[data-page=battles] .filter{margin-bottom:16px;padding:14px 18px}
+body[data-page=battles] .filter .sub{display:flex;align-items:center;flex-wrap:wrap;gap:3px 18px}
+#battlePick{max-width:min(100%,265px)}
+.battleGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.battleCard .coachHead{padding:5px 18px 0 14px;gap:10px}
+.battleCard .coach,.battleCard .coachHead .blank{width:66px;height:66px}
+.battleCard .coachHead>div,.battleCard .coachHead>.tactic{margin-bottom:5px}
+.battleCard h2{font-size:20px}
+.battleCard .battleBoard{margin:12px 16px 0}
+.battleCard p{padding:12px 18px;color:var(--sub)}
+.battleCard p small{font-weight:600;color:var(--text)}
+.battleFoot{justify-content:flex-start;gap:10px 22px;flex-wrap:wrap;padding:10px 18px;font-size:14px}
+.battleFoot .external{margin-right:auto}
+.battleBoard{container:board / inline-size}
+.boardGroup,.boardRefs,.boardStats,.boardIdentity,.boardGear,.boardGear>span,.boardTypes,.boardCalc{display:flex;align-items:center;flex-wrap:wrap}
+.boardGroup,.boardRefs,.boardStats{gap:3px 8px}
+.boardGroup{margin:10px 0 6px;font-size:14px}
+.boardGroup:first-child{margin-top:0}
+.boardGroup .link,.boardGroup small{font-size:12px}
+.boardGroup:after{content:"";height:1px;flex:1;background:var(--line)}
+.boardGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.boardGrid:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))}
+.battleMon{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 10px 10px;min-width:0;line-height:1.45;container:fighter / inline-size}
+.boardMain{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:5px;align-items:center}
+.boardIcon{grid-row:span 2;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.boardIcon .sprite{image-rendering:pixelated}
+.boardIcon:hover{background:var(--soft)}
+.boardIdentity{gap:2px 7px;align-self:end;min-height:26px}
+.boardIdentity button{font-weight:700;font-size:16px;line-height:1.35;text-align:left}
+.boardIdentity b{font-size:12px;font-weight:600;color:var(--sub)}
+.boardTypes .pill{padding:1px 6px;min-width:27px;font-size:11px;border-radius:5px}
+.boardTypes .pill+.pill{margin-left:3px}
+.boardCalc{border-radius:6px;align-self:start;justify-content:center;color:var(--blue);gap:2px;font-size:12px;font-weight:600;min-height:26px;padding:0 3px}
+.boardCalc:hover{background:var(--soft);text-decoration:none}
+.boardGear{grid-column:2/-1;align-self:start;font-size:13px;gap:2px 14px;min-height:24px}
+.boardGear>span{gap:4px}
+.boardGear small{font-size:12px}
+.boardGear em{color:var(--sub);font:inherit;font-size:11px;background:var(--fill);border:1px solid var(--line);padding:0 3px;border-radius:4px}
+.boardGear em:empty{display:none}
+.boardIdentity button:hover,.boardGear button:hover,.boardStats button:hover{color:var(--blue);text-decoration:underline}
+.boardMoves{display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:4px;margin-top:5px}
+.boardMoves>*{display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:13px;min-height:31px;background:var(--fill);white-space:nowrap;gap:5px}
+.boardMoves button:before{content:"";display:block;background:var(--mv);width:7px;height:7px;border-radius:50%}
+.boardMoves button:hover{color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--soft)}
+.boardMoves .freeSlot{color:var(--sub);background:transparent;border:1px dashed var(--line);font-size:12px}
+.boardNote,.boardStats,.boardRefs{font-size:12px;color:var(--sub)}
+.boardStats,.boardRefs{justify-content:space-between}
+.boardStats{margin-top:4px}
+.boardChanges{display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap;font-size:13px;margin-top:10px}
+.boardChanges small{font-size:12px}
+.boardRefs{margin-left:auto;gap:2px 10px}
+.boardChanges .delta{font-size:11px;padding:1px 3px}
+.boardNote{margin-top:7px}
+.boardRefs :is(.link,.external){font-size:12px;min-height:24px}
+
+#details:has(.battleBoard){width:min(1190px,96%);max-height:94dvh}
+#details:has(.battleBoard) .inside{padding:10px 18px 24px}
+#details:has(.battleBoard) .detailhead{margin-bottom:4px}
+#details:has(.battleBoard) .coach{height:62px;width:62px}
+#details:has(.battleBoard) .coachHead>div,#details:has(.battleBoard) .coachHead>.tactic{margin-bottom:0}
+#details .block:has(.battleBoard){margin-top:8px}
+#details .block:has(.battleBoard)>h3{font-size:16px;margin-bottom:9px}
+#details:has(.battleBoard) .jumpRow{gap:20px;justify-content:flex-start}
+#details:has(.battleBoard) .jumpRow button{flex:0 0 auto;min-height:34px}
+#details:has(.battleBoard) .jumpRow:not(:has(.selected)) button:first-child{color:var(--blue);border-bottom-color:var(--blue)}
+@container board (min-width:1160px){
+ .boardGrid:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@container board (max-width:959px){
+ .boardGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container board (max-width:630px){
+ .boardGrid,.boardGrid:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-template-columns:minmax(0,1fr);gap:0}
+ .battleMon{padding:5px 0;border:0;border-radius:0}
+ .battleMon+.battleMon{border-top:1px solid var(--line)}
+ .boardGroup{margin-bottom:0;background:var(--fill);border-radius:6px;padding:3px 8px}
+ .boardGroup:after{display:none}
+ .boardStats{margin-top:1px}
+ .boardMoves{margin-top:3px}
+ .boardMoves>*{min-height:29px}
+ .unit .boardIdentity,.unit .boardGear{min-height:21px}
+ .unit .boardCalc{min-height:21px}
+ .unit .boardIcon .sprite{width:43px;height:43px}
+ .unit .boardMoves{margin-top:2px}
+ .unit .boardMoves>*{min-height:27px}
+ .unit .boardStats{min-height:21px}
+ .unit .boardRefs :is(.link,.external){min-height:21px}
+ .unit .boardMain{min-height:43px}
+ .unit .boardGear{gap:0 10px}
+}
+@container fighter (max-width:343px){
+ .boardIcon .sprite{width:46px;height:46px}
+ .boardIdentity{gap:2px 5px}
+ .boardIdentity button{font-size:15px}
+ .boardGear{gap:2px 9px}
+ .boardGear>span{gap:3px}
+ .boardGear small{font-size:11px}
+ .boardMoves>*{gap:3px}
+ .boardMoves button:before{width:5px;height:5px}
+ .boardStats,.boardRefs{column-gap:5px}
+ .boardStats,.boardRefs :is(.link,.external){font-size:11px}
+}
+@container fighter (max-width:293px){
+ .boardMoves>*{font-size:12px}
+ .boardGear{gap:1px 7px;font-size:12px}
+ .boardMain{column-gap:2px}
+ .boardIdentity .pill{min-width:22px;padding-inline:4px}
+ .boardCalc .ic{display:none}
+ .boardIcon .sprite{width:42px;height:42px}
+ .boardStats{font-size:11px}
+}
+@media(max-width:720px){
+ body[data-page=battles] .hero{height:64px}
+ body[data-page=battles] .hero :is(.kicker,#tagline){display:none}
+ body[data-page=battles] h1{font-size:22px}
+ body[data-page=battles] main{padding-top:12px}
+ body[data-page=battles] .filter{padding:10px;margin-bottom:12px}
+ body[data-page=battles] .filter .sub{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;justify-content:space-between;font-size:12px}
+ body[data-page=battles] .filter .sub a{font-size:12px}
+ body[data-page=battles] .controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+ body[data-page=battles] .controls .field{grid-column:1/-1}
+ body[data-page=battles] .controls select{font-size:13px;padding-inline:6px;min-width:0;max-width:100%;height:35px}
+ body[data-page=battles] #total{font-size:12px}
+ .battleGrid{gap:14px}
+ .battleCard .coachHead{padding:5px 10px;gap:7px}
+ .battleCard .coachHead>div,.battleCard .coachHead>.tactic{margin-bottom:0}
+ .battleCard .coachHead h2{font-size:17px}
+ .battleCard .coachHead small{font-size:11px}
+ .battleCard .coach,.battleCard .coachHead .blank{width:50px;height:50px}
+ .battleCard .coachHead .tactic{font-size:12px;max-width:100%}
+ .battleCard .battleBoard{margin:8px 11px 0}
+ .battleCard p{padding:8px 11px 12px;font-size:13px}
+ .battleFoot{gap:6px 10px;padding:9px 11px}
+ .battleFoot,.battleFoot .link,.battleFoot .external{font-size:13px}
+ #details:has(.battleBoard){width:100%;max-height:96dvh}
+ #details:has(.battleBoard) .inside{padding:6px 12px max(22px,env(safe-area-inset-bottom))}
+ #details:has(.battleBoard) .coachHead .coach{height:50px;width:50px}
+ #details:has(.battleBoard) .coachHead .tactic{margin-left:auto;max-width:100%}
+ #details:has(.battleBoard) .jumpRow{justify-content:space-around;gap:6px}
+ #details:has(.battleBoard) .block:has(.battleBoard)>h3{font-size:14px;margin-bottom:4px}
+}
+@media(min-width:1000px){
+ #details:has(.battleBoard) .battleMon{padding-block:6px}
+ #details:has(.battleBoard) .boardMoves{margin-top:3px}
+ #details:has(.battleBoard) .boardGrid{row-gap:8px}
+}
+@media(max-width:370px){
+ body[data-page=battles] .filter .sub a{font-size:11px}
+ .battleFoot,.battleFoot .link,.battleFoot .external{font-size:12px}
+}
