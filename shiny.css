@@ -1,0 +1,58 @@
+.shinyMark,.shinyFlag,.shinyTip b{color:#935100;background:#fff2ce;display:inline-flex;align-items:center;gap:4px;line-height:1.65;font-size:12px;font-weight:700;padding:2px 8px;border-radius:7px;vertical-align:middle}
+:root[data-theme=dark] :is(.shinyMark,.shinyFlag,.shinyTip b){color:#ffdc8c;background:#413320}
+.shinyMark{margin:2px 4px 2px 0}
+.shinyTip{display:flex;align-items:center;gap:10px;margin:9px 0;border-radius:12px;background:var(--fill);border:1px solid var(--line);padding:8px 12px;color:var(--text);font-weight:600;font-size:14px}
+.shinyTip small,.shinyHead small{display:block;color:var(--sub);font-size:13px;font-weight:500;margin-top:3px}
+.shinyTip>.ic{margin-left:auto;color:var(--blue)}
+.shinySprite{image-rendering:pixelated;flex:none;color-scheme:light;filter:none!important;object-fit:contain;forced-color-adjust:none}
+.shinyFilter{padding:18px}
+.shinyTabs,.shinyInfo,.shinyHead,.shinyMon,.shinyWhere,.shinyLead,.shinyLead b{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.shinyTabs{margin-bottom:14px}
+.shinyTabs button{border:1px solid var(--line);border-radius:9px;font-weight:600;font-size:14px;padding:7px 12px}
+.shinyTabs button b{margin-left:4px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.shinyTabs button[aria-pressed=true]{color:var(--blue);background:var(--soft);border-color:var(--blue)}
+.shinyTabs button[aria-pressed=true] b{color:inherit}
+.shinyInfo,.shinyHead,.shinyWhere{justify-content:space-between}
+.shinyInfo{margin:14px 0;color:var(--sub);font-size:14px}
+.shinyInfo a{font-weight:600}
+.shinyGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,354px),1fr));gap:14px}
+.shinyTitle{margin:22px 0 10px;font-size:19px}
+.shinyTitle small{font-size:13px;color:var(--sub);font-weight:500}
+.shinyCard{display:flex;flex-direction:column;padding:12px 18px;gap:10px;min-width:0;font-size:14px}
+.shinyCard .shinyHead,.shinyCard .shinyMon{gap:6px}
+.shinyMon{flex-wrap:nowrap;text-align:left;line-height:1.4}
+.shinyMon:hover strong{color:var(--blue)}
+.shinyHead strong{font-size:17px}
+.shinyHead img{margin-left:-6px}
+.shinyWhere{background:var(--fill);border-radius:8px;padding:7px 10px}
+.shinyWhere .phaseHint{margin:0}
+.shinyLead,.shinyProof,.shinyBasis{font-size:13px;color:var(--sub)}
+.shinyLead b{gap:3px}
+.shinyLead button{color:var(--text);font-size:14px}
+.shinyPath{font-size:13px;font-weight:600;color:var(--blue)}
+.shinyProof{margin-top:auto;border-top:1px solid var(--line);padding-top:9px;line-height:1.9}
+.shinyProof summary,.shinyBasis summary{cursor:pointer}
+.shinyBasis{margin:20px 0;padding:15px 18px}
+.shinyBasis p{margin-top:8px}
+.shinyBasis summary{font-weight:600;color:var(--text);font-size:14px}
+body[data-page=guide] .guideTabs{flex-wrap:wrap;row-gap:4px}
+@media(max-width:540px){
+ .shinyCard,.shinyFilter{padding:12px}
+ .shinyTabs{gap:6px}
+ .shinyTabs button{font-size:13px;padding:6px 8px}
+ .shinyTabs button b{margin-left:1px}
+ .shinyFilter select{flex:1}
+ .shinyInfo{font-size:13px}
+ .shinyHead img{width:64px;height:64px}
+ .shinyFilter #total{font-size:12px}
+ .shinyGrid{grid-template-columns:1fr;gap:12px}
+ .shinyTitle{margin-top:16px}
+ .shinyTip{padding:7px;gap:6px}
+ .shinyFlag{font-size:12px;padding-inline:6px}
+}
+@media(max-width:360px){
+ .shinyHead img{width:54px;height:54px}
+ .shinyHead strong{font-size:16px}
+ .shinyHead small{font-size:12px}
+ .shinyFilter #total{width:100%;text-align:right}
+}

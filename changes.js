@@ -81,7 +81,7 @@ function drawDex(){
  pageBase('搜名称、编号、特性或龙舞',chooseType()+pick('scope',['全部记录','有分布记录','烟墨异色问答','总和上升','总和下降','总和不变'])+
  pick('order',['总和增幅','图鉴顺序','改版总和','总和降幅',...axes.map(a=>a+'增幅'),'改版速度'])+
  pick('dexStage',['不限进度',...stageBook.map(s=>s.name+'战前 · '+s.label)]),
- `进度仅计直接获取。 <a href="#stages">查培养路线 ↗</a>
+ `进度仅计直接获取。 <a href="#stages">查培养路线 ↗</a>　<a href="#guide/shiny">定点闪光 ↗</a>
  <details><summary>筛选与来源</summary>战前进度按本表最早的直接获取记录估算，可能有前置条件。图鉴对比采用默认形态。改版数据取自 ${gameMark()}，原版对照 ${csv('pokemon_stats_past','第四世代数据')}。统一特性译名后比较，差额按数值计算。 <a href="#sources">核对出处 ↗</a></details>`);
  $('.filter').classList.add('dexFilter');
  $('#dexStage').selectedIndex=state.limit;

@@ -13,12 +13,13 @@ function save(page, html) {
 const context = vm.createContext({
   location:{protocol:'https:',href:'https://soulsilver-wiki.netlify.app/'}, URL,
   document:{querySelector:()=>({}),addEventListener(){}},window:{addEventListener(){}},
+  hasSprite:id=>fs.existsSync(path.join(root,'assets/shiny',id+'.png')),
   save, iconCss: fs.readFileSync(path.join(root,'item-icons.css'),'utf8'),
   css: fs.readFileSync(path.join(__dirname,'quick.css'),'utf8')
 });
 const sources = fs.readFileSync(path.join(root,'index.html'),'utf8')
   .matchAll(/<script defer src="\.\/([\w./-]+\.js)/g);
-const required = ['game','app','stages','changes','battles','damage','vendor/gen4','player','pve','builds','item-icons'];
+const required = ['game','app','stages','changes','battles','damage','vendor/gen4','player','pve','builds','item-icons','shiny'];
 for(const [,name] of sources){
   if (name.startsWith('data/') || required.includes(name.slice(0,-3)))
     vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
@@ -118,7 +119,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
  function stageMons(r,no){
   const current=stageMonList(r.mons,e=>e.before===no);
   const earlier=stageMonList(r.mons,e=>e.before<no);
-  const list=part=>rows(part.groups,pickGroup)+'<ul>'+rows([...part.ordinary],([id,records])=>`<li>${mon(id)}　<small>${place(records[0].place)}</small></li>`)+'</ul>';
+  const list=part=>rows(part.groups,pickGroup)+'<ul>'+rows([...part.ordinary],([id,records])=>`<li>${mon(id)}　<small>${place(records[0].place)}${records.some(e=>e.shiny)?' · '+shineLink(shinyFor(id)):''}</small></li>`)+'</ul>';
   const count=current.count;
   return panel('战前可得精灵 · 本段新增 '+count+' 项',
    (count?'<p class="muted">单独获取 '+current.ordinary.size+' 种。'+(current.groups.length?'另有 '+current.groups.length+' 组限选，每组只能选一只。':'')+'</p>'+list(current):'<p>本段暂无新增获取途径。</p>')+
@@ -126,7 +127,29 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
  }
  const rank=stageBook.map(s=>byCheckpoint(s.no));
  const key=parts=>`data-key="${esc(norm(parts.join(' ')))}"`;
- const op=`<p>选下一场挑战，直接查看对手阵容、道具和四个招式。</p>`;
+ // 定点战以明确的异色分支计数。同一事件的不同等级保留在一张卡里。
+ if(shinyGroups.length!==38||shinyGroups.filter(g=>g.e.lead).length!==22||
+    shinyGroups.filter(shinySix).length!==8||
+    shinyGroups.some(g=>!g.e.shiny.offset||!g.e.script||g.e.method==='问答')||
+    shinyFor(248)?.id!==246||shinyFor(248).e.shiny.iv||shinyFor(426).e.shiny.level!==70||
+    shinyFor(482)||shinyFor(87)||shinyFor(130).rows.length!==2)
+  throw Error('Check fixed shiny event coverage and IVs');
+ for(const g of shinyGroups)if(!hasSprite(g.id))throw Error('Missing shiny sprite #'+g.id);
+ const shineLink=g=>jump('../shiny/#s'+g.id,'定点闪光 · '+name(g.id)+' · '+shinyIV(g.e));
+ page('shiny','定点闪光','guide/shiny',`<p>${shinyGroups.length} 种。指定队首取首只可战的宝可梦。进度待核的事件列在最后。</p>
+  <p>${jump('../../#guide/quiz','烟墨异色问答 · '+quizSpecies.length+' 选 1 ↗')}</p><div class="grid">`+
+  rows(shinyGroups,g=>{
+   const {e,id}=g;
+   const evidence=g.rows.map(v=>zoneRef(v)+' · 偏移 '+v.shiny.offset).join(' / ');
+   const iv=e.shiny.iv?' · 交换表 #'+e.shiny.trade:'';
+   return `<article id="s${id}" ${key(shinyTerms(g))}><b>${mon(id)}　${shinyLevel(g)}</b>　${tag(shinyIV(e))}
+    <p>${place(e.place)} · ${e.before?jump('../stage-'+e.before+'/',stageOf(e.before).name+'战前')+(e.documented?'':'（推定）'):'进度待核'}</p>
+    <p>${e.lead?'首只可战为 '+shinyLead(e)+' 时必闪':shinyKind(e)}　${esc(shinyNote(g))}</p>
+    ${id===246?'<p>幼基拉斯'+shinyPath(id)+'</p>':''}
+    <small>${jump('../../#sources/qq/4','原文件')} · 地图 ${e.shiny.map} · ${evidence}${iv}</small></article>`;
+  })+'</div><p>定点战个体随机。交换与托付按原文件的个体值表核对。'+jump('../../#guide/shiny','分支与个体值说明 ↗')+'</p>',
+   '搜进化形、地点、队首或 6V');
+ const op=`<p>${jump('shiny/','定点闪光 · 38 种与获取条件 →')}</p><p>选下一场挑战，直接查看对手阵容、道具和四个招式。</p>`;
  page('','阶段备战','stages',op+rows(journeys,(j,i)=>`<h2>${j}</h2><div class="grid">${rows(stageList(i),s=>`<a class="row" href="stage-${s.no}/" ${key([s.town,s.label,s.name,...stageFights(s).map(b=>b.name)])}><strong><small>${pad(s.no,2)}</small>　${s.name}</strong><span>${s.town}　›</span></a>`)}</div>`),'搜对手、城镇或道馆');
  function team(b){
   return rows(boardGroups(b),g=>`<h3>${b.team.some(m=>m.rom!==g.id)?esc(battleTrainers[g.id]||b.name)+' · ':''}训练家 #${g.id}</h3><div class="grid">${rows(g.indices,i=>{
@@ -178,7 +201,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   const show=e=>{
    const trail=[zoneRef(e),e.before?stageOf(e.before).name+'前':'进度待核',e.gate,e.choice].filter(Boolean).map(esc).join(' · ');
    const names=rows(e.pokemon,id=>`<li>${mon(id)} <small>${slotInfo(e,id)}</small></li>`);
-   return `<article><b>${esc(e.method||howFound(e))}</b>　${esc(e.note||'')}<p>${e.items.map(n=>bagIcon(n,24,e.machine==='定点教学')+esc(n)).join('、')}</p>${names?'<ul>'+names+'</ul>':''}
+   return `<article><b>${esc(e.method||howFound(e))}</b>　${e.shiny?shineLink(shinyFor(e.pokemon[0]))+'　':''}${esc(e.note||'')}<p>${e.items.map(n=>bagIcon(n,24,e.machine==='定点教学')+esc(n)).join('、')}</p>${names?'<ul>'+names+'</ul>':''}
    <small>${trail}　${source(e.url,'原文')} ${source(e.routeURL,'实况')}</small></article>`;
   };
   page('place-'+p.id,p.name,'atlas/place/'+p.id,`<p>${esc(p.desc)}　${p.neighbors.map(place).join(' · ')}</p>
@@ -222,6 +245,6 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
     return `<article id="p${p.id}" ${key([pad(p.id),p.name,p.alias,p.en,...p.types,...p.abilities,...(guides.has(p.id)?[buildGuides[p.id]?.keys||'',...pveRoleTags(p.id),...guides.get(p.id).slice(1,6)]:[])])}><small>#${pad(p.id)}</small>　<strong>${p.name}</strong>　${tag(p.types.join(' / '))}
     <p>${p.abilities.join(' / ')}　合计 ${sum(p.stats)}${c.stats?'（'+signed(c.net)+'）':''}</p>${stats(p.stats)}
     ${c.stats?'<small>原版</small>'+stats(c.old.stats):''}
-    ${guide(p.id)}<p>${spots.length?spots.map(a=>place(a.name)).join(' · '):'未收录直接获取地点'}</p>${jump('../../#dex/pokemon/'+p.id,'互动图鉴 ↗')}</article>`;
+    ${guide(p.id)}${shinyFor(p.id)?'<p>'+shineLink(shinyFor(p.id))+'</p>':''}<p>${spots.length?spots.map(a=>place(a.name)).join(' · '):'未收录直接获取地点'}</p>${jump('../../#dex/pokemon/'+p.id,'互动图鉴 ↗')}</article>`;
   })+'</div>','搜精灵、编号、特性或龙舞');
 }

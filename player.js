@@ -175,7 +175,7 @@ function globalSearch(initial=''){
    const s=playerStage()||stageOf(1);
    out.innerHTML=`<a class="result quickLink" href="#stages/${s.no}">${ic('flag',17)}${s.name}战前准备 <small>${s.label}</small>${ic('chevron-right',15)}</a>
    <h3>常用查询</h3><div class="chips">${[249,133,147,447].map(pLink).join('')}${['若叶镇','烟墨市','自然公园','满金市'].map(locLink).join('')}</div>
-   <div class="quickLinks"><a href="#team">我的队伍</a><a href="#calc">伤害计算</a><a href="#collection">收集成就</a><a href="#guide/quiz">${ic('sparkles',16)} 异色问答</a><a href="#items">${ic('backpack',16)} 道具获取</a><a href="#trainers">${ic('swords',16)} 训练家队伍</a><a href="#alerts">${ic('flag',16)} 行前提醒</a><a href="#checks">${ic('circle-help',16)} 疑似异常</a></div>`;
+   <div class="quickLinks"><a href="#team">我的队伍</a><a href="#calc">伤害计算</a><a href="#collection">收集成就</a><a href="#guide/shiny">${ic('sparkles',16)} 定点闪光</a><a href="#guide/quiz">异色问答</a><a href="#items">${ic('backpack',16)} 道具获取</a><a href="#trainers">${ic('swords',16)} 训练家队伍</a><a href="#alerts">${ic('flag',16)} 行前提醒</a><a href="#checks">${ic('circle-help',16)} 疑似异常</a></div>`;
    return;
   }
   const direct=[],groups=[];
@@ -205,8 +205,12 @@ function globalSearch(initial=''){
   group('行前提醒',cautions.filter(t=>alertMatches(t,q)),t=>row('warning/'+cautions.indexOf(t),ic('flag',16)+t.title+'<small>'+t.kind+'</small>'),()=>0);
   const tid=q.match(/^(训练家|npc)?(\d+)$/);
   if(tid&&partiesById.has(+tid[2]))direct.push([tid[1]?100:64,row('trainer/'+(+tid[2]),ic('swords',17)+'训练家 #'+(+tid[2])+'<small>原始配置</small>')]);
-  for(const [link,label,words]of [['#team','我的队伍与智能备战','组队 配队 阵容 弱点 打击面 首发 补员 team'],['#calc','伤害计算器','速度 伤害 试算 计算器 努力 个体 性格 calc'],['#collection','收集进度与成就','已拥有 成就 神兽 幻兽 收集 进度 已抓 还差 图鉴完成'],['#dex/builds','改版特色精灵与培养推荐','培养 精选 冷门 改版推荐 配招 不进化 低成本'],['#alerts','行前提醒','预警 注意事项 一次性 互斥 不可逆 队首 事件 错过 隐藏 限时 冲突 bug'],['#explore','探索清单与回访','探索 回访 清单 到过 收集'],['#checks','文件核对与疑似异常','bug 异常 冲突 文件 核对 互斥'],['#guide/quiz','烟墨市异色问答','问答 闪光 异色 答案 竞猜 烟墨市'],['#trainers','训练家队伍','训练家 队伍 npc'],['#stages','阶段备战','道馆 备战 对策 流程'],['#guide/training','训练与招式教学','努力值 定点教学 练级'],['#sources','资料来源','来源 原文件 出处']]){
+  for(const [link,label,words]of [['#team','我的队伍与智能备战','组队 配队 阵容 弱点 打击面 首发 补员 team'],['#calc','伤害计算器','速度 伤害 试算 计算器 努力 个体 性格 calc'],['#collection','收集进度与成就','已拥有 成就 神兽 幻兽 收集 进度 已抓 还差 图鉴完成'],['#dex/builds','改版特色精灵与培养推荐','培养 精选 冷门 改版推荐 配招 不进化 低成本'],['#alerts','行前提醒','预警 注意事项 一次性 互斥 不可逆 队首 事件 错过 隐藏 限时 冲突 bug'],['#explore','探索清单与回访','探索 回访 清单 到过 收集'],['#checks','文件核对与疑似异常','bug 异常 冲突 文件 核对 互斥'],['#guide/shiny','定点闪光与交换','闪光 异色 定点闪 定点异色 必闪 固定闪光 闪班 6v 5v 个体值 队首'],['#guide/quiz','烟墨市异色问答','问答 闪光 异色 答案 竞猜 烟墨市'],['#trainers','训练家队伍','训练家 队伍 npc'],['#stages','阶段备战','道馆 备战 对策 流程'],['#guide/training','训练与招式教学','努力值 定点教学 练级'],['#sources','资料来源','来源 原文件 出处']]){
    if((label+' '+words).includes(key))direct.push([70,row(link,ic('book-open',17)+label)]);
+  }
+  for(const g of shinyGroups){
+   const hit=g.family.find(i=>[dex[i-1].name,dex[i-1].alias,g.id===246?'老班':''].some(v=>v&&norm(v)===key));
+   if(hit)direct.push([80,row('#guide/shiny/'+g.id,ic('sparkles',17)+dex[g.id-1].name+' · 定点闪光<small>'+g.e.place+' · '+shinyIV(g.e)+'</small>')]);
   }
   const chapters=story.filter(s=>norm(s.title+s.note).includes(q));
   if(chapters.length)groups.push('<h3>流程攻略</h3>'+chapters.map(s=>`<button class="result" data-episode="${s.episode}">${pad(s.episode,2)}　${s.title}${ic('chevron-right')}</button>`).join(''));

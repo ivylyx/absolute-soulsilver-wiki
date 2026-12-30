@@ -49,7 +49,7 @@
   var el=document.getElementById('bootStatus');
   var name=err&&/^(Syntax|Range|Type|Reference|Security)Error$/.test(err.name)?err.name:'';
   var detail=name||line?' · '+name+(line?' L'+line:''):'';
-  if(el)el.textContent='互动版启动失败（24 · '+code+detail+'）。请切换线路或使用在线速查。';
+  if(el)el.textContent='互动版启动失败（25 · '+code+detail+'）。请切换线路或使用在线速查。';
  }
  function start(){
   if(!loaded||ready||failed||document.querySelector('link[rel=stylesheet][media=print]'))return;
@@ -112,11 +112,12 @@
 <link rel="stylesheet" media="print" href="./editor.css?v=20">
 <link rel="stylesheet" media="print" href="./tools.css?v=20">
 <link rel="stylesheet" media="print" href="./battles.css?v=20">
+<link rel="stylesheet" media="print" href="./shiny.css?v=25">
 <link rel="stylesheet" media="print" href="./feedback.css?v=20">
 </head>
 <body data-boot>
 <section id="quick" aria-label="在线速查">
- <small>THE END 1.0　/　非官方资料站　·　网页 24</small>
+ <small>THE END 1.0　/　非官方资料站　·　网页 25</small>
  <strong>绝对魂银</strong>
  <p id="bootStatus" role="status">正在打开互动版，也可以直接使用在线速查。</p>
  <noscript>当前浏览器未启用脚本，以下资料可直接阅读。</noscript>
@@ -124,6 +125,7 @@
   <a id="quickStage" href="https://soulsilver-wiki.netlify.app/fast/">阶段备战与对手阵容</a>
   <a id="quickMap" href="https://soulsilver-wiki.netlify.app/fast/atlas/">按地点查精灵分布</a>
   <a id="quickDex" href="https://soulsilver-wiki.netlify.app/fast/dex/">改版图鉴与种族值</a>
+  <a href="https://soulsilver-wiki.netlify.app/fast/shiny/">定点闪光与交换</a>
  </div>
  <a href="https://soulsilver-wiki.pages.dev/" data-mirror rel="noreferrer">切换线路 ↗</a>
  <p>队伍和收集进度分别保存在各站点。</p>
@@ -177,7 +179,7 @@
 <script defer src="./data/evolutions.js?v=20"></script>
 <script defer src="./data/skills.js?v=20"></script>
 <script defer src="./data/learnset.js?v=20"></script>
-<script defer src="./data/events.js?v=20"></script>
+<script defer src="./data/events.js?v=25"></script>
 <script defer src="./data/story.js?v=20"></script>
 <script defer src="./data/bonus.js?v=20"></script>
 <script defer src="./data/training.js?v=20"></script>
@@ -189,16 +191,17 @@
 <script defer src="./data/battles.js?v=20"></script>
 <script defer src="./data/encounters.js?v=20"></script>
 <script defer src="./data/trainers.js?v=20"></script>
-<script defer src="./game.js?v=24"></script>
-<script defer src="./changes.js?v=20"></script>
+<script defer src="./game.js?v=25"></script>
+<script defer src="./changes.js?v=25"></script>
 <script defer src="./battles.js?v=22"></script>
-<script defer src="./app.js?v=22"></script>
+<script defer src="./app.js?v=25"></script>
 <script defer src="./data/stages.js?v=21"></script>
-<script defer src="./stages.js?v=24"></script>
+<script defer src="./stages.js?v=25"></script>
 <script defer src="./checks.js?v=22"></script>
-<script defer src="./player.js?v=22"></script>
+<script defer src="./player.js?v=25"></script>
+<script defer src="./shiny.js?v=25"></script>
 <script defer src="./atlas-ux.js?v=20"></script>
-<script defer src="./data/builds.js?v=21"></script>
+<script defer src="./data/builds.js?v=25"></script>
 <script defer src="./data/pve.js?v=21"></script>
 <script defer src="./pve.js?v=22"></script>
 <script defer src="./builds.js?v=22"></script>

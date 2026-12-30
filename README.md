@@ -10,6 +10,14 @@
 
 [阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) · [分布地图](https://ivylyx.github.io/absolute-soulsilver-wiki/) · [高清像素地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#original) · [改版图鉴](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex) · [关键对战](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles) · [训练家配置](https://ivylyx.github.io/absolute-soulsilver-wiki/#trainers) · [数据核对](https://ivylyx.github.io/absolute-soulsilver-wiki/#checks) · [资料来源](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources)
 
+## 定点闪光
+
+[定点闪光清单](https://soulsilver-wiki.netlify.app/#guide/shiny) · [在线速查](https://soulsilver-wiki.netlify.app/fast/shiny/) · [班吉拉的闪光获取路线](https://ivylyx.github.io/absolute-soulsilver-wiki/#guide/shiny/248)
+
+按地图事件和 1.0 脚本的实际分支收录 38 种，含 6 种直接必闪、22 种指定首只可战精灵、10 种交换或托付。8 种交换或托付的个体值为固定 6V。烟墨问答单列。按「定点闪光」筛选阶段与分布地图，在图鉴搜索进化后的名称也能追溯到原始事件。闪光图取自 [PokéAPI 心金魂银异色图](https://github.com/PokeAPI/sprites/tree/98a4cf94388cbe17071e060640be8a217a1c7a93/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/shiny)。
+
+在 [事件数据](data/events.js) 中，`shiny` 只标记具体的异色分支。`map` 指地图编号，`offset` 是脚本成员内的十进制偏移，`level` 为等级（0 表示按交换对象），`trade` 指交换表行号，`iv` 按 HP、物攻、物防、特攻、特防、速度排列。指定队首由 `lead` 给出。野生战指令 589 的异色参数与个体参数分开处理，前者为 1 时，1.0 的 overlay 2 在 0x02246DAC 传入 32，ARM9 在 0x0206DA08 进入随机分支。[生成逻辑对照](https://github.com/pret/pokeheartgold/blob/master/src/pokemon.c#L218) · [交换字段对照](https://github.com/pret/pokeheartgold/blob/master/src/npc_trade.c#L207-L212)
+
 ## 在阶段页查看对手
 
 进入[阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/27)，在「阵容」里直接查看每只对手的等级、属性、特性、携带道具、四个招式槽和六项能力。点名字或「数据」就地展开种族值、性格、招式参数和效果，亦可「全部展开」。队位、形态、等级、道具和招式按 1.0 游戏文件列出。面板和性格为推算值，无法直接确认的特性另作标注。

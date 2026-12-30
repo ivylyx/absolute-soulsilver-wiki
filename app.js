@@ -106,8 +106,8 @@ function render(){
   state.page='';kind='';history.replaceState(null,'','#'+tab);
  }
  const diff=state.page!==tab||!!stage&&(last!==stage.no||lastFoe!==stageProgress.fight||lastTab!==stageProgress.tab);
- const guideView=tab==='guide'?(['training','quiz'].includes(kind)?kind:'story'):'';
- if(diff||tab==='guide'&&!detail.open&&(!kind||['quiz','training'].includes(kind))&&state.guideView!==guideView){
+ const guideView=tab==='guide'?(kind==='shiny'?'shiny/'+(id||''):['training','quiz'].includes(kind)?kind:'story'):'';
+ if(diff||tab==='guide'&&!detail.open&&(!kind||['quiz','training','shiny'].includes(kind))&&state.guideView!==guideView){
    state.guideView=guideView;
    state.page=tab;document.body.dataset.page=tab;document.body.classList.remove('zoomview');
    header();
@@ -164,6 +164,7 @@ const townLicense='https://creativecommons.org/licenses/by-nc-sa/3.0/';
 const wildIndex=places.map(p=>eventsOf(p).filter(e=>e.pokemon.length));
 const wildIds=arr=>unique(arr.flatMap(e=>e.pokemon));
 const methodGroup={野外:'野外',水域:'水域',捕虫:'野外',定点:'定点',赠送:'领取',交换:'领取',问答:'问答',化石:'领取'};
+const matchesMonMethod=(e,filter)=>filter==='定点闪光'?!!e.shiny:methodGroup[e.method]===filter;
 const previewIds={0:155,1:151,2:133,3:255,4:7,6:447,7:214,8:246,9:213,11:7,13:158,15:280,16:132,18:37,19:241,20:431,23:390,25:258,26:227,27:172,28:245,30:92,31:371,32:244,33:250,34:123,36:4,37:130,38:215,39:148,40:493,41:131,42:79,43:1,44:249,46:39,47:146,54:379,57:485,65:431,69:319,70:113,71:416,78:369,80:63,82:162,83:370,85:25,86:488,88:150,89:377,90:145,91:144,93:491};
 // 从优先点开始避让相邻图标。所有地点仍可用右侧列表或地图点位查询。
 const priorities=[[0,44,33,37,39,2,47,34,20,31,8,41,28,26,9,18,3,43,15,36,6,4,25,13,30],[85,88,90,91,93,57,70,86,83,65,54,71,78,80,82,69,89]];
@@ -186,7 +187,7 @@ function drawAtlas(){
  ${searchBox('locq','搜精灵、地点、道具或 TM 编号')}
  <div class="mapProgress">${mapLimitSelect()}</div>
  <div id="kinds"><select aria-label="地点类型" id="locKind">${['全部地点',...kinds].map((n,i)=>`<option value="${i-1}" ${state.kind===i-1?'selected':''}>${n}</option>`).join('')}</select>
- <select aria-label="获取方式" id="method">${['全部方式','野外','水域','定点','领取','问答'].map((n,i)=>`<option value="${i?n:''}" ${state.method===n?'selected':''}>${n==='领取'?'领取与交换':n==='水域'?'水域与钓鱼':n==='野外'?'野外与捕虫':n}</option>`).join('')}</select></div>
+ <select aria-label="获取方式" id="method">${['全部方式','野外','水域','定点','定点闪光','领取','问答'].map((n,i)=>`<option value="${i?n:''}" ${state.method===n?'selected':''}>${n==='领取'?'领取与交换':n==='水域'?'水域与钓鱼':n==='野外'?'野外与捕虫':n}</option>`).join('')}</select></div>
  <div id="list"></div></section></div>
  <div class="mapnote">${ic('info',15)}<span>${state.original?`底图取自 ${external(mapSource,'HGSS 像素拼图')}，按 1.0 飞翔实况对位。`:'绘制地图按原版地理示意。'}图标代表该地的一种宝可梦，点击可查全部记录与条件。未收录的地点仍可能有其他遭遇。 <a href="#sources">资料来源 ↗</a></span></div>
  ${spotlights()}
@@ -272,7 +273,7 @@ function drawRegion(){
 }
 function encounterList(p){
  const q=norm(state.query),byName=!state.exact&&isPlaceMatch(p,q);
- const rows=wildIndex[p.id].filter(e=>(!state.limit||e.before>0&&e.before<=state.limit)&&(!state.method||methodGroup[e.method]===state.method));
+ const rows=wildIndex[p.id].filter(e=>(!state.limit||e.before>0&&e.before<=state.limit)&&(!state.method||matchesMonMethod(e,state.method)));
  const ids=wildIds(rows).filter(id=>{
   const m=dex[id-1];return byName||(state.exact?state.exact.id===id:[m.name,m.alias,m.en].some(n=>norm(n).includes(q))||q===pad(id));
  });
@@ -352,7 +353,7 @@ function listPlaces(auto=false){
  $('#count').textContent=matches.length+' 地点 · '+unique(matches.flatMap(v=>v.ids)).length+' 种';
  const alternatives=mapAlternatives(query);
  if(alternatives)$('#count').textContent=$('#mapLimit').value!=='0'?'其他线索':'相关结果';
- $('#list').innerHTML=alternatives+cross+(matches.length?matches.map(({p,ids,rows})=>{
+ $('#list').innerHTML=(state.method==='定点闪光'?'<a class="callout" href="#guide/shiny">查全部定点闪光和队首条件 →</a>':'')+alternatives+cross+(matches.length?matches.map(({p,ids,rows})=>{
   const sub=state.exact&&ids.length===1?mapSiteHint(rows,state.exact.id):ids.length?`<span class="miniRoster">${ids.slice(0,4).map(id=>`<span title="${dex[id-1].name}">${sprite(id,39)}</span>`).join('')}${query&&ids.length===1?`<small>${dex[ids[0]-1].name} · ${unique(rows.filter(e=>e.pokemon.includes(ids[0])).map(e=>e.method)).join(' / ')}</small>`:''}</span>`:'<small>暂无分布记录</small>';
   return `<button class="placeRow" data-detail="place/${p.id}" data-row="${p.id}">${thumb(p)}<span class="speciesPreview"><strong>${p.name}</strong>${sub}</span>${!state.exact&&ids.length?`<span class="amount">${ids.length} 种</span>`:''}${ic('chevron-right',16)}</button>`;
  }).join(''):(alternatives?'':empty(state.limit?'这个阶段暂无匹配记录，可切换到全部进度。':'本地区暂无匹配的分布记录。'))+'<button class="clear" data-action="clear">重置筛选</button>');
@@ -367,14 +368,14 @@ function listPlaces(auto=false){
  });
 }
 function distribution(p){
- const rows=state.page==='atlas'&&state.limit?wildIndex[p.id].filter(e=>e.before&&e.before<=state.limit):wildIndex[p.id];
+ const rows=wildIndex[p.id].filter(e=>state.page!=='atlas'||((!state.limit||e.before&&e.before<=state.limit)&&(state.method!=='定点闪光'||e.shiny)));
  if(!rows.length)return '<div class="sub">'+(state.page==='atlas'&&state.limit?'当前阶段未列出此地的获取记录。':'尚无可核实的宝可梦分布记录。')+'</div>';
  const focused=state.catchId?[state.catchId]:state.page==='atlas'&&(norm(state.query)||state.method)?state.found?.[p.id]?.ids:[];
  const methods=unique(rows.filter(e=>!e.slots).map(e=>e.method));
- const hit=e=>focused?.length&&e.pokemon.some(id=>focused.includes(id))&&(state.page!=='atlas'||!state.method||methodGroup[e.method]===state.method);
+ const hit=e=>focused?.length&&e.pokemon.some(id=>focused.includes(id))&&(state.page!=='atlas'||!state.method||matchesMonMethod(e,state.method));
  const grouped=methods.map(m=>({m,arr:rows.filter(e=>!e.slots&&e.method===m).sort((a,b)=>Number(!!hit(b))-Number(!!hit(a)))})).sort((a,b)=>Number(!!hit(b.arr[0]))-Number(!!hit(a.arr[0])));
  return section('宝可梦分布 · '+wildIds(rows).length+' 种',(state.page==='atlas'&&state.limit?'<div class="sub">仅显示'+stageOf(state.limit).name+'战前的直接获取途径。部分进度按路线推定。</div>':'')+wildGroup(rows.filter(e=>e.slots),e=>!!hit(e))+grouped.map(({m,arr})=>m==='问答'?`<details class="fold" ${arr.some(hit)?'open':''}><summary>烟墨异色问答 · ${wildIds(arr).length} 种</summary><p>Lv. 10 异色野生战，触发后需要捕捉。${gameMark()} · 脚本 #943</p><a class="link" href="#guide/quiz">按选项反查 →</a><div class="obtainIcons">${wildIds(arr).map(id=>`<button class="${focused?.includes(id)?'foundMon':''}" data-detail="pokemon/${id}">${sprite(id,52)}${dex[id-1].name}</button>`).join('')}</div></details>`:`<div class="obtain"><h4>${m==='领取'?'领取与交换':m} <small>${wildIds(arr).length} 种</small></h4>
- ${arr.map(e=>`<div class="obtainRow"><div class="obtainIcons">${e.pokemon.map(id=>`<button class="${hit(e)&&focused.includes(id)?'foundMon':''}" data-detail="pokemon/${id}">${sprite(id,58)}<span>${dex[id-1].name}</span></button>`).join('')}</div><div>${e.note}　${e.items.map(n=>itemLink(n,e.machine==='定点教学')).join(" ")} ${stageCitations(e)} ${progressTag(e)}</div></div>`).join('')}</div>`).join(''));
+ ${arr.map(e=>`<div class="obtainRow"><div class="obtainIcons">${e.pokemon.map(id=>`<button class="${hit(e)&&focused.includes(id)?'foundMon':''}" data-detail="pokemon/${id}">${e.shiny?shinyImage(id,58):sprite(id,58)}<span>${dex[id-1].name}</span></button>`).join('')}</div><div>${shinyBadge(e)} ${e.note}　${e.items.map(n=>itemLink(n,e.machine==='定点教学')).join(" ")} ${stageCitations(e)} ${progressTag(e)}</div></div>`).join('')}</div>`).join(''));
 }
 
 function applyTransform(){
@@ -497,9 +498,16 @@ function storyLinks(s){
 const storyItem=(s,check=false)=>`<article class="record storyrow"><div class="row"><h3><small>${pad(s.episode,2)}</small> ${s.title}</h3>${check?`<label class="done"><input type="checkbox" data-done="${s.episode}" ${state.done.includes(s.episode)?'checked':''}>完成</label>`:''}</div><p>${s.note}</p><div class="chips">${s.places.map(locLink).join('')}</div><div class="sub">${storyLinks(s)}</div></article>`;
 function drawGuide(){
  const mode=location.hash.split('/')[1];
- let quizMode=mode==='quiz',trainMode=mode==='training';
- main.innerHTML=`<div class="guideTabs"><a href="#stages">阶段备战</a><a class="${!trainMode&&!quizMode?'selected':''}" href="#guide">通关流程</a><a class="${trainMode?'selected':''}" href="#guide/training">努力值与招式教学</a><a class="${quizMode?'selected':''}" href="#guide/quiz">烟墨异色问答</a></div>`;
+ let quizMode=mode==='quiz',trainMode=mode==='training',shinyMode=mode==='shiny';
+ main.innerHTML=`<div class="guideTabs"><a href="#stages">阶段备战</a><a class="${!trainMode&&!quizMode&&!shinyMode?'selected':''}" href="#guide">通关流程</a><a class="${shinyMode?'selected':''}" href="#guide/shiny">定点闪光</a><a class="${trainMode?'selected':''}" href="#guide/training">努力值与招式教学</a><a class="${quizMode?'selected':''}" href="#guide/quiz">烟墨异色问答</a></div>`;
  let tabs=main.innerHTML;
+ if(shinyMode){
+  document.title='定点闪光 · 绝对魂银 The End 1.0';
+  $('#title').textContent='定点闪光';
+  $('#kicker').textContent='SHINY ENCOUNTERS';
+  $('#tagline').textContent='查定点战、交换和托付的闪光条件。也能用进化后的名字反查。';
+  return drawShiny(tabs,+location.hash.split('/')[2]);
+ }
  if(quizMode){
   pageBase('搜索宝可梦名称或编号',Array.from({length:5},(_,i)=>pick('a'+i,['第 '+(i+1)+' 项',...unique(quiz.map(a=>a[i]))])).join('')+'<button data-action="resetQuiz" class="link">重置</button>','按顺序选择答案，或输入想要的宝可梦反查答案。战斗后脚本会写入完成标记。答题前请先存档并备球，结果为 Lv. 10 异色野生战。答案顺序取自烟墨市东屋脚本 #943。数字为选项顺序，中文名称参考实况和群文件。遇到“跳过”直接进入下一题。 '+gameMark()+'　'+external('https://www.bilibili.com/video/BV11b41187DT/?p=11&t=1640','实况菜单')+'　'+qqLink('quiz'));
   main.insertAdjacentHTML('afterbegin',tabs+cautionStrip(cautions.filter(t=>t.id==='blackthorn-quiz')));
@@ -555,7 +563,7 @@ const evolutionRow=e=>`<div class="evo">${pLink(e.from)}<span>${e.method}<br>${g
 const itemLink=(n,tutor=false)=>`<button class="link" data-detail="item/${items.indexOf(n)}">${bagIcon(n,24,tutor)}${n}</button>`;
 function record(e,list='place',which){
  const condition=e.gate&&!e.note.includes(e.gate)?e.gate:'';
- return `<div class="record"><div class="chips">${list!=='place'?locLink(e.place):''}${list!=='pokemon'?e.pokemon.map(pLink).join(''):''}${list!=='item'?e.items.map(n=>itemLink(n,e.machine==='定点教学')).join(''):''}</div><p>${e.note} ${slotInfo(e,which)} ${condition}　${stageCitations(e,which)} ${progressTag(e)}</p></div>`;
+ return `<div class="record"><div class="chips">${list!=='place'?locLink(e.place):''}${list!=='pokemon'?e.pokemon.map(pLink).join(''):''}${list!=='item'?e.items.map(n=>itemLink(n,e.machine==='定点教学')).join(''):''}</div><p>${shinyBadge(e)} ${e.note} ${slotInfo(e,which)} ${condition}　${stageCitations(e,which)} ${progressTag(e)}</p></div>`;
 }
 function moveAcquisition(m){
  const code=moveNumber(m.name),rows=inOrder(itemRefs(m.name).filter(e=>e.machine));
@@ -590,7 +598,7 @@ function showDetail(k,id){
   title=p.name;
   head=`${sprite(id,84)}<div><small>#${pad(id)}　${p.en}</small><h2 id="dialogTitle">${p.name} ${p.types.map(pill).join('')}</h2></div>`;
   body=`<div class="sub">${p.alias?'旧译 '+p.alias+' · ':''}${p.form||''} 特性　${p.abilities.join(' / ')}　${gameMark()}</div>`+
-  (guideLinks(id)||quickObtain(p,a))+ssPartyActions(id)+collectionToggle('pokemon',id)+contextCautions('mons',id)+(typeof buildSection==='function'?buildSection(p):'')+statDetail(p)+romStats(p)+formSection(p.id)+relatedBattles(b=>b.team.some(m=>m.id===p.id),'使用它的对手')+
+  (guideLinks(id)||quickObtain(p,a))+shinyTip(id)+ssPartyActions(id)+collectionToggle('pokemon',id)+contextCautions('mons',id)+(typeof buildSection==='function'?buildSection(p):'')+statDetail(p)+romStats(p)+formSection(p.id)+relatedBattles(b=>b.team.some(m=>m.id===p.id),'使用它的对手')+
   (a.length?`<button class="callout" data-track="${p.id}">${ic('map-pinned',17)} 在分布地图中查看 ${unique(a.map(e=>e.place)).length} 个地点 →</button>`:'')+
   (id===354?`<a class="callout" href="#checks">文件里的招式顺序有倒置，查看核对结果 →</a>`:'')+section('进化条件',ev.map(evolutionRow).join(''))+
   section('获取地点',recordsFold(inOrder(a),e=>record(e,'pokemon',id))||'<p class="sub">暂无可核实的分布记录。还可参考进化条件、专题实况或下方问答。</p>')+

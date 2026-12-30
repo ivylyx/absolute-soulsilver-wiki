@@ -96,17 +96,17 @@ function planPane(s,resources){
  ${repeat.length?`<details class="fold extendedCrew"><summary>其他招式和获取地点 · ${repeat.map(([id])=>dex[id-1].name).join('、')}</summary>${cards(repeat)}</details>`:''}
 `;
 }
-function resourceRow(name,rows,tab){
+function resourceRow(name,rows,tab,prior=''){
  const mon=tab==='mons'?dex[name-1]:null;
  const skill=!mon&&tab!=='gear'&&skills.find(m=>m.name===name||m.alias===name||battleMoveIds[name]===m.id);
  const detailTarget=mon?'pokemon/'+name:skill&&!['报复'].includes(name)?'move/'+skill.id:'item/'+items.indexOf(name);
  const label=mon?mon.name:name;
  const tutor=tab==='tutor'||rows.every(e=>e.machine==='定点教学');
- const visual=mon?sprite(name,55):bagIcon(name,32,tutor);
+ const visual=mon?(rows.every(e=>e.shiny)?shinyImage(name,55):sprite(name,55)):bagIcon(name,32,tutor);
  return `<article class="resourceRow">
  <button class="resTitle" data-detail="${detailTarget}">${visual}<span><b>${label}</b><small>${mon?mon.types.join(' / '):tutor?'定点教学':machineTitle(name)||howFound(rows[0])}</small></span></button>
- <div>${recordsFold(rows,e=>`<div class="resSite"><div>${locLink(e.place)} ${mon?`<small>${e.method}</small>`:''} ${pathBadge(e)}</div>
- <p>${routeNotes(e,name)}　${stageCitations(e,name)}</p></div>`,2)}</div></article>`;
+ <div>${recordsFold(rows,e=>`<div class="resSite"><div>${locLink(e.place)} ${mon?`<small>${e.method}</small>`:''} ${pathBadge(e)} ${prior?`<small class="shinyPrior">${prior}</small>`:''}</div>
+ <p>${shinyBadge(e)} ${routeNotes(e,name)}　${stageCitations(e,name)}</p></div>`,2)}</div></article>`;
 }
 function evolutionEntry(id,path,r){
  const base=r.mons.get(path.origin),e=base.find(v=>!v.choice)||base[0];
@@ -135,8 +135,14 @@ function resourceHint(s,r,key){
  const hint=(text,link='')=>`<div class="resHint">${text} ${link}</div>`;
  const reset=()=>hint(fallback,action('','查战前累计'));
  // 只把范围放宽到战前累计，保留有结果的来源筛选。
+ if(tab==='mons'&&filter==='定点闪光'){
+  const hits=shinyGroups.filter(g=>shinyMatch(g,key));
+  const jump='<a class="link" href="#guide/shiny'+(hits.length===1?'/'+hits[0].id:'')+'">查全部定点闪光 →</a>';
+  if(scope==='new'&&hits.some(g=>g.e.before>0&&g.e.before<s.no))return hint('此前阶段已有对应的闪光途径。',action(filter,'查战前累计'));
+  return hint('当前范围没有匹配的定点闪光。',jump);
+ }
  if(tab==='mons'&&scope==='new'&&filter&&filter!=='培养路线'){
-  const earlier=events.some(e=>e.before>0&&e.before<s.no&&methodGroup[e.method]===filter&&
+  const earlier=events.some(e=>e.before>0&&e.before<s.no&&matchesMonMethod(e,filter)&&
    (!key||isPlaceMatch(byPlace[e.place],key)||e.pokemon.some(id=>matchDex(dex[id-1],key)||norm(routeNotes(e,id)).includes(key))));
   if(earlier)return hint('本段没有新增的匹配记录。',action(filter,'查战前累计'));
  }
@@ -269,7 +275,8 @@ function showResources(s,r){
    if(scope==='new'&&e.before!==s.no)return false;
    if(scope==='game'&&e.url!=='qq:game'&&!e.scriptRefs?.[v])return false;
    if(scope==='documented'&&!e.documented)return false;
-   if(filter&&filter!==(mon?methodGroup[e.method]:howFound(e)))return false;
+   if(filter&&!(mon?matchesMonMethod(e,filter):filter===howFound(e)))return false;
+   if(key&&mon&&e.shiny&&shinyMatch(shinyFor(v),key))return true;
    if(!key||isPlaceMatch(byPlace[e.place],key))return true;
    if(g&&norm(g.title+g.note+g.ids.length+'选1').includes(key))return true;
    if(!nameMatch.has(v))nameMatch.set(v,mon?matchDex(dex[v-1],key):machineMatches(v,key));
@@ -278,7 +285,12 @@ function showResources(s,r){
   if(mon){
    const list=stageMonList(all,match);
    groups=list.groups;
-   for(const [v,sources] of list.ordinary)rows.push(()=>resourceRow(v,sources,tab));
+   for(const [v,sources] of list.ordinary){
+    // 在物种已有记录时，明确这次新开放的途径。
+    const earlier=scope==='new'?all.get(v).filter(e=>e.before>0&&e.before<s.no):[];
+    const prior=earlier.length?earlier.some(e=>!stageChoiceFor.has(e))?'此前可得 · 新途径':'此前仅限选':'';
+    rows.push(()=>resourceRow(v,sources,tab,prior));
+   }
   }else for(const [v,list] of all){
    const sources=list.filter(e=>match(e,v));
    if(sources.length)rows.push(()=>resourceRow(v,sources,tutor?'tutor':tab));
@@ -288,7 +300,7 @@ function showResources(s,r){
  $('#resCount').textContent=count+(mon&&!groups.length?' 种':' 项');
  const hint=pending?'下列记录有获取线索，但解锁时间尚未核清，不计入任何阶段。':evo?'这里列出等级、亲密度及已有道具支持的进化路线。还需自行培养，不计入直接获取数量。':scope==='game'?'仅列可由 1.0 游戏表或脚本核对的记录。解锁进度标为「路线推定」时，仍可能有前置条件。':scope==='new'?'列出本段新增的获取途径，含此前也能获得的种类。':tutor?'教学与技能机分开统计。请先确认教学材料和适用的宝可梦。':'“路线推定”按首次可到达或攻略回访时间整理，可能还需触发事件。互斥赠送与异色问答只能各选一只。';
  const summary=groups.length?`<div class="choiceCount"><b>限选 ${groups.length} 组</b>${rows.length?'另有 '+rows.length+' 种可单独获取':''}</div>`:'';
- $('#resRows').innerHTML=`<p class="planHint">${ic('info',15)}<span>${mon&&!pending&&!evo?`<a href="#atlas/before/${s.no}" class="resMap">${ic('map',14)} 查看战前分布地图</a>　`:''}${hint}</span></p>`+
+ $('#resRows').innerHTML=`<p class="planHint">${ic('info',15)}<span>${mon&&!pending&&!evo?`<a href="#atlas/before/${s.no}" class="resMap">${ic('map',14)} 查看战前分布地图</a>　<a class="resMap" href="#guide/shiny">${ic('sparkles',14)} 全阶段定点闪光</a>　`:''}${hint}</span></p>`+
   summary+groups.map(g=>stageChoiceCard(g,key)).join('')+(count?'':resourceHint(s,r,key));
  const quizPicker=$('[data-stage-quiz]');
  if(quizPicker)quizPicker.onchange=()=>{$('.stageQuizAnswer').innerHTML=stageQuizResult(+quizPicker.value)};
@@ -328,7 +340,7 @@ function renderStagePane(){
  const opt=(arr,key)=>arr.map(([v,n])=>`<option value="${v}" ${key===v?'selected':''}>${n}</option>`).join('');
  const scopes=[['all','战前累计'],['new','本段新增']];
  const scopeOptions=[...(mon?scopes.reverse():scopes),...(active.filter==='培养路线'?[]:[['game','原文件可查'],['documented','有流程记录'],['pending','进度待核']])];
- const methods=mon?[['','全部直接获取'],['野外','野外与捕虫'],['水域','水域与钓鱼'],['定点','定点'],['领取','领取与交换'],['问答','烟墨异色问答'],['培养路线','培养路线']]:tab==='gear'?[['','全部方式'],['剧情与商店','剧情与商店'],['地图拾取','地图拾取'],['野生携带','野生携带']]:[['','技能机与秘传机'],['技能机','技能机'],['秘传机','秘传机'],['定点教学','定点教学 · '+r.tutor.size]];
+ const methods=mon?[['','全部直接获取'],['野外','野外与捕虫'],['水域','水域与钓鱼'],['定点','定点'],['定点闪光','定点闪光'],['领取','领取与交换'],['问答','烟墨异色问答'],['培养路线','培养路线']]:tab==='gear'?[['','全部方式'],['剧情与商店','剧情与商店'],['地图拾取','地图拾取'],['野生携带','野生携带']]:[['','技能机与秘传机'],['技能机','技能机'],['秘传机','秘传机'],['定点教学','定点教学 · '+r.tutor.size]];
  panel.innerHTML=`<div class="resControls">${searchBox('resQ',mon?'搜精灵、地点或条件':machine?'搜招式、TM 编号或地点':'搜道具或地点')}<select id="scopeStage" aria-label="进度范围">${opt(scopeOptions,active.scope)}</select>
  <select id="methodStage" aria-label="资源类别">${opt(methods,active.filter)}</select><small id="resCount" aria-live="polite"></small></div><div id="resRows"></div>`;
  $('#resQ').value=active.q;$('#resQ').oninput=e=>{active.q=e.target.value;showResources(s,r)};
