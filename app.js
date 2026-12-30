@@ -45,7 +45,7 @@ function ref(e){
  if(v.startsWith('qq:'))return qqLink(v.slice(3))+(v==='qq:wild'?' '+external(src.wild,'相关分布帖'):'');
  if(v.includes('5743048745'))return external(v,'贴吧攻略');
  const label=v.includes('tieba')?(v===src.fixed?'贴吧定点帖':'贴吧分布帖'):v.includes('jingyan')?'百度经验':v.includes('andlaou')?'老友网图文':v.includes('bilibili')?'实况视频':'玩家攻略';
- return external(v,label)+(e.note.startsWith('取得当地徽章')?' '+external(src.fixed,'领取条件'):'');
+ return external(v,label)+(e.note?.startsWith('取得当地徽章')?' '+external(src.fixed,'领取条件'):'');
 }
 const byPlace=Object.fromEntries(places.map((p,i)=>[p.name,Object.assign(p,{id:i})]));
 const eventsOf=p=>events.filter(e=>e.place===p.name);
@@ -424,10 +424,10 @@ const qqLink=k=>`<a class="external" data-detail="qq/${Object.keys(qqFiles).inde
 const dataNote=()=>`数据取自 ${gameMark()}。招式变更参考 ${qqLink('author')}，数值按原文件和第四世代数据对比。`;
 const matchDex=(p,q)=>!q||[p.name,p.alias,p.en,pad(p.id),...p.abilities].some(v=>norm(v).includes(q))||matchedForms(p.id,q).length>0;
 const matchMove=(m,q)=>!q||moveKeywords(m).some(v=>norm(v).includes(queryKey(q)));
-const items=itemPermalinks,visibleItems=items.filter(n=>!itemAliases[n]);
+const items=itemPermalinks,visibleItems=items.filter(n=>liveItemNames.has(n)&&!itemAliases[n]);
 const itemIndex=new Map(items.map(n=>[n,events.filter(e=>e.items.includes(n))]));
 const itemRefs=n=>itemIndex.get(itemAliases[n]||n)||[];
-const itemSample=(n,rows,path)=>inOrder(rows).slice(0,3).map(e=>`<div class="row">${locLink(e.place)}${e.scriptRefs?.[n]?gameMark():ref(e)}</div>`).join('')+(rows.length>3?`<button data-detail="${path}" class="link">查看全部 ${rows.length} 条</button>`:'');
+const itemSample=(n,rows,path)=>inOrder(rows).slice(0,3).map(e=>`<div class="row">${locLink(e.place)}${ref(e)}</div>`).join('')+(rows.length>3?`<button data-detail="${path}" class="link">查看全部 ${rows.length} 条</button>`:'');
 function pageBase(label,filters,tip=''){
  main.innerHTML=`<section class="card filter"><div class="controls">${searchBox('q',label)}${filters}<span id="total"></span></div>${tip?'<div class="sub">'+tip+'</div>':''}</section><div id="results"></div>`;
 }
@@ -483,9 +483,18 @@ function drawItems(){
    ${rows.length?itemSample(name,rows,path):'<div class="sub">光盘获取地点待核</div>'}</div>`).join('')}</div>`];
  });
 }
-const tutorMatch=(s,m)=>s.split(' ').some(n=>n===m.name||n===m.alias);
-const trainFor=m=>training.filter(([,s])=>tutorMatch(s,m));
-const trainRow=([p,n,text])=>`<div class="record"><div class="row">${locLink(p)}${qqLink('teach')}</div><div class="chips">${n.split(' ').map(v=>{let m=skills.find(a=>a.name===v||a.alias===v);return m?skillLink(m):'<b>'+v+'</b>'}).join('')}</div><p>${text}</p></div>`;
+const trainFor=m=>itemRefs(m.name).filter(e=>e.machine&&e.shop);
+const trainRow=([p,n,text,bank,entry,teams,e])=>{
+ const chips=n.split(' ').map(v=>{
+  const m=skills.find(a=>a.name===v);
+  return m?(e?.machine==='技能机'?itemIcon(moveNumber(v)): '')+skillLink(m):'<b>'+esc(v)+'</b>';
+ }).join('');
+ const evidence=e?stageCitations(e):gameMark()+' <small>脚本 '+bank+' · 入口 '+entry+'</small>';
+ return `<div class="record"><div class="chips">${locLink(p)} ${e?'<small>'+e.machine+'</small>':''} ${chips}</div>
+ <p>${esc(text)} ${e?.gate?esc(e.gate):''}</p>
+ ${teams.length?'<div class="chips">'+teams.map(id=>rawLink(id)).join('')+'</div>':''}
+ <div class="sub">${evidence} ${e?progressTag(e):''}</div></div>`;
+};
 const quizRow=a=>`<div class="qrow">${pLink(a[5])}<span>${a.slice(0,5).join(' → ')}</span></div>`;
 document.addEventListener('click',e=>{
  if(!e.target.matches('#moreQuiz'))return;
@@ -521,9 +530,9 @@ function drawGuide(){
   });return;
  }
  if(trainMode){
-  pageBase('搜索地点、招式或材料',pick('tr',['所有项目','努力值训练','教学与购买']),'训练项目含六项努力值、教学、商店、兑换与练级地点。 '+qqLink('teach'));
+  pageBase('搜地点、招式、编号或材料',pick('tr',['所有项目','努力值训练','教学与购买']),'教学、商品与训练家按 '+gameMark()+' 核对。教学还要检查所选宝可梦能否学习。 <a href="#checks">查看核对结果</a>');
   main.insertAdjacentHTML('afterbegin',tabs);
-  watch(q=>{let n=$('#tr').selectedIndex,arr=training.filter((t,i)=>(!n||(n===1?i<6:i>=6))&&(norm(t.join('')).includes(q)||isPlaceMatch(byPlace[t[0]],q)));return [arr,'<div class="card listing">'+arr.map(trainRow).join('')+'</div>']});return;
+  watch(q=>{let n=$('#tr').selectedIndex,arr=training.filter((t,i)=>(!n||(n===1?i<6:i>=6))&&(norm(t.slice(0,5).join('')+t[5].join(' ')+(t[6]?.machine||'')+(t[6]?.items.map(machineTitle).join('')||'')).includes(queryKey(q))||isPlaceMatch(byPlace[t[0]],q)));return [arr,'<div class="card listing">'+arr.map(trainRow).join('')+'</div>']});return;
  }
  pageBase('搜索地点、对手或章节',pick('chap',['全部流程','一周目','二周目','后续挑战','未完成'])+'<span id="progress"></span>','路线参考 70 君的 1.0 实况，部分地点及队伍提示由同期攻略补充。进度保存在此浏览器。');
  main.insertAdjacentHTML('afterbegin',tabs);
@@ -537,14 +546,16 @@ function drawGuide(){
 function drawSources(){
  const group=(title,body)=>`<section class="card sourceGroup"><h2>${title}</h2>${body}</section>`;
  const row=(url,title,note)=>`<div class="record">${external(url,title)}<p>${note}</p><a class="address" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a></div>`;
- const others=unique([...Object.keys(articles),...events.map(e=>e.url)]).filter(u=>!u.includes('bilibili.com')&&u.startsWith('https:')&&![src.fixed,src.wild].includes(u));
+ const others=unique([...Object.keys(articles),...events.flatMap(e=>[e.url,e.support,e.routeURL].filter(Boolean))]).filter(u=>!u.includes('bilibili.com')&&u.startsWith('https:')&&![src.fixed,src.wild].includes(u));
  main.innerHTML=`<section class="card filter factIntro"><b>游戏内可读取的字段以 ${gameMark()} 为准</b>　有作者原话依据的设计说明会列出文档行号与公开出处。实况用于确认出场和流程。培养推荐、换人对策及回访时间由本站整理。<div><a href="#alerts">行前提醒 →</a>　${checkLink()}　<a href="#trainers">训练家配置 →</a></div></section>`+
+ group('1.0 游戏文件与核对方法',gameSources(row)+row(src.release,'fevwind · 版本发布帖','版本背景。群内文件信息和公开出处分开列示。')+
+ row('https://github.com/ivylyx/absolute-soulsilver-wiki/blob/main/scripts/audit_rom.py','本站核对工具 · 只读检查','可用同版本文件复核数值表、训练家、道具和教学参数。地图通行与剧情顺序另见攻略或实况。'))+
  group('绝对魂银 The End 1.0 · 版本与作者资料',
  row(src.release,'fevwind · 绝对魂银吧发布帖','本站为非官方整理，部分链接可能需要登录百度贴吧。')+
  row(src.first,'fevwind · The End 数据帖','链接由君祭的转载回溯，部分原帖可能需要登录或验证。')+
  row(src.pre,'神奇宝贝新生代 · 君祭转载 The End 资料','发布前的公开整理，数值有出入时本站优先采用 1.0 游戏文件。')+
  row(src.bug,'fevwind · 问题反馈与说明','可查看跑鞋、进化等规则的作者说明。'))+
- group('1.0 游戏文件与核对方法',gameSources(row)+row(src.release,'fevwind · 版本发布帖','版本背景。群内文件信息和公开出处分开列示。'))+
+
  group('QQ 群文件 · The End 1.0',`<p>在 QQ 群文件中打开「绝对魂银The End 1.0」文件夹，可按下列文件名和日期查找。群内资料没有公开直链，以下链接指向站内来源信息。本站只整理游戏数据，不提供群文件下载。</p>`+
  Object.entries(qqFiles).map(([k,[name,date,desc]])=>`<div class="record"><b>${name}</b>　${qqLink(k)}<p>${date} · ${desc}</p></div>`).join(''))+
  group('捕捉、交换与定点记录',row(src.wild,'忘恩傅艺 · 全国图鉴分布','与群文件中的捕捉记录交叉整理。部分资料未标注小版本。普通遇敌优先采用游戏内分区表。')+row(src.fixed,'白希洛 · 定点精灵','赠送条件、交换与定点事件。')+row('https://tieba.baidu.com/p/5201805086','咸鱼comming · 龙系道馆固定闪各类组成链接','贴吧精品目录收录的问答汇总，配合群内记录回查。'))+
@@ -558,7 +569,7 @@ function drawSources(){
  group('原版像素地图与城镇全景',row(mapSource,'stef-timmermans · poke-router-hgss','本站采用的心金魂银双地区像素拼图。按下方实况校准坐标，精灵球和分布图标为本站叠加。')+row('https://bulbapedia.bulbagarden.net/wiki/File:Johto-Kanto.png','MARXOR 与 Halcyon VI · 2009 年城都和关都拼图','Bulbapedia 收录的早期同类图。尚未确认与上述拼图的传承关系。')+`<p>原版地形供对照，剧情与人物位置以 The End 1.0 实机为准。城镇图由 Poképédia 用户上传，关都图片通过原站查看。${external('https://www.pokepedia.fr/Pok%C3%A9p%C3%A9dia:Copyrights','Poképédia 版权说明')} ${external(townLicense,'百科默认 CC BY-NC-SA 3.0')}。游戏图像权利归 Pokémon、Nintendo、Creatures、GAME FREAK 及相应权利人。</p><details><summary>城镇图出处与上传者</summary>${towns.map(v=>row(v.url,v.label,v.author)).join('')}</details>`)+
  group('游戏地图与实景',[...frames,...fieldShots].map(f=>row(frameUrl(f),(f.n||f.desc)+' · 第 '+f.p+' 集 '+Math.floor(f.t/60)+' 分 '+(f.t%60)+' 秒','刨根问底的70君 · 绝对魂银 The End 1.0 '+(f.n?'飞翔选点画面。':'城镇实况。'))).join('')+
  `<details><summary>地点画面与出处 · ${scenes.length} 处</summary>${scenes.map(v=>row(v.url,v.place+' · '+v.site+' · '+v.author,external(v.img,v.site==='哔哩哔哩'?'视频封面':'原图')+' '+v.note)).join('')}</details>`)+
- group('原版参照与图像',row('https://github.com/pret/pokeheartgold/tree/master/files/poketool','pret · 心金魂银原版数据','对照第四世代基础表、进化、招式与学习器标记。')+row('https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv','PokéAPI · 公开数据表','通行译名、第四世代属性、未调整种族值、原版招式与进化的历史对照。图鉴统计按默认形态，额外形态单列于详情。')+row('https://www.npmjs.com/package/@pkmn/dex/v/0.11.3','@pkmn/dex 0.11.3','按第四世代的 493 个默认形态交叉核对种族值、属性和普通特性。比较时统一译名并忽略特性排列顺序。原表个别增减箭头与数值不符，本站以数值计算差额。')+row(src.map+'Johto','Bulbapedia · 城都','地点、道路与相邻区域参考。')+row(src.map+'Kanto','Bulbapedia · 关都','地图为自行绘制的区域示意图，不表示改版的实际通行条件。')+row(src.sprite,'PokéAPI · 第四世代像素图','图鉴取自心金魂银，站头洛奇亚取自白金。宝可梦相关形象归原权利人所有。')+row('https://github.com/PokeAPI/sprites/blob/98a4cf94388cbe17071e060640be8a217a1c7a93/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/397.png','姆克鸟 · 心金魂银原图','图鉴编号 397，普通色正面像素图。已核对 1.0 的普通色表。')+row('https://lucide.dev/','Lucide','界面图标，许可见站点 assets/LUCIDE-LICENSE.txt。')+row('https://sum-light.github.io/azoth-wiki/locations/atlas/','宝可梦水银百科 · 地点地图','地图查询功能的设计参考。'));
+ group('原版参照与图像',row('https://github.com/pret/pokeheartgold/tree/master/files/poketool','pret · 心金魂银原版数据','对照第四世代基础表、进化、招式与学习器标记。')+row('https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv','PokéAPI · 公开数据表','通行译名、第四世代属性、未调整种族值、原版招式与进化的历史对照。图鉴统计按默认形态，额外形态单列于详情。')+row('https://www.npmjs.com/package/@pkmn/dex/v/0.11.3','@pkmn/dex 0.11.3','按第四世代的 493 个默认形态交叉核对种族值、属性和普通特性。比较时统一译名并忽略特性排列顺序。原表个别增减箭头与数值不符，本站以数值计算差额。')+row(src.map+'Johto','Bulbapedia · 城都','地点、道路与相邻区域参考。')+row(src.map+'Kanto','Bulbapedia · 关都','地图为自行绘制的区域示意图，不表示改版的实际通行条件。')+row(src.sprite,'PokéAPI · 第四世代像素图','图鉴使用原版心金魂银公开像素图作识别参考。比对普通色调色板时，#134、157、161、172、210、413、421 的公开图有部分颜色不在 1.0 对应色表中。站头洛奇亚取自白金。宝可梦相关形象归原权利人所有。')+row('https://github.com/PokeAPI/sprites/blob/98a4cf94388cbe17071e060640be8a217a1c7a93/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/397.png','姆克鸟 · 心金魂银原图','图鉴编号 397，普通色正面像素图。已核对 1.0 的普通色表。')+row('https://lucide.dev/','Lucide','界面图标，许可见站点 assets/LUCIDE-LICENSE.txt。')+row('https://sum-light.github.io/azoth-wiki/locations/atlas/','宝可梦水银百科 · 地点地图','地图查询功能的设计参考。'));
 }
 function section(n,body){
  return body?`<section class="block"><h3>${n}</h3>${body}</section>`:'';
@@ -586,7 +597,7 @@ function showDetail(k,id){
    (p.name==='烟墨市'?'<a class="callout" href="#guide/quiz">反查异色问答的 '+quiz.length+' 组答案 →</a>':'')+
    sceneOf(p)+relatedBattles(b=>b.place===p.name,'当地对战')+distribution(p)+
    section('地图中的训练家配置',trainerPlaces(p))+
-   section('道具与事件',recordsFold(a.filter(e=>!e.pokemon.length&&!e.shop&&!e.held).sort((x,y)=>Number(!x.before)-Number(!y.before)),e=>record(e),8))+
+   section('道具与事件',recordsFold(a.filter(e=>!e.pokemon.length&&!(e.shop&&e.machine)&&!e.held).sort((x,y)=>Number(!x.before)-Number(!y.before)),e=>record(e),8))+
    section('野生携带',a.some(e=>e.held)?`<details class="fold"><summary>查看 ${a.filter(e=>e.held).length} 条可能的携带记录</summary>${a.filter(e=>e.held).map(e=>record(e)).join('')}</details>`:'')+
    section('训练与招式',tutors.map(trainRow).join(''))+
    section('流程提示',episodes.map(s=>storyItem(s)).join(''))+
@@ -623,12 +634,12 @@ function showDetail(k,id){
   body=`<div class="row">${pill(m.type)}${m.category}　威力 ${m.power??'—'}　命中 ${m.accuracy??'—'}　PP ${m.pp}</div><p class="sub">#${pad(id)}　${m.en} ${m.alias?' · 旧称 '+m.alias:''}</p>
   <p>${(m.adjusted?displayChange(m):'表内参数与原版一致')+'　'+(m.note||'')}　${gameMark()} ${m.nameSource?external(m.nameSource,'实况招式名'):''} ${csv('move_changelog','历史变更')}</p>`+
 
-  boardMoveDetail(m)+(m.category!=='变化'?`<a class="ssTrial link" href="#calc/test/${id}">${ic('zap',15)} 试算这个招式的伤害 →</a>`:'')+collectionToggle('move',id)+contextCautions('items',m.name)+moveAcquisition(m)+section('教学与购买',trainFor(m).map(trainRow).join(''))+
+  boardMoveDetail(m)+(m.category!=='变化'?`<a class="ssTrial link" href="#calc/test/${id}">${ic('zap',15)} 试算这个招式的伤害 →</a>`:'')+collectionToggle('move',id)+contextCautions('items',m.name)+moveAcquisition(m)+
   buildExtraList(0,m.id)+tmDetail(m)+relatedBattles(b=>b.team.some(t=>t.moves.some(n=>n===m.name||n===m.alias||battleMoveIds[n]===m.id)),'配置或实况中有此招的对手')+section('升级可学 · The End 1.0',gameMark()+'<div class="chips">'+(dex.filter(p=>learnset[p.id]?.some(t=>t[1]===id)).map(p=>pLink(p.id)).join('')||'1.0 升级表未收录')+'</div>');
  }else if(k==='item'&&items[id]){
   title=itemAliases[items[id]]||items[id];
   head=`${bagIcon(title,48,itemRefs(title).every(e=>e.machine==='定点教学'))}<h2 id="dialogTitle">${title}</h2>`;
-  body=collectionToggle('item',items.indexOf(title))+boardItemDetail(boardItemId[title])+contextCautions('items',title)+section('获取记录',inOrder(itemRefs(title)).map(e=>record(e,'item',title)).join(''))+
+  body=collectionToggle('item',items.indexOf(title))+boardItemDetail(boardItemId[title])+contextCautions('items',title)+section('获取记录',inOrder(itemRefs(title)).map(e=>record(e,'item',title)).join('')||'<p>此旧条目已重新核对。<a href="#guide/training">查最新教学与购买记录</a> · <a href="#checks">查看核对说明</a></p>')+
    section('相关进化',evolutions.filter(e=>e.method.includes(title)).map(evolutionRow).join(''))+
    section('对应招式',skills.filter(m=>m.name===title).map(skillLink).join(''));
  }else if(k==='qq'&&Object.values(qqFiles)[id]){

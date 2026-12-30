@@ -5,7 +5,7 @@ let tacticStyle=read('ss-tactic-style','standard');
 if(!Object.hasOwn(tacticStyles,tacticStyle))tacticStyle='standard';
 function tacticSource(r){
  const valid=e=>e?.place===r.place&&e.method===r.method&&e.before===r.before&&e.pokemon.includes(r.root)&&(!r.encounter||e.note===r.encounter);
- return valid(events[r.index])?events[r.index]:events.find(valid);
+ return events.find(e=>primaryRecord(e)&&valid(e));
 }
 function tacticMember(key,note,limit,b){
  const r=tacticRoutes[key],source=tacticSource(r);

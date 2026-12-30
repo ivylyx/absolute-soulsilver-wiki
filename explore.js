@@ -73,7 +73,7 @@ function fieldTasks(p){
   t.rows=inOrder(t.rows);
   if(t.option)t.options=unique(t.rows.flatMap(e=>e.pokemon));
   const e=t.rows[0];
-  t.rom=!!(t.battle||t.rows.some(r=>r.url==='qq:game'||r.scriptRefs?.[t.item]));
+  t.rom=!!(t.battle||t.rows.some(r=>primaryRecord(r)));
   t.hint=t.ep?'实况 · 第 '+t.ep+' 集':t.battle?'Lv. '+Math.max(...t.battle.team.map(m=>m.lv||0))+' · '+t.battle.team.length+' 只':
    t.quiz?t.options.length+' 种结果，限一次':t.option?t.options.map(id=>dex[id-1].name).join(' / '):
    t.mon&&e?.slots?unique(t.rows.map(r=>r.how)).join(' / '):e?.note||'';
@@ -87,7 +87,7 @@ const travelKey='ss-explore-v1';
 function loadJourney(){
  const data=read(travelKey,{});
  const clean=(v,fn)=>Object.fromEntries(Object.entries(v||{}).map(([k,x])=>{
-  const key=k.replace(/:item:([^:]+)$/,(part,n)=>ticketNames[n]?':item:'+ticketNames[n]:part);
+  const key=k.replace(/:item:([^:]+)$/,(part,n)=>itemAliases[n]?':item:'+itemAliases[n]:part);
   return [key,x];
  }).filter(([k,x])=>fn(k,x)));
  return {

@@ -29,6 +29,22 @@ console.log('HTML routes under /fast/ ready');
 
 function generate(){
  const site = '绝对魂银';
+ for(const e of events){
+  if(e.before&&(e.pokemon.length||e.items.length)&&(!primaryRecord(e)||e.detached))
+    throw Error('Stage needs game evidence · '+e.place+' '+e.items.join());
+  if(e.machine==='定点教学'&&e.items.some((n,i)=>skills[e.teachIds[i]-1].name!==n))
+    throw Error('Check tutor move · '+e.place);
+  if(e.machine&&e.machine!=='定点教学'&&e.items.some((n,i)=>itemIconIds.get(norm(n))!==e.itemIds[i]))
+    throw Error('Check machine ID · '+e.place);
+ }
+ for(const [name,r] of Object.entries(tacticRoutes)){
+  if(!events.some(e=>primaryRecord(e)&&e.place===r.place&&e.method===r.method&&e.before===r.before&&
+      e.pokemon.includes(r.root)&&(!r.encounter||e.note===r.encounter)))throw Error('Check route for '+name);
+ }
+ for(const [i,t] of tacticPlans.entries()){
+  const opponent=battles[i].team.find(m=>t.rom===m.rom&&t.slot===m.slot);
+  if(!opponent?.moveIds.includes(t.move))throw Error('Check tactic for '+battles[i].name);
+ }
  // Catch missing disc numbers and mismatches between script rewards and the shared sheet.
  const ids=Object.keys(machines).map(code=>itemIconIds.get(norm(code))).sort((a,b)=>a-b);
  if(ids.length!==100||ids.some((id,i)=>id!==328+i))throw Error('Check TM/HM icon IDs');
@@ -58,7 +74,7 @@ function generate(){
 <title>${title} · ${site} The End 1.0</title><style>${cssHere}</style></head><body>
 <header><div><strong>${site} <small>THE END 1.0</small></strong>${jumpFull}</div><nav>${index}</nav></header>
 <main><small class="eyebrow">在线速查　/　${site} The End 1.0</small><h1>${esc(title)}</h1>${find}${body}
-<footer><b>资料与说明</b><p>优先依据 fevwind 上传的《${qqFiles.game[0]}》。群文件没有公开直链。进度含路线推定，对策为本站分析，互斥选项不能同时取得。</p>
+<footer><b>资料与说明</b>　${jump(home+'#checks','原文件核对记录')}<p>优先依据 fevwind 上传的《${qqFiles.game[0]}》。群文件没有公开直链。进度含路线推定，对策为本站分析，互斥选项不能同时取得。</p>
 ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文件记录')}　${jump(home+'#sources','全部来源')}
 <p>${jump(prefix,'阶段目录')}　${jump(home+'about/','站长的话')}　<a id="switch" href="${mirror}">切换线路</a>　${jump(home+'#feedback','建议与纠错')}</p></footer></main>
 <script>
@@ -167,9 +183,9 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   function available(k,title){
    const fresh=[],old=[];
    for(const [v,records] of r[k]){
-    const label=bagIcon(v)+esc([machineTitle(v),v].filter(Boolean).join(' '));
-    const where=records[0].place;
-    (prev&&prev[k].has(v)?old:fresh).push(`<li>${label}　<small>${place(where)}</small></li>`);
+    const label=bagIcon(v,24,k==='tutor')+esc([k==='tutor'?'':machineTitle(v),v].filter(Boolean).join(' '));
+    const route=records[0],where=route.place;
+    (prev&&prev[k].has(v)?old:fresh).push(`<li>${label}　<small>${place(where)}${route.documented?'':' · 推定'}${route.choice?' · '+esc(route.choice):''}</small></li>`);
    }
    const list=(t,a)=>a.length?`<h3>${t} · ${a.length}</h3><ul>${a.join('')}</ul>`:'';
    return panel(title+' · '+r[k].size,list('本段新增',fresh)+list('此前可得',old));
@@ -184,7 +200,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
    <p>${esc(s.path)}</p>
    ${panel('推荐伙伴 · 本站分析',rows(s.picks,([id,why,note])=>`<p><b>${mon(id)} · ${esc(why)}</b><br>${esc(note)}</p>`))}
    <p class="muted">每种精灵列一处获取地点。限选活动每组计 1 项。</p>
-   ${stageMons(r,s.no)}${available('gear','道具')}${available('machines','技能机与秘传机')}
+   ${stageMons(r,s.no)}${available('gear','道具')}${available('machines','技能机与秘传机')}${available('tutor','定点教学')}
    ${rows(fights,card)}
    <nav>${s.no>1?jump('../stage-'+(s.no-1)+'/','‹ 上一阶段'):''}${s.no<27?jump('../stage-'+(s.no+1)+'/','下一阶段 ›'):''}</nav>`);
  }
@@ -199,10 +215,10 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
  for(const p of places){
   const records=eventsOf(p);
   const show=e=>{
-   const trail=[zoneRef(e),e.before?stageOf(e.before).name+'前':'进度待核',e.gate,e.choice].filter(Boolean).map(esc).join(' · ');
+   const trail=[zoneRef(e),e.before?stageOf(e.before).name+'前'+(e.documented?' · 流程记录':' · 推定'):'进度待核',e.gate,e.choice].filter(Boolean).map(esc).join(' · ');
    const names=rows(e.pokemon,id=>`<li>${mon(id)} <small>${slotInfo(e,id)}</small></li>`);
    return `<article><b>${esc(e.method||howFound(e))}</b>　${e.shiny?shineLink(shinyFor(e.pokemon[0]))+'　':''}${esc(e.note||'')}<p>${e.items.map(n=>bagIcon(n,24,e.machine==='定点教学')+esc(n)).join('、')}</p>${names?'<ul>'+names+'</ul>':''}
-   <small>${trail}　${source(e.url,'原文')} ${source(e.routeURL,'实况')}</small></article>`;
+   <small>${trail}　${primaryRecord(e)?jump('../../#sources/qq/4','1.0 原文件'):source(e.url,'攻略原文')} ${source(e.support,'辅助资料')} ${source(e.routeURL,'实况')}</small></article>`;
   };
   page('place-'+p.id,p.name,'atlas/place/'+p.id,`<p>${esc(p.desc)}　${p.neighbors.map(place).join(' · ')}</p>
    <h2>精灵分布 · ${idsAt(p).length} 种</h2>

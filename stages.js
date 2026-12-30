@@ -19,7 +19,7 @@ const stageMatchesBattle=(s,b)=>[s.battle,...(stagePartners[s.no]||[])].includes
 const stageIndexForBattle=b=>stageBook.find(s=>stageMatchesBattle(s,b));
 const stagePartners={1:[8,9,10,11,12],2:[13],3:[14],6:[15,16],...extraStages,9:[17,...extraStages[9]]};
 function byCheckpoint(no){
- const list=events.filter(e=>e.before>0&&e.before<=no).sort((a,b)=>b.before-a.before||Number(b.documented||false)-Number(a.documented||false));
+ const list=events.filter(e=>e.before>0&&e.before<=no&&primaryRecord(e)&&!e.detached).sort((a,b)=>b.before-a.before||Number(b.documented||false)-Number(a.documented||false));
  const entries=(rows,field)=>{
   const out=new Map();
   for(const row of rows)for(const v of row[field]){
@@ -53,12 +53,10 @@ function routeNotes(e,id){
  return [e.choice,e.gate,slotInfo(e,id),e.note==='一般遭遇'?'':e.note].filter(Boolean).map(esc).join(' · ')||'一般遭遇';
 }
 function stageCitations(e,item){
- const refs=e.scriptRefs||{};
- const code=refs[item]||(!item?unique(Object.values(refs)).join('、'):'');
  const meta=zoneRef(e);
  const extra=e.support?' '+ref({...e,url:e.support}):'';
  const route=e.routeURL||(e.slots&&e.before?story[stageOf(e.before).episodes.slice(-1)[0]-1].url:null);
- return (code?gameMark()+' <small>脚本 '+code+'</small> ':'')+ref(e)+(meta?' <small>'+meta+'</small>':'')+extra+(route?' '+external(route,e.routeURL?'进度依据':'流程参考'):'');
+ return (e.clue?'<small>攻略线索 · 待核</small> ':'')+ref(e)+(meta?' <small>'+meta+'</small>':'')+extra+(route?' '+external(route,e.routeURL?'进度依据':'流程参考'):'');
 
 }
 function pathBadge(e){
@@ -266,14 +264,14 @@ function showResources(s,r){
   let all;
   if(pending){
    all=new Map();
-   for(const e of events.filter(v=>v.before===0&&(tab==='machines'?v.machine&&!v.shop:!v.machine))){
+   for(const e of events.filter(v=>v.before===0&&(tab==='machines'?v.machine&&(tutor?v.machine==='定点教学':v.machine!=='定点教学'):!v.machine))){
     for(const v of mon?e.pokemon:e.items){if(!all.has(v))all.set(v,[]);all.get(v).push(e)}
    }
   }else all=tutor?r.tutor:r[tab];
   const nameMatch=new Map();
   const match=(e,v,g)=>{
    if(scope==='new'&&e.before!==s.no)return false;
-   if(scope==='game'&&e.url!=='qq:game'&&!e.scriptRefs?.[v])return false;
+   if(scope==='game'&&!primaryRecord(e))return false;
    if(scope==='documented'&&!e.documented)return false;
    if(filter&&!(mon?matchesMonMethod(e,filter):filter===howFound(e)))return false;
    if(key&&mon&&e.shiny&&shinyMatch(shinyFor(v),key))return true;

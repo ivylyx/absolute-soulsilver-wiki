@@ -9,7 +9,7 @@ let collectionCache;
 function collectionLoad(){
  const keys=read(collectionKey,[]);
  const list=Array.isArray(keys)?keys.filter(x=>typeof x==='string'):[];
- return new Set(list.map(k=>k.startsWith('i:')&&ticketNames[k.slice(2)]?'i:'+ticketNames[k.slice(2)]:k));
+ return new Set(list.map(k=>k.startsWith('i:')&&itemAliases[k.slice(2)]?'i:'+itemAliases[k.slice(2)]:k));
 }
 let collectionOwned=collectionLoad();
 const collectionItemName=n=>norm(n)==='pp提升剂'?'PP提升剂':itemAliases[n]||n;
@@ -43,7 +43,7 @@ function collectionIndex(){
  const all=[...pokemon,...item,...machine];
  for(const r of all){
   byKey.set(r.key,r);
-  r.rom=r.kind!=='item'||r.rows.some(e=>e.url==='qq:game'||e.scriptRefs?.[r.name]);
+  r.rom=r.kind!=='item'||r.rows.some(e=>primaryRecord(e));
   r.reg=r.p?(r.id<=151?'kanto':r.id<=251?'johto':r.id<=386?'hoenn':'sinnoh'):'';
   r.match=norm([r.name,r.code,r.m?.alias,r.m?.en,r.m?.type,r.p?.alias,r.p?.en,...(r.p?.types||[]),...(r.p?.abilities||[])].filter(Boolean).join(' '));
  }

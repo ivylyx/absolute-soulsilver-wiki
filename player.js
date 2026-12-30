@@ -1,8 +1,8 @@
 'use strict';
 // 只规范搜索输入，游戏数据继续用原编号关联。
 const queryAliases=new Map(Object.entries({
- ...ticketNames,
- '葛拉西蒂亚花':'冰空花束','虹色之羽':'彩虹羽毛','银色羽毛':'银色之羽','火山镇石':'火山巨石','向尾喵的尾巴':'向尾喵玩偶','剩饭':'吃剩的东西','金属膜':'金属外套','龙之鳞片':'龙鳞','护具':'护身防具','电力增幅器':'电力驱动器','熔岩增幅器':'火力驱动器',
+ ...itemAliases,
+ '重量球':'沉重球','爱情球':'甜蜜球','赠品球':'纪念球','友谊球':'友友球','混合果汁':'果汁牛奶','虹色之羽':'彩虹羽毛','银色羽毛':'银色之羽','火山镇石':'火山巨石','向尾喵的尾巴':'向尾喵玩偶','剩饭':'吃剩的东西','金属膜':'金属外套','龙之鳞片':'龙鳞','护具':'护身防具','电力增幅器':'电力驱动器','熔岩增幅器':'火力驱动器',
  '经验分享':'学习装置','经验共享':'学习装置','生命玉':'生命宝珠','专爱围巾':'讲究围巾','专爱头带':'讲究头带','气息腰带':'气势披带','闪光问答':'异色问答'
 }));
 function queryKey(q){
@@ -16,7 +16,7 @@ function matchedForms(id,q){
  return q?(dexForms[id]||[]).filter(f=>[f.name,f.name+p.name,p.name+f.name,...f.abilities].some(n=>norm(n).includes(q))):[];
 }
 const moveKeywords=m=>[m.name,m.alias,m.en,pad(m.id),machineTitle(m.name),...Object.keys(battleMoveIds).filter(n=>battleMoveIds[n]===m.id)];
-const inOrder=rows=>[...rows].sort((a,b)=>(a.before||99)-(b.before||99)||Number(!!b.documented)-Number(!!a.documented)||Number(!!b.slots)-Number(!!a.slots));
+const inOrder=rows=>[...rows].sort((a,b)=>(a.before||99)-(b.before||99)||Number(primaryRecord(b))-Number(primaryRecord(a))||Number(!!b.documented)-Number(!!a.documented)||Number(!!b.slots)-Number(!!a.slots));
 function playerStage(){
  const last=stageOf(read('ss-stage',0));
  return last&&(stageProgress.completed.includes(last.no)?stageOf(last.no+1)||last:last);

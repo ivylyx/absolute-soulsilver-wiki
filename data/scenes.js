@@ -83,7 +83,7 @@ const scenes = [
     "place": "32号道路",
     "url": "https://jingyan.baidu.com/article/a681b0de5190d53b184346ae.html",
     "img": "https://exp-picture.cdn.bcebos.com/3aae2b4f50b8b43ef8d97afe7132939c2cf7195a.jpg",
-    "note": "林间岔道上的训练家，向他领取奇迹种子。",
+    "note": "旧攻略的林间岔道截图。1.0 获取奇迹种子请优先去桔梗市南边（脚本 #854 入口 16）。",
     "author": "双鱼座的缥缈",
     "site": "百度经验"
   },

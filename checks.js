@@ -71,6 +71,22 @@ function drawChecks(){
  const versions=Object.entries(previousDifferences);
  const group=(t,b)=>`<section class="card sourceGroup"><h2>${t}</h2>${b}</section>`;
  main.innerHTML=`<div class="card filter factIntro">${gameMark()}　下列现象可在文件中复查。是否影响正常游戏，仍需实机验证。<div><a href="#alerts">行前提醒 →</a>　<a href="#trainers">按编号查队伍 →</a>　<a href="#sources">版本与出处 →</a></div></div>`+
+ group('这次对照了哪些资料',`<p>游戏文件决定数值、队伍、掉落和脚本内容。流程视频补充对手身份与到达顺序。「路线推定」表示本站估计的时点，前置任务、徽章和回访条件还会影响实际获取。</p>
+ <div class="chips"><a href="#guide/training">训练和教学 →</a> <a href="#items">道具和技能机 →</a> <a href="#sources/qq/4">原文件版本 →</a></div>
+ <details class="fold"><summary>查看逐项核对范围</summary>
+ <p><b>图鉴与招式</b>　${dex.length} 种宝可梦和 ${Object.values(dexForms).flat().length} 个额外形态，${skills.length} 个招式，${evolutions.length} 条进化记录。默认形态共 ${Object.values(learnset).flat().length} 条升级记录，${Object.values(compat).flat().length} 条技能机和秘传机兼容记录。招式和道具按编号核对，部分译名沿用通行称呼。</p>
+ <p><b>对战</b>　${parties.length} 支队伍，${parties.reduce((n,t)=>n+t[3].length,0)} 个队员。${battles.length} 场关键战的 ${battles.reduce((n,t)=>n+t.team.length,0)} 个队位核对物种、形态、等级、道具和四个招式位。性格、面板和伤害含计算结果，打法属于本站分析。</p>
+ <p><b>地点与事件</b>　${encounters.length} 条分区、时段和遇敌方式记录，${events.filter(e=>e.gift).length} 条赠送、交换和定点记录，${quiz.length} 条烟墨问答路径。地图底图、公开像素图和视频截图只作识别参考。${external(src.sprite,'像素图出处')}</p>
+ <p><b>道具与教学</b>　${events.filter(e=>e.fieldId).length} 处地面道具，${events.filter(e=>e.held).length} 条野生携带记录，${events.reduce((a,e)=>a+(e.teachIds?.length||0),0)} 项定点教学。技能机与秘传机的编号和兼容性均已读取，尚未找到获取地点的光盘保留待核标记。</p>
+ <p>${gameMark()}　${external('https://github.com/ivylyx/absolute-soulsilver-wiki/blob/main/scripts/audit_rom.py','本站核对工具')}　<a href="#sources">文件路径与其他来源 →</a></p></details>`)+
+ group('容易白跑的几个地方',`<p><b>奇迹种子</b>　${locLink('桔梗市')}南侧的 NPC 一次送 2 颗。脚本 #854 入口 16。32 号道路旧脚本 #232 入口 2 未找到地图触发点。</p>
+ <p><b>湛蓝市教学</b>　市中心民宅收 4 份星星沙子。#880 入口 3 检查并写入 ${skillLink(skills[324])}，与 ${qqLink('teach')} 记的信号光束相差一个编号。</p>
+ <p><b>满金百货</b>　一楼货表 18 有无理取闹。找挑衅请去 ${locLink('浅红市')}商店看货表 24。三楼 #898 入口 5 用 12 瓶果汁牛奶换打草结 TM86。</p>
+ <p><b>换会员卡</b>　25 号道路七人连战给五色玻璃哨各 10 个（#216 入口 13）。35 号道路通往满金市的关卡正好要交五色各 10 个（#241 入口 4），换卡前记得留好。</p>
+ <p><b>浅葱市餐厅</b>　#915 入口 8 引用的四支队伍全部含超能力属性。准备瓜西果 ×2。${[631,628,629,630].map(id=>rawLink(id)).join('　')}</p>${gameMark()}`)+
+ group('尚未确认的获取途径',`<p>以下资料保留原出处，不计入战前可得清单。脚本中有发放指令，也要查地图是否还在使用该入口。</p>
+ <details class="fold"><summary>待核的攻略线索与地图入口</summary>${events.filter(e=>e.detached||e.clue).map(e=>record(e,'check')).join('')}</details>
+ <p>另有这些光盘尚未定位到获取事件。${Object.entries(machines).filter(([,id])=>!itemRefs(skills[id-1].name).some(e=>e.machine&&e.machine!=='定点教学'&&primaryRecord(e))).map(([code,id])=>code+' '+skillLink(skills[id-1])).join('　')}</p>`)+
  group('百货领奖和定点事件共用标记',`<p>黑带和谢米共用 1000，贝壳之铃和亚克诺姆共用 994，光之黏土和艾姆利多共用 996。训练家之屋连战结束会清除 994 和 996，尚未发现同处清除 1000。</p>
  ${cautions.filter(t=>['mart-shaymin','lake-flags'].includes(t.id)).map(t=>cautionStrip([t])).join('')}
  <p><b>实机怎么核对</b>　保留领奖前存档，分别测试领过和没领过的路线。亚克诺姆和艾姆利多要在连战后再对照。保持时段、持有物和队首相同，记录能否触发定点战。</p>${gameMark()}`)+
@@ -89,7 +105,7 @@ function drawChecks(){
  <details class="fold"><summary>查看其余记录</summary><div class="caseList">${slots.filter(([n])=>![65,485,618,486].includes(n)).map(anomaly).join('')}</div></details>`)+
  group('诅咒娃娃的升级表顺序',`<p>文件 a/0/3/3 的 #354 记录先列 8 级刺耳声，再列 5 级黑夜魔影。两招也都在 1 级列表内。正常从怨影娃娃进化时已经达到 37 级。</p>
  <p>核查时可在回忆招式界面对照招式是否齐全。原版初始化招式与升级学习的查表方式不同，数据倒序本身不足以证明漏招。</p><div class="chips">${pLink(354)} ${external('https://github.com/pret/pokeheartgold/blob/master/src/pokemon.c#L3048-L3057','初始招式逻辑')} ${external('https://github.com/pret/pokeheartgold/blob/master/src/pokemon.c#L3142-L3166','升级学习逻辑')}</div>`)+
- group('夜钓数据缺口',`<p>共有 74 份野外表长度为 192 字节，缺少 196 字节格式末尾的替换字段。对缺值或零值的水域，只展示可核对的时段。夜间是否仍可钓到，要看游戏执行时的处理。</p>
+ group('夜钓数据缺口',`<p>45 号道路和枯叶市的破旧钓竿、好钓竿表里，五个槽位的物种编号均为 0（野生表 #67、#98）。本站未填入原版遭遇，也未据此断定一定钓不到宝可梦。</p><p>共有 74 份野外表长度为 192 字节，缺少 196 字节格式末尾的替换字段。对缺值或零值的水域，只展示可核对的时段。夜间是否仍可钓到，要看游戏执行时的处理。</p>
  <details class="fold"><summary>查看受影响的地点</summary><div class="chips">${banks.map(locLink).join('')}</div></details>${external('https://github.com/pret/pokeheartgold/blob/master/include/wild_encounter.h','野外表结构参考')}`)+
  group('烟墨问答 · 跳题与旧表修订',`<p>脚本 #943 有 ${quiz.length.toLocaleString('zh-CN')} 条路径，结果为 ${quizSpecies.length} 种 Lv. 10 异色宝可梦。前三题按选项序号走 1 → 4 → 2、2 → 5 → 2 或 5 → 4 → 2 时，脚本直接进入最后一题。共 21 条路径只需作答四次。${gameMark()}　<a href="#guide/quiz">查询问答 →</a></p>
  <p>与 ${qqLink('quiz')} 的 718 条已整理记录相比，有 ${quizDifferences.length} 条结果不同。以游戏脚本的分支和宝可梦编号为准。汉字标签辅助辨认，遇到出入请按顺序选。${external('https://www.bilibili.com/video/BV11b41187DT/?p=11&t=1698','70 君实况 · 大舌贝')}。</p>
