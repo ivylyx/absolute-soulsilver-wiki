@@ -127,7 +127,13 @@ function setupDetail(kind,id){
    btns.forEach(n=>n.classList.toggle('selected',n===b));
   });
  }
- if(h?.folds)$$('details',detail).forEach((d,i)=>d.open=h.folds.includes(i));
+ if(h?.folds){
+  $$('details',detail).forEach((d,i)=>{
+   if(d.matches('.combatSheet'))setBoardFold(d,h.folds.includes(i));
+   else d.open=h.folds.includes(i);
+  });
+  if(kind==='battle')syncBoardFolds(detail);
+ }
  const copy=$('[data-copy-link]',detail);
  copy.onclick=async()=>{
   const value='https://ivylyx.github.io/absolute-soulsilver-wiki/'+location.hash;

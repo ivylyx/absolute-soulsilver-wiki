@@ -152,3 +152,99 @@ body[data-page=battles] .filter .sub{display:flex;align-items:center;flex-wrap:w
  body[data-page=battles] .filter .sub a{font-size:11px}
  .battleFoot,.battleFoot .link,.battleFoot .external{font-size:12px}
 }
+
+/* 点击精灵名或面板展开，不离开当前对战。 */
+.allProfiles,.combatSheet>summary,.sheetAction,.sheetQuick,.sheetFacts,.sheetLinks,.sheetMoveHead>span:first-child,.sheetMoveInfo{display:flex;align-items:center}
+.allProfiles,.sheetAction{flex:none;gap:3px;color:var(--blue);font-size:13px;font-weight:600;line-height:1.5}
+.allProfiles{min-height:29px;white-space:nowrap}
+.allProfiles[aria-expanded=true] .ic,.combatSheet[open] .sheetAction .ic{transform:rotate(180deg)}
+#details .block:has(.battleBoard)>h3{display:flex;align-items:center;justify-content:space-between}
+.battleMon{position:relative;align-self:start}
+.battleMon:has(.combatSheet[open]){border-color:var(--blue)}
+.combatSheet>summary{list-style:none;justify-content:space-between;cursor:pointer;column-gap:5px;min-height:42px;padding-top:5px}
+.combatSheet>summary::-webkit-details-marker{display:none}
+.combatSheet>summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sheetQuick{justify-content:space-between;flex:1;line-height:1.3;text-align:center;font-size:11px;color:var(--sub)}
+.sheetQuick span:first-child{writing-mode:vertical-rl;letter-spacing:2px;font-size:10px}
+.sheetQuick b{display:block;font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
+.sheetAction{background:var(--soft);border-radius:6px;font-size:12px;min-height:26px;padding:2px 6px;margin-left:3px}
+.combatSheet>summary:hover .sheetAction{color:var(--card);background:var(--blue)}
+.sheetContent{font-size:13px;line-height:1.5;padding-top:7px}
+.sheetNumbers{padding:7px 4px;background:var(--fill);border-radius:8px}
+.sheetNumbers>div{display:grid;grid-template-columns:1.4fr repeat(6,minmax(0,1fr));text-align:center;font-variant-numeric:tabular-nums;line-height:1.65}
+.sheetNumbers small,.sheetNumbers>div:last-child,.sheetNumbers span:first-child{color:var(--sub);font-size:12px}
+.sheetNumbers b{font-size:14px}
+.sheetNumbers .up{color:#c14c28}
+.sheetNumbers .down{color:var(--blue)}
+:root[data-theme=dark] .sheetNumbers .up{color:#ff9f81}
+.sheetFacts,.sheetLinks{justify-content:space-between;gap:3px 6px;flex-wrap:wrap;font-size:12px}
+.sheetFacts{margin:7px 0 2px}
+.sheetHint{font-size:12px;line-height:1.5;color:var(--sub)}
+.sheetEffect{margin:7px 0}
+.sheetEffect small{font-size:11px;margin-left:6px;color:var(--sub)}
+.sheetEffect button{font-weight:650}
+.sheetMoveHead{display:grid;grid-template-columns:1fr 38px 42px 28px;align-items:center;text-align:center;font-size:12px;min-height:26px}
+.sheetMoveHead>span:first-child{gap:5px;text-align:left;flex-wrap:wrap}
+.sheetLegend{color:var(--sub);margin-top:9px;background:var(--fill);border-radius:5px;padding-left:5px}
+.sheetMoveHead button{font-size:14px;font-weight:600;min-height:26px}
+.sheetMoveHead .pill{font-size:11px;min-width:25px;padding:1px 4px;border-radius:5px}
+.sheetMoveHead small{font-size:12px}
+.sheetMove,.sheetEmpty{padding:5px 0;border-bottom:1px solid var(--line)}
+.sheetEmpty{color:var(--sub)}
+.sheetMoveInfo{color:var(--sub);font-size:12px;justify-content:space-between;gap:5px}
+.sheetMoveInfo a{flex:none;display:flex;align-items:center;min-height:24px}
+.sheetMove+.sheetHint,.sheetEmpty+.sheetHint{margin-top:6px}
+.sheetLinks :is(.link,.external){font-size:12px;min-height:30px}
+.ruleReadout{background:var(--fill);border-radius:10px;padding:12px 15px;font-size:14px;line-height:1.65;margin:12px 0}
+.battleMon:has(.combatSheet[open]) :is(.boardMoves,.boardStats>span,.sheetQuick){display:none}
+.battleMon:has(.combatSheet[open]) .boardRefs{margin-left:0;justify-content:space-between;width:100%}
+.combatSheet[open]>summary{min-height:0;justify-content:flex-end;padding:0}
+.battleMon .boardIdentity [data-open-profile]{cursor:pointer}
+@container fighter (min-width:280px){
+ .unit .boardMain,.battleMon:has(.combatSheet[open]) .boardMain{padding-right:57px}
+ .unit .boardGear,.battleMon:has(.combatSheet[open]) .boardGear{margin-right:-57px}
+ .unit .sheetQuick{display:none}
+ .unit .combatSheet>summary,.combatSheet[open]>summary{position:absolute;top:6px;right:7px;min-height:26px;padding:0}
+}
+@container board (max-width:630px){
+ .unit .combatSheet>summary,.combatSheet[open]>summary{right:0;top:4px}
+ .boardGrid .battleMon .boardMain .boardIdentity{gap:2px 5px}
+ .boardGrid .battleMon .boardMain .boardIdentity button{font-size:15px}
+ .boardGrid .combatSheet[open] .sheetContent{padding-bottom:8px}
+}
+@container fighter (max-width:315px){
+ .sheetNumbers small,.sheetNumbers>div:last-child,.sheetNumbers span:first-child,.sheetHint,.sheetMoveHead small{font-size:11px}
+ .sheetMoveHead{grid-template-columns:1fr 32px 39px 23px}
+ .sheetMoveHead button{font-size:13px}
+ .sheetQuick b{font-size:12px}
+ .sheetMoveHead>span:first-child{gap:3px}
+ .boardMain .boardCalc .ic{display:none}
+}
+@media(max-width:720px){
+ .battleCard .coachHead{position:relative;display:grid;grid-template-columns:auto 1fr auto}
+ .battleCard .coachHead>:first-child{grid-row:span 2}
+ .battleCard .coachHead>div{grid-column:2;grid-row:span 2}
+ .battleCard .coachHead .tactic{font-size:11px;line-height:1.3;text-align:right;background:transparent;padding:0}
+ .battleCard .coachHead .allProfiles{font-size:12px;justify-self:end;min-height:25px}
+ #details .block:has(.battleBoard)>h3 .allProfiles{font-size:12px;min-height:21px}
+}
+.combatSheet{padding:0}
+.itemEstimate{font-size:12px;color:var(--blue);margin-top:3px}
+@container board (max-width:630px){
+ .battleCard .boardGrid .battleMon{padding-block:4px}
+ .battleCard .boardGrid .boardMain{padding-right:56px}
+ .battleCard .boardGrid .boardGear{margin-right:-56px;min-height:20px;align-self:center}
+ .battleCard .boardGrid .boardIcon .sprite{width:43px;height:43px}
+ .battleCard .boardGrid :is(.boardIdentity,.boardCalc){min-height:22px}
+ .battleCard .boardMoves{margin-top:1px}
+ .battleCard .boardMoves>*{min-height:27px}
+ .battleCard .boardGrid .combatSheet>summary{position:static;min-height:21px;padding:1px 0 0}
+ .battleCard .boardGrid .combatSheet[open]>summary{min-height:0}
+ .battleCard .sheetAction{position:absolute;top:4px;right:0}
+ .battleCard .sheetQuick span:first-child{writing-mode:horizontal-tb;letter-spacing:0}
+ .battleCard .sheetQuick b{display:inline;margin-left:2px;font-size:12px}
+}
+@container fighter (max-width:311px){
+ .battleCard .sheetQuick span:first-child{display:none}
+ .battleCard .sheetQuick b{font-size:11px}
+}

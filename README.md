@@ -16,6 +16,12 @@
 
 数值表见 [data/mechanics.js](data/mechanics.js)，737 支队伍的 2,722 个队位见 [data/foes.js](data/foes.js)。伤害计算在浏览器内完成，使用适配本版的 [Smogon 第四世代计算逻辑](https://github.com/smogon/damage-calc/blob/master/calc/src/mechanics/gen4.ts)（@smogon/calc 0.12.0，[MIT 许可](vendor/LICENSE-smogon.txt)）。部分道具、特性和特殊招式仍按第四世代规则估算。
 
+### 逐只查看对手的能力、招式和道具
+
+在[关键对战](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles)点精灵名或「数据」，也可以「全部展开」。卡片对照该形态的六项种族值与本场推算面板，说明特性、道具及四个招式槽。点攻击招式旁的「试算」会让该对手使用这一招，自己的队员作为守方。没有保存队伍时会使用示例队员。
+
+50 场对战涉及 190 种招式、36 种携带物和 56 种特性。数值优先取自 The End 1.0。效果说明按招式或携带效果号与公开程序整理，详见[计算与效果依据](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles/evidence/1)。基础概率未计天恩等修正，特殊效果仍需实测。
+
 ## 探索和备战
 
 - [探索清单与回访](https://ivylyx.github.io/absolute-soulsilver-wiki/#explore) 覆盖地图上的 95 个地点。标记到过或完成一项后，推进阶段即可查看本次新开放的项目。也可以单独收藏要回访的事件。每个地点的同种野外宝可梦合并计数，互斥奖励和烟墨问答只计一次，点开可记下自己的选择。完整探索包括进度待核的线索。

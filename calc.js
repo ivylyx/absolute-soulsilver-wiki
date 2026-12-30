@@ -17,7 +17,12 @@ function ssRoute(tab,k,id,arg,mine){
   if(k!=='vs'||!battles[id])return false;
   ssChangeBattle(id);
  }else if(tab==='calc'){
-  if(k==='vs'||k==='fight'){
+  if(k==='from'){
+   if(!battles[id]?.team[arg]?.moveIds.includes(mine)||!mine||skills[mine-1].category==='变化')return false;
+   ssLabFor(id,arg);
+   const {a,d,sample}=ssLab;
+   Object.assign(ssLab,{a:d,d:a,fromFoe:true,sample:false,guardSample:sample,move:mine});
+  }else if(k==='vs'||k==='fight'){
    if(!battles[id])return false;
    ssLabFor(id,arg,mine||0,true);
   }else if(k==='npc'){
@@ -45,8 +50,9 @@ function ssFieldOpts(){
 function ssSetCalcUnit(key,u,edited=false){
  ssLab[key]=ssCopy(u);
  if(edited)ssLab[key].edited=true;
+ if(key==='d'){ssLab.guardSample=false;if(ssLab.fromFoe)ssLab.at=-1}
  if(key==='a'){
-  ssLab.at=-1;ssLab.sample=false;
+  if(!ssLab.fromFoe)ssLab.at=-1;ssLab.sample=false;
   if(!edited||!u.moves.includes(ssLab.move))ssLab.move=ssFirstMove(u);
   delete ssLab.f.hits;
  }
@@ -55,7 +61,7 @@ function ssSetCalcUnit(key,u,edited=false){
 function ssSide(key){
  const u=ssLab[key],m=ssMon(u),p=ssFieldOpts(),neutral=[ssLab.a,ssLab.d].some(x=>['Air Lock','Cloud Nine'].includes(ssBridge.abilities[x.ability]));
  const speed=ssSpeed(u,neutral?'':p.weather,p[key==='a'?'tailA':'tailD']);
- const meta=u.rom?'训练家 #'+u.rom+(u.edited?' · 已调整':' · 推算'):key==='a'&&ssLab.sample?'示例队员':u.edited?'手动参数':'当前参数';
+ const meta=u.rom?'训练家 #'+u.rom+(u.edited?' · 已调整':' · 推算'):(key==='a'?ssLab.sample:ssLab.guardSample)?'示例队员':u.edited?'手动参数':'当前参数';
  return `<section class="ssSide">
  <div class="ssHeading"><small>${key==='a'?'攻方':'守方'}</small><button class="link" data-ss-edit="${key}">修改参数 ${ic('chevron-right',14)}</button></div>
  <button class="ssHero" data-ss-change="${key}" aria-label="更换${key==='a'?'攻方':'守方'}宝可梦">${sprite(u.id,76)}<span><b>${ssName(u)}</b> ${ic('chevrons-up-down',14)}<small>Lv.${u.lv} · 速度 ${speed}</small></span></button>
@@ -118,13 +124,13 @@ function ssEnv(h){
 function drawCalc(){
  if(!ssLab)ssLabFor(ssTeam.battle,ssTeam.enemy,0,true);
  const {a,d,bid,move,at}=ssLab,b=battles[bid],h=ssHit(a,d,move,ssFieldOpts());
- const raw=[a,d].filter(u=>u.rom);
+ const raw=[a,d].filter(u=>u.rom),opponent=ssLab.fromFoe?a:d;
  main.innerHTML=ssLinks()+`<div id="ssCalc">
  <section class="ssLoad card">
  <div class="ssPreset">${ssParty.length?ssSelect('loadPlayer',[[-1,'选择我的队员'],...ssParty.map((u,i)=>[i,ssWho(u)])],at,'载入队员'):'<a class="link" href="#team">＋ 添加我的队员</a>'}
  ${ssChooseBattle(bid,'loadBattle')}<button class="link" data-ss-reset>重置</button></div>
- ${b?ssEnemyBar(b,d.rom===b.team[ssLab.slot]?.rom&&d.slot===b.team[ssLab.slot]?.slot?ssLab.slot:-1,'ss-load-foe'):''}
- <div class="ssMini">${b?'点对手载入守方。'+(b.team.length>=4?`<span class="ssMoreFoes">共 ${b.team.length} 只，可左右滑动。</span>`:''):''}${ssLab.sample?'攻方为本场推荐示例。':''}手动调整仅用于试算，不影响已保存队伍。</div></section>
+ ${b?ssEnemyBar(b,opponent.rom===b.team[ssLab.slot]?.rom&&opponent.slot===b.team[ssLab.slot]?.slot?ssLab.slot:-1,'ss-load-foe'):''}
+ <div class="ssMini">${b?(ssLab.fromFoe?'对手为攻方，选择我方队员来承受攻击。':'点对手载入守方。')+(b.team.length>=4?`<span class="ssMoreFoes">共 ${b.team.length} 只，可左右滑动。</span>`:''):''}${ssLab.sample?'攻方为本场推荐示例。':ssLab.guardSample?'守方为本场推荐示例。':''}手动调整仅用于试算，不影响已保存队伍。</div></section>
  <div class="ssCalcGrid"><div><section class="card ssDuel">
  ${ssSide('a')}<button data-ss-flip aria-label="互换攻防" title="互换攻防">⇄</button>${ssSide('d')}</section>
  <section class="card ssPanel ssResult" aria-live="polite">${ssMoveResult(h)}</section>
@@ -143,7 +149,10 @@ function drawCalc(){
 }
 function ssLoadFoe(i){
  const b=battles[ssLab.bid];if(!b?.team[i])return;
- ssLab.d=ssFoe(b.team[i]);ssLab.slot=i;
+ if(ssLab.fromFoe){
+  ssLab.a=ssFoe(b.team[i]);ssLab.move=ssFirstMove(ssLab.a);
+ }else{ssLab.guardSample=false;ssLab.d=ssFoe(b.team[i])}
+ ssLab.slot=i;
  ssLab.f={weather:'auto',doubles:ssDoubles(b)};
  drawCalc();
 }
@@ -153,7 +162,7 @@ document.addEventListener('click',e=>{
  if(x.ssEdit)ssOpenEditor({from:x.ssEdit,unit:z[x.ssEdit],level:z[x.ssEdit].lv});
  else if(x.ssChange)ssOpenEditor({from:x.ssChange,level:z[x.ssChange].lv});
  else if('ssFlip'in x){
-  [z.a,z.d]=[z.d,z.a];z.at=-1;z.sample=false;z.move=ssFirstMove(z.a);
+  [z.a,z.d]=[z.d,z.a];z.fromFoe=false;z.at=-1;[z.sample,z.guardSample]=[z.guardSample,z.sample];z.move=ssFirstMove(z.a);
   z.f={weather:z.f.weather,doubles:z.f.doubles,gravity:z.f.gravity,tailA:z.f.tailD,tailD:z.f.tailA};
   drawCalc();
  }else if(x.ssLoadFoe)ssLoadFoe(+x.ssLoadFoe);
@@ -169,7 +178,13 @@ document.addEventListener('change',e=>{
  if(!ssLab)return;
  const {ssSelect:k,ssField:field}=e.target.dataset,value=e.target.value;
  if(k==='loadPlayer'&&ssParty[value]){
-  ssLab.at=+value;ssLab.sample=false;ssLab.a=ssCopy(ssParty[value]);ssLab.move=ssFirstMove(ssLab.a);delete ssLab.f.hits;drawCalc();
+  ssLab.at=+value;
+  if(ssLab.fromFoe){
+   ssLab.guardSample=false;ssLab.d=ssCopy(ssParty[value]);
+  }else{
+   ssLab.sample=false;ssLab.a=ssCopy(ssParty[value]);ssLab.move=ssFirstMove(ssLab.a);delete ssLab.f.hits;
+  }
+  drawCalc();
  }else if(k==='loadBattle'&&battles[value]){ssLab.bid=+value;ssLoadFoe(0)}
  else if(k==='calcWeather'){ssLab.f.weather=value;drawCalc()}
  else if(k==='hitCount'){ssLab.f.hits=+value;drawCalc()}

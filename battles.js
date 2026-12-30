@@ -12,7 +12,7 @@ function spotlights(){
 }
 function battleHead(b,full=false){
  return `<div class="coachHead">${coachFace(b)}<div><small>${b.badge}　·　${full?locLink(b.place)||b.place:b.place}${full?'':'　·　'+b.team.length+' 只'}</small>
- <h2 ${full?'id="dialogTitle"':''}>${b.name}</h2></div><span class="tactic">${b.plan}</span></div>`;
+ <h2 ${full?'id="dialogTitle"':''}>${b.name}</h2></div><span class="tactic">${b.plan}</span>${full?'':boardAllButton()}</div>`;
 }
 const battleMoveIds={催眠粉:79,睡眠粉:79,诅咒:174,痛苦平分:220,空气斩:403};
 const seenAt=(b,m)=>m.sec!=null?external(b.sources[0].url.replace(/([?&])t=[\d.]+/, '$1t='+m.sec),'出场 '+Math.floor(m.sec/60)+':'+pad(m.sec%60,2)):'';
@@ -35,10 +35,10 @@ function battleMove(id,slot){
 }
 function battleMember(b,i,full){
  const m=b.team[i],u=ssFoe(m),name=memberName(m);
- const item=ssItemName(u),itemIndex=items.indexOf(item);
+ const item=ssItemName(u);
  const where=m.abilitySource==='form'?'形态唯一':m.ability?'实况或攻略':'推算';
  const note=m.configOnly?'仅配置':full?seenAt(b,m):'';
- const stat=full?ssMon(u).rawStats:null;
+ const stat=ssMon(u).rawStats;
  const extra=full?`<div class="boardStats">
  <span title="${ssNatureText(u.nature)}">推算 · ${ssNLabel[u.nature]}　个体 ${u.iv[0]}　速度 ${stat.spe}</span>
  <div class="boardRefs"><button class="link" data-detail="trainer/${m.rom}" aria-label="查看训练家 ${m.rom} 号，原始队位 ${m.slot}">#${m.rom} · 队位 ${m.slot}</button>${note}</div></div>
@@ -46,15 +46,15 @@ function battleMember(b,i,full){
  return `<div class="battleMon${full?' unit':''}" data-trainer="${m.rom}" data-slot="${m.slot}">
  <div class="boardMain">
  <button class="boardIcon" data-detail="pokemon/${m.id}" aria-label="查看${name}图鉴">${sprite(m.id,54)}</button>
- <div class="boardIdentity"><button data-detail="pokemon/${m.id}">${name}</button><b>Lv.${m.lv}</b><span class="boardTypes">${(m.types||ssDex(u).types).map(pill).join('')}</span></div>
+ <div class="boardIdentity"><button data-open-profile aria-expanded="false" title="展开${name}的对战数据">${name}</button><b>Lv.${m.lv}</b><span class="boardTypes">${(m.types||ssDex(u).types).map(pill).join('')}</span></div>
  <a class="boardCalc" href="#calc/vs/${b.id}/${i}" aria-label="对${name}试算伤害">${ic('zap',13)}试算</a>
  <div class="boardGear">
  <span><small>特性</small>${u.ability}<em title="${where}">${where==='推算'?'推算':full?where:''}</em></span>
- <span><small>道具</small>${itemIndex>=0?`<button data-detail="item/${itemIndex}">${item}</button>`:item}</span>
+ <span><small>道具</small><button data-detail="${boardItemPath(u.item)}">${item}</button></span>
  ${m.configOnly&&!full?'<em>仅配置</em>':''}</div>
  </div>
  <div class="boardMoves" role="group" aria-label="${name}的四个招式槽">${m.moveIds.map(battleMove).join('')}</div>
- ${extra}</div>`;
+ ${extra}${boardFold(b,i,stat)}</div>`;
 }
 function battleBoard(b,full=false){
  const groups=boardGroups(b),relay=b.id===16;
@@ -73,7 +73,7 @@ function boardChanges(b){
 function battleBody(b){
  const target=stageIndexForBattle(b);
  const note=b.sources.some(s=>s.url.includes('BV1fr4y1q7ym'))?'出场时间取自 70 君 1.0 实况。队伍与等级已对照摸鱼咕咕怪的 The End 实况，后者未标小版本。两次出场顺序可能不同。':'';
- return section('1.0 队伍配置 · '+b.team.length+' 只',battleBoard(b,true)+boardChanges(b)+
+ return section('1.0 队伍配置 · '+b.team.length+' 只'+boardAllButton(),battleBoard(b,true)+boardChanges(b)+
  `<div class="sub boardEvidence">${gameMark()}　按原始队位排列，实际出场顺序可能不同。对手身份按实况与攻略核对。性格、个体值和标记为「推算」的特性按建队规则计算，速度按努力值 0、未计道具和场地的面板数值显示。${b.team.some(m=>m.configOnly)?'「仅配置」表示未核到实况出场。':''}${b.team.some(m=>m.form)?'特殊形态共用默认图标和图鉴链接。':''}</div>`)+
  section('本站分析与应对',ssTeamLinks(b)+(target?`<a class="callout" href="#stages/${target.no}">${ic('flag',16)} ${target.name}战前 · 对策、可得精灵与道具 →</a>`:'')+`<p>${b.design}</p>`+tacticalPanel(b))+
  section('本站建议 · 换人和收尾',`<p>${b.advice}</p>`)+section('实况与攻略出处',`<div class="sub">${note} ${b.coach?external(coachSource+b.coach,'训练家图源'):''}</div><div class="battleSources">${battleSources(b)}</div>`);

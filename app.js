@@ -496,7 +496,7 @@ function drawSources(){
  group('QQ 群文件 · The End 1.0',`<p>在 QQ 群文件中打开「绝对魂银The End 1.0」文件夹，可按下列文件名和日期查找。群内资料没有公开直链，以下链接指向站内来源信息。本站只整理游戏数据，不提供群文件下载。</p>`+
  Object.entries(qqFiles).map(([k,[name,date,desc]])=>`<div class="record"><b>${name}</b>　${qqLink(k)}<p>${date} · ${desc}</p></div>`).join(''))+
  group('捕捉、交换与定点记录',row(src.wild,'忘恩傅艺 · 全国图鉴分布','与群文件中的捕捉记录交叉整理。部分资料未标注小版本。普通遇敌优先采用游戏内分区表。')+row(src.fixed,'白希洛 · 定点精灵','赠送条件、交换与定点事件。')+row('https://tieba.baidu.com/p/5201805086','咸鱼comming · 龙系道馆固定闪各类组成链接','贴吧精品目录收录的问答汇总，配合群内记录回查。'))+
- group('个人队伍与伤害计算',`<p>${gameMark()}　种族值、属性、相克表、配招和对手配置用于备战与伤害估算。队员搭配、首发和补强建议来自本站分析。训练家的性格和特性按本版建队规则推算。</p><div><a href="#team">我的队伍 →</a>　<a href="#calc">伤害计算 →</a></div>${ssModelSources()}`)+
+ group('个人队伍与伤害计算',`<button class="link" data-detail="evidence/1">对战数据、道具与招式效果依据 →</button><p>${gameMark()}　种族值、属性、相克表、配招和对手配置用于备战与伤害估算。队员搭配、首发和补强建议来自本站分析。训练家的性格和特性按本版建队规则推算。</p><div><a href="#team">我的队伍 →</a>　<a href="#calc">伤害计算 →</a></div>${ssModelSources()}`)+
  group('阶段备战的判定方法',`<p>各阶段以进入该场对战前为界。1.0 配置、脚本、地图号说明了物品和宝可梦的来源，相关实况用来判断能否在战前到达。按 70 君与沁竹成书的实况及图文攻略整理，关都可调整顺序。${external('https://www.andlaou.com/archives/62343/12/','先挑战阿杏的路线')}。标注“路线推定”的项目依据可抵达地点、分布表、秘传机要求及攻略回访时间整理，商店上架时间、限时事件和支线条件可能另有要求。进度待核的记录不计入战前累计。</p>
  <p>对策由本站根据对方出场记录与改版属性整理。默认统计直接获取，不包括进化推算。培养路线仅列等级、亲密度和已知有取得途径的道具进化，进化条件按游戏内进化表列出。可选赠送、兑换和捕捉条件请逐条查看。招式教学单列，技能机编号以游戏内的对应表为准。</p>
  <details><summary>战前资源与原片时间点</summary>${events.flatMap(e=>[e.url,e.routeURL].filter(u=>u?.includes('bilibili')).map(u=>row(u,e.place+' · '+e.items.join('、'),e.note))).join('')}</details>`)+
@@ -555,16 +555,20 @@ function showDetail(k,id){
   title='训练家 #'+id;body=partyBody(partiesById.get(id));
  }else if(k==='battle'&&battles[id]){
   const b=battles[id];title=b.name;head=battleHead(b,true);body=battleBody(b);
+ }else if(k==='held'&&boardHeld[id]&&!items.includes(romItems[id])){
+  title=romItems[id];body=boardItemDetail(id)+'<div class="sub">1.0 训练家队伍中有此道具，玩家获取途径待核实。</div>';
+ }else if(k==='evidence'&&id===1){
+  title='对战数据与计算依据';body=boardProfileEvidence();
  }else if(k==='move'&&skills[id-1]){
   const m=skills[id-1];title=m.name;head=`<h2 id="dialogTitle">${m.name}</h2><b class="tm-code">${machineTitle(m.name)}</b>`;
   body=`<div class="row">${pill(m.type)}${m.category}　威力 ${m.power??'—'}　命中 ${m.accuracy??'—'}　PP ${m.pp}</div><p class="sub">#${pad(id)}　${m.en} ${m.alias?' · 旧称 '+m.alias:''}</p>
   <p>${(m.adjusted?displayChange(m):'表内参数与原版一致')+'　'+(m.note||'')}　${gameMark()} ${m.nameSource?external(m.nameSource,'实况招式名'):''} ${csv('move_changelog','历史变更')}</p>`+
 
-  (m.category!=='变化'?`<a class="ssTrial link" href="#calc/test/${id}">${ic('zap',15)} 试算这个招式的伤害 →</a>`:'')+collectionToggle('move',id)+contextCautions('items',m.name)+section('入手提示',inOrder(itemRefs(m.name).filter(e=>e.machine)).map(e=>record(e,'item',m.name)).join(''))+section('教学与购买',trainFor(m).map(trainRow).join(''))+
+  boardMoveDetail(m)+(m.category!=='变化'?`<a class="ssTrial link" href="#calc/test/${id}">${ic('zap',15)} 试算这个招式的伤害 →</a>`:'')+collectionToggle('move',id)+contextCautions('items',m.name)+section('入手提示',inOrder(itemRefs(m.name).filter(e=>e.machine)).map(e=>record(e,'item',m.name)).join(''))+section('教学与购买',trainFor(m).map(trainRow).join(''))+
   tmDetail(m)+relatedBattles(b=>b.team.some(t=>t.moves.some(n=>n===m.name||n===m.alias||battleMoveIds[n]===m.id)),'配置或实况中有此招的对手')+section('升级可学 · The End 1.0',gameMark()+'<div class="chips">'+(dex.filter(p=>learnset[p.id]?.some(t=>t[1]===id)).map(p=>pLink(p.id)).join('')||'1.0 升级表未收录')+'</div>');
  }else if(k==='item'&&items[id]){
   title=itemAliases[items[id]]||items[id];
-  body=collectionToggle('item',items.indexOf(title))+contextCautions('items',title)+section('获取记录',inOrder(itemRefs(title)).map(e=>record(e,'item',title)).join(''))+
+  body=collectionToggle('item',items.indexOf(title))+boardItemDetail(boardItemId[title])+contextCautions('items',title)+section('获取记录',inOrder(itemRefs(title)).map(e=>record(e,'item',title)).join(''))+
    section('相关进化',evolutions.filter(e=>e.method.includes(title)).map(evolutionRow).join(''))+
    section('对应招式',skills.filter(m=>m.name===title).map(skillLink).join(''));
  }else if(k==='qq'&&Object.values(qqFiles)[id]){
