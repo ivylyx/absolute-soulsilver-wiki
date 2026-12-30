@@ -110,6 +110,24 @@ function guideLinks(id){
  const note=id===340?'开局可拿泥泥鳅，龙舞需要另外孵蛋。':g.route;
  return `<div class="quickFind guideFind">${ic('route',17)}<div><b>${g.label}</b>　${where}<div>${note}</div></div></div>`;
 }
+// 比较同一敌人的两个实际选择。双方数值、道具和相克沿用站内第四世代计算器。
+function buildExample(id){
+ if(id!==195&&id!==219)return '';
+ const sunny=id===219;
+ const fight=battles[sunny?5:16],target=fight.team.find(t=>t.id===(sunny?212:135));
+ const attacker=ssUnit(id,target.lv,{iv:Array(6).fill(15),ability:buildPicks.get(id).ability});
+ const defender=ssFoe(target);
+ const cases=sunny?[['雨天',53,'Rain'],['晴天',53,'Sun']]:[['泥巴射击',341,''],['地震',89,'']];
+ const lines=cases.map(([label,move,weather])=>({label,hit:ssHit(attacker,defender,move,{weather})}));
+ const max=Math.max(...lines.map(row=>row.hit.hi)),hp=lines[0].hit.max;
+ const note=sunny?'已计入巧可果。在这组条件下，日照把雨天换成晴天后，最低伤害也超过巨钳螳螂的满血 HP。':'限级时先让乌波学地震再进化。雷伊布有气势披带，满血时还得准备补刀。';
+ return `<div class="buildExample"><button class="link" data-detail="battle/${fight.id}">${fight.name} · ${ssName(defender)}　HP ${hp} ${ic('chevron-right',14)}</button>
+ <div>Lv. ${target.lv} ${ssName(attacker)} · ${sunny?'喷射火焰':'两种地面招式'}伤害试算</div>
+ ${lines.map(({label,hit})=>`<div class="buildEstimate"><span>${label}</span><i><i style="width:${100*hit.hi/max}%"><i style="width:${100*hit.lo/hit.hi}%"></i></i></i><b>${ssRange(hit)}</b></div>`).join('')}
+ <p>${note}</p>
+ <details><summary>试算条件与依据</summary>我方性格无修正，个体值均为 15，努力值为 0，无道具。对手按本场配置。按命中、非要害、双方未强化计算。深色条到最低伤害，浅色延伸到最高伤害。未模拟出手先后、换人和对手反击。${gameMark()} ${external('https://github.com/smogon/damage-calc/blob/master/calc/src/mechanics/gen4.ts','第四世代计算公式')}</details></div>`;
+}
+
 function guideSteps(p,plan,no){
  const g=buildGuides[p.id],extra=buildExtras(p.id);
  const team=g.other?.map(pLink).join('')||'';
@@ -120,6 +138,7 @@ function guideSteps(p,plan,no){
  <b>推荐四招</b><div class="guideMoves">${plan.moves.map(e=>skillLink(e.m)).join('')}</div>
  <p>${g.swap}</p>
  ${extra.filter(e=>!e.egg).map(e=>`<div class="guideLesson">${skillLink(e.m)}　${locLink(e.place)} · ${e.how} <small>脚本 #${e.bank} / ${e.entry}</small></div>`).join('')}
+ ${buildExample(p.id)}
  ${g.proof?`<div class="guideProof">${gameMark()}　${g.proof} ${(g.refs||[]).map(([url,title])=>external(url,title)).join(' ')}</div>`:''}
  </div>`;
 }
@@ -277,7 +296,7 @@ function buildPoster(plan,r){
 }
 function installBuilds(){
  const topics=['全部精选','前期','改版加强','冷门','保留进化前','特性变化','低成本','针对强敌','通关轮椅','灵活补位','晴天'];
- const notes=['本站按通关用途推荐。点开看获取、过渡配招和实战。','前三馆前能开始捕捉或培养，完整配招可能稍后才学会。','按默认形态比较，六项种族值总和高于第四世代。','本站挑选的非常规队员，不代表实际使用率。','保留当前形态有独立价值，进化与否可自行决定。','与第四世代的可用特性不同，已合并旧译名。','这套招式不消耗一次性技能机。仍可能需要回忆、练级或进化道具。','针对关都、再战与后续强敌，注意对手的补盲和道具。','省心通关的四个选择。沼王适合前期，龙舞鲶鱼王要孵蛋，巨蔓藤和日照蜗牛适合搭档。','用来补队伍的短板。查清技能机、教学材料和可替换的招式，再决定练哪只。','熔岩蜗牛先开晴，叶绿素队友借晴天提速。留意其他天气手会换掉晴天。'];
+ const notes=['本站按通关用途推荐。点开看获取、过渡配招和实战。','前三馆前能开始捕捉或培养，完整配招可能稍后才学会。','按默认形态比较，六项种族值总和高于第四世代。','本站挑选的非常规队员，不代表实际使用率。','保留当前形态有独立价值，进化与否可自行决定。','与第四世代的可用特性不同，已合并旧译名。','这套招式不消耗一次性技能机。仍可能需要回忆、练级或进化道具。','针对关都、再战与后续强敌，注意对手的补盲和道具。','省心通关的四个选择。沼王适合前期，龙舞鲶鱼王要孵蛋，巨蔓藤和日照蜗牛适合搭档。','用来补队伍的短板。查清技能机、教学材料和可替换的招式，再决定练哪只。','日照能增强火招、削弱水招，让日光束直接出手。只有叶绿素等对应特性才会在晴天提速。'];
  const filter=$('.dexFilter');
  const featured=[195,340,219,465];
  filter.insertAdjacentHTML('beforebegin',`<div id="buildLead" class="card">

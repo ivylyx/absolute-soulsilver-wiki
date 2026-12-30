@@ -87,7 +87,7 @@ function ssRecipe(u,id){
  if(lv&&lv<=u.lv)return 'Lv.'+lv;
  if(k)return k;
  const extra=buildExtras(u.id).find(e=>e.m.id===id);
- if(extra)return extra.egg?'泥泥鳅遗传':'教学 · '+extra.place;
+ if(extra)return extra.egg?dex[extra.egg-1].name+'遗传':'教学 · '+extra.place;
  return lv?'Lv.'+lv+' · 未到等级':'其他途径 · 待核';
 }
 const ssMoveLabel=(u,id)=>skills[id-1].name+' · '+ssRecipe(u,id);
