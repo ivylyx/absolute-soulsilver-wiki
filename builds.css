@@ -57,7 +57,7 @@
 .leadHead>b{font-size:17px}
 .leadHead span,#buildEntry small{font-size:13px;color:var(--sub)}
 .leadHead a{margin-left:auto;font-size:14px;font-weight:600;gap:4px}
-.leadRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:9px 0}
+.leadRow{display:grid;grid-template-columns:repeat(var(--featured,5),minmax(0,1fr));margin:9px 0}
 .leadRow button{padding:5px 8px;border-radius:9px;text-align:left;justify-content:center;line-height:1.5}
 .leadRow button:hover,.leadRow button:focus-visible{background:var(--hover)}
 .leadRow small{display:block;color:var(--sub);font-size:13px}
@@ -82,7 +82,7 @@
 .guideExtra{font-size:14px}
 .guideProof{margin-top:12px;line-height:1.75}
 #buildPanel .buildFilters{gap:5px}
-@media(max-width:760px){
+@media(max-width:900px){
  #buildLead{padding:10px 10px 0;margin-bottom:11px}
  .leadHead{gap:6px}
  .leadHead>b{font-size:15px}
@@ -98,13 +98,12 @@
  .guideSteps .monlink .sprite{width:30px;height:30px}
 }
 @media(max-width:355px){
- .leadRow button{font-size:13px}
- .leadRow small{font-size:11px}
+ .leadRow button{font-size:12px;padding:0}
+ .leadRow small{font-size:11px;letter-spacing:-.3px}
  #buildEntry small{display:none}
  .guidePoster{padding:10px 12px}
 }
 @media(min-width:850px){
- #buildGrid.fourPicks{grid-template-columns:repeat(2,minmax(0,1fr))}
  .guidePoster .guideMoves{margin-top:auto}
  .guidePoster .buildSource{margin-top:0}
 }

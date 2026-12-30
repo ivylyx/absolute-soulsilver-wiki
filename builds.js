@@ -113,6 +113,16 @@ function guideLinks(id){
 }
 // 比较同一敌人的两个实际选择。双方数值、道具和相克沿用站内第四世代计算器。
 function buildExample(id){
+ if(id===94){
+  const b=battles[2],a=ssUnit(93,ssMax(b),{iv:Array(6).fill(15)});
+  return `<div class="buildExample"><button class="link" data-detail="battle/2">蜜柑 · 鬼斯通该用哪一招？ ${ic('chevron-right',14)}</button>
+  ${b.team.slice(0,2).map(t=>{
+   const d=ssFoe(t),hits=[101,247].map(i=>ssHit(a,d,i));
+   return `<div class="pveCompare"><b>${ssName(d)}</b>${hits.map(h=>'<span>'+h.m.name+' '+ssRange(h)+'</span>').join('')}</div>`;
+  }).join('')}
+  <p>壶壶特防高，黑夜魔影固定打自身等级的伤害。大钢蛇特防低，暗影球更疼。本版幽灵打钢是等倍。</p>
+  <details><summary>试算条件与依据</summary>Lv.26 鬼斯通，个体 15、努力 0、性格无修正、无道具。暗影球用 TM30 提前学。对手按本场配置，列出命中后的伤害点数。${gameMark()} ${external('https://github.com/smogon/damage-calc/blob/master/calc/src/mechanics/gen4.ts','第四世代公式')}</details></div>`;
+ }
  if([340,405,465].includes(id))return pveCompare(id);
  if(id!==195&&id!==219)return '';
  const sunny=id===219;
@@ -180,7 +190,7 @@ function buildMoveRow({m,levels,code,site,source:method,place,how:info},no,id){
  if(method)return `<div class="buildMove"><div>${pill(m.type)} ${skillLink(m)} <small>${method}</small></div><div>${locLink(place)} · ${info}</div></div>`;
  const how=code||levels.map(l=>'Lv. '+l).join(' / ');
  const available=no&&site&&site.before>no?' · 后续入手':'';
- const early=id===219&&m.id===53?'熔岩虫 Lv. 38 可先学':id===465&&m.id===282?'蔓藤怪 Lv. 27 可先学':id===195&&m.id===89?'乌波 Lv. 33 可先学':'';
+ const early=id===93&&m.id===247?'打完小松可先用 TM30':id===219&&m.id===53?'熔岩虫 Lv. 38 可先学':id===465&&m.id===282?'蔓藤怪 Lv. 27 可先学':id===195&&m.id===89?'乌波 Lv. 33 可先学':'';
  const source=early|| (site?`${locLink(site.place)} · ${timing(site)}${available}`:code?'取得进度待核':levels[0]===1&&levels.length===1?'初始招式，可能需要回忆':'升级学习');
  return `<div class="buildMove"><div>${pill(m.type)} ${skillLink(m)} <small>${how}</small></div><div>${source}</div></div>`;
 }
@@ -237,12 +247,12 @@ function buildPoster(plan,r,topic){
 }
 function installBuilds(){
  const topics=['全部精选','前期','改版加强','冷门','保留进化前','特性变化','低成本','针对强敌','通关轮椅','灵活补位','晴天','过渡','终端','过渡＋终端'];
- const notes=['本站按通关用途推荐。点开看获取、过渡配招和实战。','前三馆前能开始捕捉或培养，完整配招可能稍后才学会。','按默认形态比较，六项种族值总和高于第四世代。','本站挑选的非常规队员，不代表实际使用率。','保留当前形态有独立价值，进化与否可自行决定。','与第四世代的可用特性不同，已合并旧译名。','这套招式不消耗一次性技能机。仍可能需要回忆、练级或进化道具。','针对关都、再战与后续强敌，注意对手的补盲和道具。','省心通关的四个选择。沼王适合前期，龙舞鲶鱼王要孵蛋，巨蔓藤和日照蜗牛适合搭档。','用来补队伍的短板。查清技能机、教学材料和可替换的招式，再决定练哪只。','日照能增强火招、削弱水招，让日光束直接出手。只有叶绿素等对应特性才会在晴天提速。','看捕获难度、从入队到关键招要练几级，以及当时能打谁。含后期仍能留队的选择。','能在联盟、关都或后续强敌战承担明确任务。先看成型条件，再决定是否提前带练。','前中期容易加入并尽早出力，后期还有明确的上场任务。'];
+ const notes=['本站按通关用途推荐。点开看获取、过渡配招和实战。','前三馆前能开始捕捉或培养，完整配招可能稍后才学会。','按默认形态比较，六项种族值总和高于第四世代。','本站挑选的非常规队员，不代表实际使用率。','保留当前形态有独立价值，进化与否可自行决定。','与第四世代的可用特性不同，已合并旧译名。','这套招式不消耗一次性技能机。仍可能需要回忆、练级或进化道具。','针对关都、再战与后续强敌，注意对手的补盲和道具。','鬼斯和乌波第一馆前就能抓。龙舞鲶鱼王要孵蛋，巨蔓藤和日照蜗牛适合搭档。','用来补队伍的短板。查清技能机、教学材料和可替换的招式，再决定练哪只。','日照能增强火招、削弱水招，让日光束直接出手。只有叶绿素等对应特性才会在晴天提速。','看捕获难度、从入队到关键招要练几级，以及当时能打谁。含后期仍能留队的选择。','能在联盟、关都或后续强敌战承担明确任务。先看成型条件，再决定是否提前带练。','前中期容易加入并尽早出力，后期还有明确的上场任务。'];
  const filter=$('.dexFilter');
- const featured=[195,340,219,465];
+ const featured=Array.from(buildPicks.values()).filter(plan=>plan.tags.split(' ').includes('通关轮椅')).map(plan=>plan.id);
  filter.insertAdjacentHTML('beforebegin',`<div id="buildLead" class="card">
- <div class="leadHead"><b>通关轮椅</b><span>本站推荐</span><a href="#dex/builds/easy">看这四只 ${ic('arrow-right',15)}</a></div>
- <div class="leadRow">${featured.map(id=>`<button data-detail="pokemon/${id}">${sprite(id,54)}<span><b>${dex[id-1].name}</b><small>${buildGuides[id].label}</small></span></button>`).join('')}</div>
+ <div class="leadHead"><b>通关轮椅</b><span>本站推荐</span><a href="#dex/builds/easy">查看全部 ${featured.length} 只 ${ic('arrow-right',15)}</a></div>
+ <div class="leadRow" style="--featured:${featured.length}">${featured.map(id=>`<button data-detail="pokemon/${id}">${sprite(id,54)}<span><b>${dex[id-1].name}</b><small>${buildGuides[id].label}</small></span></button>`).join('')}</div>
  <div class="pveLinks"><a href="#dex/builds/mid">过渡<small>大针蜂</small></a><a href="#dex/builds/both">过渡＋终端<small>伦琴猫</small></a><a href="#dex/builds/end">终端<small>班基拉斯</small></a></div>
  <button id="buildEntry"  aria-expanded="false" aria-controls="buildPanel"><b>全部培养推荐 · ${buildPicks.size} 只</b><small>叶伊布等灵活补位</small>${ic('chevron-right',16)}</button></div>
  <section id="buildPanel" hidden>
@@ -270,7 +280,6 @@ function installBuilds(){
   $$('[data-topic]',panel).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.topic===topic));
   $('#buildNote').textContent=notes[topic];
   $('#buildCount').textContent='共 '+result.length+' 只';
-  $('#buildGrid').classList.toggle('fourPicks',topic===8);
   $('#buildGrid').innerHTML=result.join('')||empty('没有匹配的精选方案。可切换分类，或返回图鉴查其他精灵。');
  };
  const toggle=open=>{

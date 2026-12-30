@@ -161,6 +161,9 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   if(!dex[id-1].abilities.includes(ability)||(buildGuides[id]&&moves.length!==4)||new Set(moves).size!==moves.length||moves.length>4||!moves.every(supported))
    throw Error('Check ability and moves for featured Pokémon #'+id);
  }
+ if(![15,94,248,405].every(id=>guides.has(id))||!guides.get(94)[1].includes('通关轮椅')||
+    pveRoleName(94)!=='过渡＋终端'||![92,93].every(id=>compat[id].includes('TM30')))
+  throw Error('Check featured progression guides');
  const rowTitle=id=>guides.get(id)[2];
  const featured=tag=>chips(Array.from(guides.values()).filter(row=>row[1].split(' ').includes(tag)).map(([id])=>mon(id,name(id)+' · '+(buildGuides[id]?.label||rowTitle(id)))));
  function guide(id){

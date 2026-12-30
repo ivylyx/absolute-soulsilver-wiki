@@ -420,12 +420,14 @@ function prepHash(raw,kind,foe){
 }
 // 手选战术招式，等级与机器编号从本版文件查询。必须在进化前保留的招式标出原形态。
 const keyMoves={
+ 92:'催眠术 咒术',93:'黑夜魔影 暗影球',
  405:'伏特替换 疯狂伏特 咬碎 冰冻牙',
  179:'电击 电磁波',155:'火花 烟幕',163:'催眠术 啄',422:'水之波动',58:'咬住 火花',37:'火焰旋涡 磷火',156:'火花 电光一闪',339:'水之波动 泥巴炸弹',8:'水流喷射 高速旋转',
  229:'咬住 火焰牙 喷射火焰',82:'电击 电磁波 放电',259:'泡沫 泥巴射击',459:'冰砾 冰冻之风',460:'冰砾 木槌 暴风雪',423:'水之波动 泥巴炸弹 浊流',398:'燕返 近身战',157:'喷烟 喷射火焰',359:'挑衅 突袭',462:'放电 电磁波',214:'劈瓦 近身战',
- 94:'暗影球 催眠术',65:'精神强念 幻象光线',260:'地震 浊流',131:'冰冻光束 冰砾',448:'近身战 波导弹 神速',470:'叶刃 飞叶快刀',149:'龙之俯冲 逆鳞',445:'地震 龙爪 咬碎',227:'空气利刃 空气之刃',212:'子弹拳 十字剪',197:'咬碎 突袭',248:'岩崩 尖石攻击',461:'冰砾 暗袭要害'
+ 94:'暗影球 挑衅 十万伏特 同命',65:'精神强念 幻象光线',260:'地震 浊流',131:'冰冻光束 冰砾',448:'近身战 波导弹 神速',470:'叶刃 飞叶快刀',149:'龙之俯冲 逆鳞',445:'地震 龙爪 咬碎',227:'空气利刃 空气之刃',212:'子弹拳 十字剪',197:'咬碎 突袭',248:'岩崩 尖石攻击',461:'冰砾 暗袭要害'
 };
 function counterMoves(id,r){
+ const ceiling=Math.max(...battles[stageOf(stageProgress.current).battle].team.map(m=>m.lv));
  const refs=(keyMoves[id]||'').split(' ').map(name=>{
   const skill=skills.find(m=>m.name===name);
   if(!skill)return '';
@@ -434,10 +436,10 @@ function counterMoves(id,r){
   const level=entries.find(([l])=>l>1)?.[0]||entries[0]?.[0];
   const code=moveNumber(name);
   let how=level?(src===id?'':dex[src-1].name+' ')+(level===1?'初始招式':'Lv. '+level):'';
-  if(!how&&code&&compat[id].includes(code)&&r.machines.has(name))how=code;
+  const machineNow=code&&compat[id].includes(code)&&r.machines.has(name);
+  if(machineNow&&(!how||level>ceiling))how=how?code+' / '+how:code;
   if(!how)return '';
-  const ceiling=Math.max(...battles[stageOf(stageProgress.current).battle].team.map(m=>m.lv));
-  const high=level>ceiling;
+  const high=level>ceiling&&!machineNow;
   return `<button data-detail="move/${skill.id}">${name} <small>${how}${high?' · 高于对手等级':''}</small></button>`;
  }).join('');
  return refs?`<div class="tmList counterMoves">${refs}</div>`:'';

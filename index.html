@@ -49,7 +49,7 @@
   var el=document.getElementById('bootStatus');
   var name=err&&/^(Syntax|Range|Type|Reference|Security)Error$/.test(err.name)?err.name:'';
   var detail=name||line?' · '+name+(line?' L'+line:''):'';
-  if(el)el.textContent='互动版启动失败（20 · '+code+detail+'）。请切换线路或使用在线速查。';
+  if(el)el.textContent='互动版启动失败（21 · '+code+detail+'）。请切换线路或使用在线速查。';
  }
  function start(){
   if(!loaded||ready||failed||document.querySelector('link[rel=stylesheet][media=print]'))return;
@@ -104,7 +104,7 @@
 <link rel="stylesheet" media="print" href="./atlas-ux.css?v=20">
 <link rel="stylesheet" media="print" href="./dex-ux.css?v=20">
 <link rel="stylesheet" media="print" href="./tactics.css?v=20">
-<link rel="stylesheet" media="print" href="./builds.css?v=20">
+<link rel="stylesheet" media="print" href="./builds.css?v=21">
 <link rel="stylesheet" media="print" href="./explore.css?v=20">
 <link rel="stylesheet" media="print" href="./cautions.css?v=20">
 <link rel="stylesheet" media="print" href="./collection.css?v=20">
@@ -115,7 +115,7 @@
 </head>
 <body data-boot>
 <section id="quick" aria-label="在线速查">
- <small>THE END 1.0　/　非官方资料站　·　网页 20</small>
+ <small>THE END 1.0　/　非官方资料站　·　网页 21</small>
  <strong>绝对魂银</strong>
  <p id="bootStatus" role="status">正在打开互动版，也可以直接使用在线速查。</p>
  <noscript>当前浏览器未启用脚本，以下资料可直接阅读。</noscript>
@@ -192,16 +192,16 @@
 <script defer src="./changes.js?v=20"></script>
 <script defer src="./battles.js?v=20"></script>
 <script defer src="./app.js?v=20"></script>
-<script defer src="./data/stages.js?v=20"></script>
-<script defer src="./stages.js?v=20"></script>
+<script defer src="./data/stages.js?v=21"></script>
+<script defer src="./stages.js?v=21"></script>
 <script defer src="./checks.js?v=20"></script>
 <script defer src="./player.js?v=20"></script>
 <script defer src="./atlas-ux.js?v=20"></script>
-<script defer src="./data/builds.js?v=20"></script>
-<script defer src="./data/pve.js?v=20"></script>
-<script defer src="./pve.js?v=20"></script>
-<script defer src="./builds.js?v=20"></script>
-<script defer src="./data/tactics.js?v=20"></script>
+<script defer src="./data/builds.js?v=21"></script>
+<script defer src="./data/pve.js?v=21"></script>
+<script defer src="./pve.js?v=21"></script>
+<script defer src="./builds.js?v=21"></script>
+<script defer src="./data/tactics.js?v=21"></script>
 <script defer src="./tactics.js?v=20"></script>
 <script defer src="./data/cautions.js?v=20"></script>
 <script defer src="./cautions.js?v=20"></script>

@@ -73,6 +73,13 @@ function pvePower(m,ability){
 const pveAutoCache=new Map();
 function pveProfile(p,ups,tms){
  if(pveAutoCache.has(p.id))return pveAutoCache.get(p.id);
+ if(p.id===92||p.id===93){
+  const early=p.id===92;
+  const core=['催眠术','黑夜魔影','咒术'].map(name=>ups.find(e=>e.m.name===name));
+  const shadow=early?tms.find(e=>e.code==='TM30'):ups.find(e=>e.m.name==='暗影球');
+  return {title:early?'第一馆前就能催眠':'保留黑夜魔影，暗影球主攻',ability:'飘浮',moves:[shadow,...core],progress:true,
+   advice:early?'喇叭芽之塔 2、3 层夜晚抓 Lv.4 鬼斯。催眠术入队就有，命中 65。Lv.15 学黑夜魔影，打完小松就能用 TM30 发挥 100 特攻。Lv.25 进化成鬼斯通，Lv.38 再进化成耿鬼。':'想省 TM30，等 Lv.33 自学暗影球。打蜜柑的壶壶时用固定伤害的黑夜魔影，遇到低特防的大钢蛇改用暗影球。Lv.38 直接进化成耿鬼，无需通信。'};
+ }
  const growth=evolutions.find(e=>e.from===p.id&&e.methodId===4);
  const progress=growth&&growth.param<=55&&ups.some(e=>e.levels[0]<=growth.param&&e.m.power>=35);
  const cycle=progress?ups.filter(e=>e.levels[0]<=growth.param):ups;
