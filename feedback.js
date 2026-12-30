@@ -1,6 +1,5 @@
 'use strict';
 // 站内只编辑草稿。玩家确认后才把标题和正文带到 GitHub 的新建议页面。
-const feedbackSite='https://ivylyx.github.io/absolute-soulsilver-wiki/';
 const feedbackIssues='https://github.com/ivylyx/absolute-soulsilver-wiki/issues';
 const feedbackTopics={
  '功能建议':'希望在哪个环节增加什么功能？它能帮你解决什么问题？',
@@ -62,7 +61,7 @@ function openFeedback(direct=false){
   $('#feedbackCount').textContent=text.value.length+' / 420';
   const first=Array.from(message.split('\n')[0]||label).slice(0,42).join('');
   form.elements.namedItem('title').value='【'+topic.value+'】'+first;
-  form.elements.namedItem('body').value=['绝对魂银 The End 1.0 · '+label,context.hash&&include.checked?feedbackSite+context.hash:'',message,link?'参考链接\n'+link:''].filter(Boolean).join('\n\n');
+  form.elements.namedItem('body').value=['绝对魂银 The End 1.0 · '+label,context.hash&&include.checked?publicSiteBase+context.hash:'',message,link?'参考链接\n'+link:''].filter(Boolean).join('\n\n');
   status.textContent='';manual.hidden=true;
   feedbackDrafts.set(context.hash,{topic:topic.value,text:text.value,source:source.value,include:include.checked});
  };

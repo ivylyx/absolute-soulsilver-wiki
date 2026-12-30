@@ -1,4 +1,6 @@
 'use strict';
+// 线上链接沿用当前站点和部署目录，不携带预览参数。离线包保留公开入口。
+const publicSiteBase=location.protocol==='https:'?new URL('./',location.href).href:'https://ivylyx.github.io/absolute-soulsilver-wiki/';
 const $ = (q, root=document)=>root.querySelector(q);
 const $$ = (q, root=document)=>[...root.querySelectorAll(q)];
 const ic=(name,size=18)=>`<svg class="ic" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[name]||icons.circle}</svg>`;

@@ -136,7 +136,7 @@ function setupDetail(kind,id){
  }
  const copy=$('[data-copy-link]',detail);
  copy.onclick=async()=>{
-  const value='https://ivylyx.github.io/absolute-soulsilver-wiki/'+location.hash;
+  const value=publicSiteBase+location.hash;
   try{
    await navigator.clipboard.writeText(value);
    copy.innerHTML=ic('check');copy.title='链接已复制';
