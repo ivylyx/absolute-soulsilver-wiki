@@ -19,6 +19,8 @@
  #quick .options{display:grid;gap:10px;margin:12px 0 22px}
  #quick .options a{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;background:white;border:1px solid #d9e3f1;border-radius:12px;font-weight:600}
  #quick .options a:after{content:'›';font-size:22px;line-height:1}
+ dialog:not([open]){display:none!important}
+ dialog.legacyDialog[open]{position:fixed;inset:4vh 0 auto;top:4vh;z-index:500;max-height:92vh;overflow:auto;margin:auto;box-shadow:0 0 0 100vmax #04133199}
  footer.wrap div{flex-wrap:wrap;gap:6px 14px}
  footer.wrap a[data-mirror]{color:var(--blue);font-weight:600}
 </style>
@@ -28,35 +30,52 @@
  var cf='https://soulsilver-wiki.pages.dev/',nl='https://soulsilver-wiki.netlify.app/';
  var origin=location.origin+'/', other=origin===cf?nl:cf;
  var deployed=origin===cf||origin===nl;
- var loaded=false, ready=false, failed=false, pending=false;
+ var loaded=false, ready=false, failed=false, paint;
  if(!Object.hasOwn) Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};
+ if(!Object.fromEntries)Object.fromEntries=function(pairs){
+  var result={};
+  Array.from(pairs).forEach(function(pair){Object.defineProperty(result,pair[0],{value:pair[1],enumerable:true,configurable:true,writable:true})});
+  return result;
+ };
+ if(!Array.prototype.flat)Object.defineProperty(Array.prototype,'flat',{value:function(){return [].concat.apply([],this)},configurable:true,writable:true});
+ if(!Array.prototype.flatMap)Object.defineProperty(Array.prototype,'flatMap',{value:function(fn,self){return this.map(fn,self).flat()},configurable:true,writable:true});
  function update(){
   var links=document.querySelectorAll('[data-mirror]'), hash=location.hash;
   for(var i=0;i<links.length;i++)links[i].href=other+(/^#[a-z0-9/_-]+$/i.test(hash)?hash:'');
  }
- function trouble(){
+ function trouble(code,err,line){
+  if(ready||failed)return;
   failed=true;
   var el=document.getElementById('bootStatus');
-  if(el)el.textContent='互动版暂时没能打开。可以直接查下面的文字资料，或切换线路。';
+  var name=err&&/^(Syntax|Range|Type|Reference|Security)Error$/.test(err.name)?err.name:'';
+  var detail=name||line?' · '+name+(line?' L'+line:''):'';
+  if(el)el.textContent='互动版启动失败（16 · '+code+detail+'）。请切换线路或使用在线速查。';
  }
  function start(){
-  if(!loaded||ready||failed||pending||document.querySelector('link[rel=stylesheet][media=print]'))return;
+  if(!loaded||ready||failed||document.querySelector('link[rel=stylesheet][media=print]'))return;
+  if(!paint){trouble('接收数据');return}
   document.body.removeAttribute('data-boot');
   try{
-   render();
+   paint();
    ready=true;
    window.dispatchEvent(new Event('wiki-ready'));
    update();
   }catch(err){
    document.body.setAttribute('data-boot','');
-   trouble();console.error(err);
+   trouble('绘制页面',err);console.error(err);
   }
  }
+ // The production page registers the private render function after all its data.
+ window.ssLaunch=function(fn){paint=fn;loaded=true;update();start()};
+ window.addEventListener('error',function(e){
+  if(!ready&&e.target===window&&e.filename&&e.filename.split('#')[0]===location.href.split('#')[0])
+   trouble('读取程序',e.error,e.lineno);
+ });
  window.addEventListener('hashchange',update);
  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-mirror]'))update()},true);
  document.addEventListener('load',function(e){
   var el=e.target;
-  if(el.tagName==='LINK'&&el.rel==='stylesheet'&&el.media==='print'&&!el.hasAttribute('data-bundle')){
+  if(el.tagName==='LINK'&&el.rel==='stylesheet'&&el.media==='print'){
    el.media='all';start();
   }
  },true);
@@ -67,60 +86,10 @@
    el.src=other+el.src.slice(origin.length);
   }
  },true);
- // Each asset has two potential sources. Race downloads, never script execution.
- // Complete bytes must match the SHA-384 pinned by the current release.
- function getBundle(spec,done){
-  var js=spec.hasAttribute('data-js'), file=spec.getAttribute('data-bundle');
-  var digest=spec.getAttribute('data-digest');
-  var started=0,misses=0,won=false,limit=deployed?2:1;
-  var links=[];
-  function resource(tag){
-   var el=document.createElement(tag);
-   el.integrity=digest;el.crossOrigin='anonymous';el.referrerPolicy='no-referrer';
-   return el;
-  }
-  function miss(){
-   if(won)return;
-   misses++;
-   if(misses===limit)trouble();else next();
-  }
-  function next(){
-   if(won||started===limit)return;
-   var url=(started++?other:'./')+file;
-   var el=resource('link');
-   links.push(el);
-   if(js){
-    if(!el.relList||!el.relList.supports||!el.relList.supports('preload')){
-     // No reliable preload events in old webviews. Use an ordinary script.
-     var direct=resource('script');
-     direct.onload=done;direct.onerror=miss;direct.src=url;document.head.appendChild(direct);
-     return;
-    }
-    el.rel='preload';el.as='script';
-   }else{
-    el.setAttribute('data-bundle','');el.rel='stylesheet';el.media='print';
-   }
-   el.onerror=function(){el.remove();miss()};
-   el.onload=function(){
-    if(won)return;
-    won=true;
-    links.forEach(function(link){if(link!==el)link.remove()});
-    if(js){
-     var app=resource('script');
-     app.onload=done;app.onerror=trouble;app.src=url;document.head.appendChild(app);
-    }else{el.media='all';done()}
-   };
-   el.href=url;document.head.appendChild(el);
-   if(started===1&&deployed)setTimeout(next,3500);
-  }
-  next();
- }
  document.addEventListener('DOMContentLoaded',function(){
-  loaded=true;update();
-  var files=document.querySelectorAll('meta[data-bundle]');
-  pending=files.length;
-  for(var i=0;i<files.length;i++)getBundle(files[i],function(){pending--;start()});
-  start();
+  if(loaded)return;
+  if(typeof render==='function')window.ssLaunch(render);
+  else trouble('加载程序');
  });
  setTimeout(function(){
   var el=document.getElementById('bootStatus');
@@ -146,7 +115,7 @@
 </head>
 <body data-boot>
 <section id="quick" aria-label="在线速查">
- <small>THE END 1.0　/　非官方资料站</small>
+ <small>THE END 1.0　/　非官方资料站　·　网页 16</small>
  <strong>绝对魂银</strong>
  <p id="bootStatus" role="status">正在打开互动版，也可以直接使用在线速查。</p>
  <noscript>当前浏览器未启用脚本，以下资料可直接阅读。</noscript>
@@ -168,7 +137,9 @@
  }
  if(spot&&+spot[1]<95)document.getElementById('quickMap').href=st.href.split('/fast/')[0]+'/fast/place-'+Number(spot[1])+'/';
  if(mon&&+mon[1]>0&&+mon[1]<=493)document.getElementById('quickDex').href+='#p'+Number(mon[1]);
- if(location.hostname==='soulsilver-wiki.pages.dev')document.querySelector('#quick [data-mirror]').href='https://soulsilver-wiki.netlify.app/';
+ var swap=document.querySelector('#quick [data-mirror]');
+ if(location.hostname==='soulsilver-wiki.pages.dev')swap.href='https://soulsilver-wiki.netlify.app/';
+ if(/^#[a-z0-9/_-]+$/i.test(location.hash))swap.hash=location.hash;
 })();
 </script>
 <header id="top"></header>
@@ -182,6 +153,22 @@
 <dialog id="details" aria-labelledby="dialogTitle"></dialog>
 <dialog id="ssEditor" aria-label="队员和参数编辑"></dialog>
 <dialog id="search" aria-label="全站搜索"></dialog>
+<script>
+(function(){
+ // Native dialog support is absent on older iOS and Android webviews.
+ var proto=window.HTMLDialogElement&&window.HTMLDialogElement.prototype;
+ if(!proto||!proto.showModal){
+
+   var boxes=document.querySelectorAll('dialog');
+   for(var i=0;i<boxes.length;i++){
+    var box=boxes[i];
+    if(!('open' in box))Object.defineProperty(box,'open',{get:function(){return this.hasAttribute('open')}});
+    box.showModal=function(){this.setAttribute('open','');this.classList.add('legacyDialog')};
+    box.close=function(){this.removeAttribute('open');this.classList.remove('legacyDialog');this.dispatchEvent(new Event('close'))};
+   }
+ }
+})();
+</script>
 <script defer src="./data/icons.js?v=7"></script>
 <script defer src="./data/places.js?v=7"></script>
 <script defer src="./data/paths.js?v=7"></script>

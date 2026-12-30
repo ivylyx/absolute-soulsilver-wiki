@@ -4,7 +4,7 @@
 
 **互动版**　[Cloudflare](https://soulsilver-wiki.pages.dev/) · [Netlify](https://soulsilver-wiki.netlify.app/) · [GitHub Pages](https://ivylyx.github.io/absolute-soulsilver-wiki/)
 
-互动版加载时，首页可直接进入在线速查。速查页正文由相同版本的数据预先生成，不依赖外部脚本或图片。阶段、对手和地点可以逐页打开。网速较慢时，两个镜像会在 3.5 秒后为未完成的脚本和样式请求尝试另一站，并校验文件。页脚的「切换线路」可打开另一站的对应页面。地图、图鉴和阶段备战的详情链接会保留，各站点的队伍和进度分别保存在当前浏览器。
+互动版加载时，首页可直接进入在线速查。速查页正文由相同版本的数据预先生成，不依赖外部脚本或图片。阶段、对手和地点可以逐页打开。Cloudflare 和 Netlify 直接在首页响应中提供互动版样式、程序及资料，加载图片前即可操作。页脚的「切换线路」可打开另一站的对应页面。地图、图鉴和阶段备战的详情链接会保留，各站点的队伍和进度分别保存在当前浏览器。
 
 [阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) · [分布地图](https://ivylyx.github.io/absolute-soulsilver-wiki/) · [高清像素地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#original) · [改版图鉴](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex) · [关键对战](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles) · [训练家配置](https://ivylyx.github.io/absolute-soulsilver-wiki/#trainers) · [数据核对](https://ivylyx.github.io/absolute-soulsilver-wiki/#checks) · [资料来源](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources)
 
@@ -82,4 +82,4 @@
 
 ## 更新在线站点
 
-GitHub Pages 从 main 分支更新。另两个站点使用直接上传。构建需要 Python 3 和 Node.js 18 或更新版本，无需安装其他包。运行 `python3 scripts/build_web.py ../site-deploy`，目标须为源码目录以外的空目录或新目录。将生成的静态站点目录分别发布到 Cloudflare Pages 与 Netlify 中已有的 `soulsilver-wiki` 生产项目。保留 _headers 文件和 fast 目录。发布后核对首页、地图、候选对手和页脚的线路链接，再检查 /fast/ 和 /fast/stage-9/#b19 在禁用脚本时是否可读。
+GitHub Pages 从 main 分支更新。另两个站点使用直接上传。构建需要 Python 3 和 Node.js 18 或更新版本，使用 npm ci 安装锁定版本的 esbuild。运行 `python3 scripts/build_web.py ../site-deploy`，目标须为源码目录以外的空目录或新目录。将生成的静态站点目录分别发布到 Cloudflare Pages 与 Netlify 中已有的 `soulsilver-wiki` 生产项目。保留 _headers 文件和 fast 目录。发布后核对首页、地图、候选对手和页脚的线路链接，再检查 /fast/ 和 /fast/stage-9/#b19 在禁用脚本时是否可读。

@@ -1,15 +1,14 @@
-"""Prepare a directory for Cloudflare Pages and Netlify direct uploads.
+"""Build the two web deployments. Requires Node.js and esbuild (npm ci).
 
-Preserve the script order from index.html. Content-addressed URLs give both
-origins the same cache entries on each release. Python 3 and Node.js are required. No extra packages.
+The first few KB offer text routes while the rest of the document streams.
+The interactive route renders even if every secondary request is blocked.
 """
-from base64 import b64encode
-from hashlib import sha256, sha384
+from hashlib import sha256
 from pathlib import Path
 import re
-from shutil import copy2, copytree
-import sys
+from shutil import copy2, copytree, which
 import subprocess
+import sys
 
 root = Path(__file__).resolve().parents[1]
 
@@ -27,24 +26,39 @@ def build(dest):
     for pattern in ("*.js", "*.css"):
         for path in root.glob(pattern):
             copy2(path, dest)
-    for kind, pattern, tag, separator in (
-        ("css", r'<link rel="stylesheet" media="print" href="\./([\w./-]+\.css)(?:\?[^"]*)?">', '<meta data-bundle="{}" {}>', "\n"),
-        ("js", r'<script defer src="\./([\w./-]+\.js)(?:\?[^"]*)?"></script>', '<meta data-js data-bundle="{}" {}>', "\n;\n"),
+    # Keep the previous file URLs valid for clients with a cached loader.
+    assets = {}
+    for kind, pattern, separator in (
+        ("css", r'<link rel="stylesheet" media="print" href="\./([\w./-]+\.css)(?:\?[^"]*)?">', "\n"),
+        ("js", r'<script defer src="\./([\w./-]+\.js)(?:\?[^"]*)?"></script>', "\n;\n"),
     ):
         matches = list(re.finditer(pattern, html))
         if len(matches) < 2:
             raise SystemExit(f"Review the {kind} entry points in index.html")
-        body = separator.join((dest / m[1]).read_text(encoding="utf8") for m in matches).encode()
-        name = f"wiki-{sha256(body).hexdigest()[:12]}.{kind}"
-        (dest / name).write_bytes(body)
-        digest = b64encode(sha384(body).digest()).decode()
-        attrs = f'data-digest="sha384-{digest}"'
-        html = re.sub(pattern, lambda m: tag.format(name, attrs) if m.start() == matches[0].start() else "", html)
-        print(len(matches), "files ->", name, len(body), "bytes")
-    bundle = re.search(r'<meta data-js data-bundle="[^"]+" [^>]+>', html)[0]
-    html = html.replace(bundle, "").replace("</head>", bundle + "\n</head>")
+        body = separator.join((dest / m[1]).read_text(encoding="utf8") for m in matches)
+        name = f"wiki-{sha256(body.encode()).hexdigest()[:12]}.{kind}"
+        (dest / name).write_text(body, encoding="utf8")
+        html = re.sub(pattern, "", html)
+        assets[kind] = body
+
+    esbuild = which("esbuild", path=str(root / "node_modules/.bin")) or which("esbuild")
+    if not esbuild or subprocess.check_output([esbuild, "--version"], text=True).strip() != "0.28.2":
+        raise SystemExit("Run npm ci in the repository before building the website.")
+    compiled = subprocess.run(
+        [esbuild, "--target=es2018", "--format=iife", "--tree-shaking=false",
+         "--legal-comments=inline", "--charset=utf8", "--sourcefile=wiki.js"],
+        input=assets["js"] + "\n;window.ssLaunch(render);\n",
+        text=True, stdout=subprocess.PIPE, check=True,
+    ).stdout
+    if re.search(r"</script|<!--", compiled, re.I) or re.search(r"</style", assets["css"], re.I):
+        raise SystemExit("Unexpected HTML delimiter in bundled source.")
+    # The visible text links must precede large inline blocks. Main data is
+    # independent of the image CDN, preload support and third-party cookies.
+    inline = f'<style>{assets["css"]}</style>\n<script>\n{compiled}\n</script>'
+    html = re.sub(r"\n{3,}", "\n\n", html).replace("</body>", inline + "\n</body>")
     (dest / "_headers").write_text("/wiki-*\n  Access-Control-Allow-Origin: *\n", encoding="utf8")
-    (dest / "index.html").write_text(re.sub(r"\n{3,}", "\n\n", html), encoding="utf8")
+    (dest / "index.html").write_text(html, encoding="utf8")
+    print("Interactive HTML:", len(html.encode()), "bytes")
 
 
 if __name__ == "__main__":
