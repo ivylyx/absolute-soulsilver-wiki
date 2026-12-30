@@ -1,5 +1,5 @@
 'use strict';
-// 线上链接沿用当前站点和部署目录，不携带预览参数。离线包保留公开入口。
+// 线上链接沿用当前站点和部署目录，不携带预览参数。
 const publicSiteBase=location.protocol==='https:'?new URL('./',location.href).href:'https://ivylyx.github.io/absolute-soulsilver-wiki/';
 const $ = (q, root=document)=>root.querySelector(q);
 const $$ = (q, root=document)=>[...root.querySelectorAll(q)];
@@ -7,7 +7,7 @@ const ic=(name,size=18)=>`<svg class="ic" aria-hidden="true" width="${size}" hei
 const ball=(size=18)=>`<svg class="ic" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3.3"/><path d="M2.5 12h6.2m6.6 0h6.2"/></svg>`;
 const pad=(n,d=3)=>String(n).padStart(d,'0');
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase().trim().replace(/[\s#·-]/g,'');
-const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const unique=a=>[...new Set(a)];
 function read(key,d){try{return JSON.parse(localStorage.getItem(key))??d}catch{return d}}
 function write(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch{}}
@@ -509,7 +509,7 @@ function drawSources(){
  <p>对策由本站根据对方出场记录与改版属性整理。默认统计直接获取，不包括进化推算。培养路线仅列等级、亲密度和已知有取得途径的道具进化，进化条件按游戏内进化表列出。可选赠送、兑换和捕捉条件请逐条查看。招式教学单列，技能机编号以游戏内的对应表为准。</p>
  <details><summary>战前资源与原片时间点</summary>${events.flatMap(e=>[e.url,e.routeURL].filter(u=>u?.includes('bilibili')).map(u=>row(u,e.place+' · '+e.items.join('、'),e.note))).join('')}</details>`)+
  group('流程与视频',row(src.video,'刨根问底的70君 · The End 1.0 实况','流程页按 39 个分集索引。关都道馆的先后顺序可有差异。')+row('https://www.bilibili.com/video/BV1fr4y1q7ym/','摸鱼咕咕怪 · 一周目','城都道馆次序与联盟阶段参考。')+`<details><summary>沁竹成书 · 1.0 实况与神兽专题（${bonus.length} 集）</summary>${bonus.map(s=>row(s.url,s.title,'补充实况')).join('')}</details>`)+
- group('玩家攻略与转载出处',`<p>以下图文有些仅注明 The End，未逐项验证 1.0 实机数据。部分网页为转载或汇编，老友网的攻略未附首发链接，本站只标出实际查阅的页码。百度经验的文章注明谢绝转载，点击原图可前往作者的图源。</p>`+others.map(u=>row(u,u.includes('andlaou')?'老友网 · 2020-05-19 · 未署名图文整理 '+(u.split('62343')[1].replaceAll('/','')||1):articles[u]?articles[u].author+' · '+articles[u].title:u.includes('tieba')?'moneyqq9 · 绝对魂银吧 1.0 攻略':'玩家经验',(articles[u]?'百度经验标注原创 · 更新于 '+articles[u].date+' · ':'')+unique([...events.filter(e=>e.url===u).map(e=>e.place),...scenes.filter(s=>s.url===u).map(s=>s.place)]).join('、'))).join(''))+
+ group('玩家攻略与转载出处',`<p>以下图文有些仅注明 The End，未逐项验证 1.0 实机数据。部分网页为转载或汇编，老友网的攻略未附首发链接，本站只标出实际查阅的页码。百度经验的文章注明谢绝转载，点击原图可前往作者的图源。</p>`+others.map(u=>row(u,u.includes('andlaou')?'老友网 · 2020-05-19 · 未署名图文整理 '+(u.split('62343')[1].split('/').join('')||1):articles[u]?articles[u].author+' · '+articles[u].title:u.includes('tieba')?'moneyqq9 · 绝对魂银吧 1.0 攻略':'玩家经验',(articles[u]?'百度经验标注原创 · 更新于 '+articles[u].date+' · ':'')+unique([...events.filter(e=>e.url===u).map(e=>e.place),...scenes.filter(s=>s.url===u).map(s=>s.place)]).join('、'))).join(''))+
  group('对战阵容与实况',`<p>队伍以 1.0 训练家配置为准，按实况或图文核对身份与出场。训练家编号可在对战详情中查阅。应对建议由本站整理。人物图取自 ${external(coachSource,'Pokémon Showdown 训练家图集')}，仅作身份识别。城都 8 馆的 31 个席位和等级均经 70 君 1.0 实况与摸鱼咕咕怪 The End 实况交叉核对。关都 8 馆的 48 个席位与等级以 70 君的实况为据。出场顺序会随战况变化。</p>`+battles.map(b=>`<div class="record"><b>${b.name} · ${b.badge}</b><div>${battleSources(b)}</div></div>`).join(''))+
  group('原版像素地图与城镇全景',row(mapSource,'stef-timmermans · poke-router-hgss','本站采用的心金魂银双地区像素拼图。按下方实况校准坐标，精灵球和分布图标为本站叠加。')+row('https://bulbapedia.bulbagarden.net/wiki/File:Johto-Kanto.png','MARXOR 与 Halcyon VI · 2009 年城都和关都拼图','Bulbapedia 收录的早期同类图。尚未确认与上述拼图的传承关系。')+`<p>原版地形供对照，剧情与人物位置以 The End 1.0 实机为准。城镇图由 Poképédia 用户上传，关都图片通过原站查看。${external('https://www.pokepedia.fr/Pok%C3%A9p%C3%A9dia:Copyrights','Poképédia 版权说明')} ${external(townLicense,'百科默认 CC BY-NC-SA 3.0')}。游戏图像权利归 Pokémon、Nintendo、Creatures、GAME FREAK 及相应权利人。</p><details><summary>城镇图出处与上传者</summary>${towns.map(v=>row(v.url,v.label,v.author)).join('')}</details>`)+
  group('游戏地图与实景',[...frames,...fieldShots].map(f=>row(frameUrl(f),(f.n||f.desc)+' · 第 '+f.p+' 集 '+Math.floor(f.t/60)+' 分 '+(f.t%60)+' 秒','刨根问底的70君 · 绝对魂银 The End 1.0 '+(f.n?'飞翔选点画面。':'城镇实况。'))).join('')+

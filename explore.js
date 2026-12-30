@@ -274,7 +274,7 @@ function fieldChange(e){
   const v=d.markTask?e.target.checked:+e.target.value;
   if(v){
    travel.marks[key]=v;
-   travel.seen[t.p.id]??=fieldStage().no;
+   if(travel.seen[t.p.id]==null)travel.seen[t.p.id]=fieldStage().no;
   }else delete travel.marks[key];
   updateJournal({focus:[d.markTask?'data-mark-task':'data-choice',key]});
  }else return;

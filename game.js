@@ -8,7 +8,10 @@ events.push({place:'烟墨市',method:'问答',pokemon:quizSpecies,items:[],befo
 for(const [place,area,bank,name,item,qty] of scriptItems){
  const same=events.filter(e=>!e.held&&e.ground==null&&e.place===place&&e.items.includes(name));
  if(same.length){
-  for(const e of same)if(!e.script)(e.scriptRefs??={})[name]??=bank;
+  for(const e of same)if(!e.script){
+   if(!e.scriptRefs)e.scriptRefs={};
+   if(e.scriptRefs[name]==null)e.scriptRefs[name]=bank;
+  }
  }else{
   const machine=item>=328&&item<=427?(item<420?'技能机':'秘传机'):'';
   events.push({place,items:[name],pokemon:[],before:0,machine,script:bank,url:'qq:game',note:(area?area+' · ':'')+'地图脚本中存在发放或领取记录。',gate:'尚未确认可触发的剧情分支'});

@@ -57,7 +57,7 @@ function stageCitations(e,item){
  const code=refs[item]||(!item?unique(Object.values(refs)).join('、'):'');
  const meta=zoneRef(e);
  const extra=e.support?' '+ref({...e,url:e.support}):'';
- const route=e.routeURL||(e.slots&&e.before?story[stageOf(e.before).episodes.at(-1)-1].url:null);
+ const route=e.routeURL||(e.slots&&e.before?story[stageOf(e.before).episodes.slice(-1)[0]-1].url:null);
  return (code?gameMark()+' <small>脚本 '+code+'</small> ':'')+ref(e)+(meta?' <small>'+meta+'</small>':'')+extra+(route?' '+external(route,e.routeURL?'进度依据':'流程参考'):'');
 
 }

@@ -1,8 +1,10 @@
 # 绝对魂银 The End 1.0 非官方资料站
 
-**在线访问**　[Cloudflare](https://soulsilver-wiki.pages.dev/) · [Netlify](https://soulsilver-wiki.netlify.app/) · [GitHub Pages](https://ivylyx.github.io/absolute-soulsilver-wiki/)
+**[在线速查](https://soulsilver-wiki.netlify.app/fast/)**　[备用速查](https://soulsilver-wiki.pages.dev/fast/)　[精灵分布](https://soulsilver-wiki.netlify.app/fast/atlas/)　[改版图鉴](https://soulsilver-wiki.netlify.app/fast/dex/)
 
-页脚的「切换线路」可打开另一站的对应页面。若首次加载较慢，也可以用浮出的链接切换。地图、图鉴和阶段备战的详情链接会保留，各站点的队伍和进度分别保存在当前浏览器。
+**互动版**　[Cloudflare](https://soulsilver-wiki.pages.dev/) · [Netlify](https://soulsilver-wiki.netlify.app/) · [GitHub Pages](https://ivylyx.github.io/absolute-soulsilver-wiki/)
+
+互动版加载时，首页可直接进入在线速查。速查页正文由相同版本的数据预先生成，不依赖外部脚本或图片。阶段、对手和地点可以逐页打开。网速较慢时，两个镜像会在 3.5 秒后为未完成的脚本和样式请求尝试另一站，并校验文件。页脚的「切换线路」可打开另一站的对应页面。地图、图鉴和阶段备战的详情链接会保留，各站点的队伍和进度分别保存在当前浏览器。
 
 [阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) · [分布地图](https://ivylyx.github.io/absolute-soulsilver-wiki/) · [高清像素地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#original) · [改版图鉴](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex) · [关键对战](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles) · [训练家配置](https://ivylyx.github.io/absolute-soulsilver-wiki/#trainers) · [数据核对](https://ivylyx.github.io/absolute-soulsilver-wiki/#checks) · [资料来源](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources)
 
@@ -42,7 +44,7 @@
 - [改版特色与培养推荐](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex/builds) 收录 37 只精选和全 493 只的培养卡。可按阶段、前期、特性、低成本等筛选。以[哈克龙](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex/pokemon/148)为例，作者资料标注文档行号和公开链接，实际数值按 1.0 对照，配招和对手选择为本站判断。
 - [强敌对策](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) 以 50 场配置与出场记录为基础，提供常规、限级、战斗中不用药、不用传说与幻兽、低成本五种单选玩法。限级采用本场对方最高等级，低成本方案省去技能机、进化道具和交换，仍需练级。出招和换人建议没有模拟伤害或 AI。
 - [行前提醒](https://ivylyx.github.io/absolute-soulsilver-wiki/#alerts) 汇总 28 项互斥选择、错过风险、时段、队首条件与疑似异常。标注脚本成员、入口及十进制偏移，可从地点、精灵、道具或阶段进入。共用事件标记可能被其他剧情重置，实际影响需要存档测试。
-- 清单、备战进度与偏好只存于当前浏览器。网站不读取或修改游戏存档。下载仓库后可直接打开 index.html，视频、外部出处和部分实景需联网。
+- 清单、备战进度与偏好只存于当前浏览器。网站不读取或修改游戏存档。资料来源和视频链接指向原站。
 
 ## 查询方式
 
@@ -74,10 +76,10 @@
 
 ## 维护
 
-静态站点，可直接打开 `index.html` 或在项目目录运行 `python3 -m http.server 8000` 预览。GitHub Pages 从 `main` 分支根目录部署，无需构建。
+在项目目录运行 `python3 -m http.server 8000` 预览。GitHub Pages 从 `main` 分支根目录部署，无需构建。
 
 地点及相邻关系在 `data/places.js`，道路折线在 `data/paths.js`，飞翔坐标在 `data/frames.js`。野外表在 `data/encounters.js`，道具和事件在 `data/events.js`，通过全国编号和地名关联。阶段路线在 `data/stages.js`，训练家与地图引用在 `data/trainers.js`。`data/dex.js` 与 `data/gen4.js` 分别记录改版和原版。调整地点、对战顺序时应保留已发布的详情链接。若发现错误或需要补充署名，可[提交反馈](https://github.com/ivylyx/absolute-soulsilver-wiki/issues/new)。
 
 ## 更新在线站点
 
-GitHub Pages 从 main 分支更新。另两个站点使用直接上传。运行 `python3 scripts/build_web.py ../site-deploy`，目标须为源码目录以外的空目录或新目录。将生成的静态站点目录分别发布到 Cloudflare Pages 与 Netlify 中已有的 `soulsilver-wiki` 生产项目。发布后核对首页、地图、候选对手和页脚的线路链接。
+GitHub Pages 从 main 分支更新。另两个站点使用直接上传。构建需要 Python 3 和 Node.js 18 或更新版本，无需安装其他包。运行 `python3 scripts/build_web.py ../site-deploy`，目标须为源码目录以外的空目录或新目录。将生成的静态站点目录分别发布到 Cloudflare Pages 与 Netlify 中已有的 `soulsilver-wiki` 生产项目。保留 _headers 文件和 fast 目录。发布后核对首页、地图、候选对手和页脚的线路链接，再检查 /fast/ 和 /fast/stage-9/#b19 在禁用脚本时是否可读。
