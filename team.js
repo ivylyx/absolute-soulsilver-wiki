@@ -148,7 +148,7 @@ function drawTeam(){
  const options=[['match','对位分析'],['types','属性盲点'],['supply','技能机']];
  main.innerHTML=ssLinks()+`<div id="ssTeam">
  <section class="card ssTarget">${coachFace(b)}<div><label>备战对手 · ${s.label} · ${b.place}${ssChooseBattle(b.id,'challenge')}</label></div>
- <a href="#stages/${s.no}">阶段备战 ${ic('arrow-right',14)}</a></section>
+ <a href="${stageFightHash(s,b)}">阶段备战 ${ic('arrow-right',14)}</a></section>
  ${ssSlotBench(b)}
  <div class="ssColumns"><div>
  <div class="ssTabs">${options.map(([id,n])=>`<button data-ss-tab="${id}" aria-pressed="${mode===id}">${n}</button>`).join('')}</div>

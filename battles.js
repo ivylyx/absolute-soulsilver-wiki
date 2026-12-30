@@ -75,7 +75,7 @@ function battleBody(b){
  const note=b.sources.some(s=>s.url.includes('BV1fr4y1q7ym'))?'出场时间取自 70 君 1.0 实况。队伍与等级已对照摸鱼咕咕怪的 The End 实况，后者未标小版本。两次出场顺序可能不同。':'';
  return section('1.0 队伍配置 · '+b.team.length+' 只'+boardAllButton(),battleBoard(b,true)+boardChanges(b)+
  `<div class="sub boardEvidence">${gameMark()}　按原始队位排列，实际出场顺序可能不同。对手身份按实况与攻略核对。性格、个体值和标记为「推算」的特性按建队规则计算，速度按努力值 0、未计道具和场地的面板数值显示。${b.team.some(m=>m.configOnly)?'「仅配置」表示未核到实况出场。':''}${b.team.some(m=>m.form)?'特殊形态共用默认图标和图鉴链接。':''}</div>`)+
- section('本站分析与应对',ssTeamLinks(b)+(target?`<a class="callout" href="#stages/${target.no}">${ic('flag',16)} ${target.name}战前 · 对策、可得精灵与道具 →</a>`:'')+`<p>${b.design}</p>`+tacticalPanel(b))+
+ section('本站分析与应对',ssTeamLinks(b)+(target?`<a class="callout" href="${stageFightHash(target,b)}">${ic('flag',16)} ${b.name}战前 · 对策、可得精灵与道具 →</a>`:'')+`<p>${b.design}</p>`+tacticalPanel(b))+
  section('本站建议 · 换人和收尾',`<p>${b.advice}</p>`)+section('实况与攻略出处',`<div class="sub">${note} ${b.coach?external(coachSource+b.coach,'训练家图源'):''}</div><div class="battleSources">${battleSources(b)}</div>`);
 }
 function battleCard(b){

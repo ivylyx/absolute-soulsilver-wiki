@@ -269,7 +269,7 @@ a.phaseHint{color:var(--blue)}
  .stageRight .prepCard{display:contents}
  .stageRight #stageTabs{grid-row:1;padding:7px 14px 0;margin:0 0 8px;border-radius:10px;border:1px solid var(--line);box-shadow:var(--shadow)}
  .stageRight #stageTabs button{min-width:18%}
- .stageRight:has([data-prep=plan][aria-pressed=false]) .checkpoint>:not(.checkpointTop){display:none}
+
  .stageRight #stagePane{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;box-shadow:var(--shadow)}
  .stageRight .checkpoint{margin-bottom:8px}
  .stageRight .resControls{margin-top:0}
@@ -285,4 +285,60 @@ a.phaseHint{color:var(--blue)}
  .checkpointTop h2{font-size:17px}
  .checkpointTop h2 span{font-size:12px;margin-left:5px}
  .prepCard,.checkpoint{padding-inline:9px}
+}
+
+/* 选择资源时收起阵容。阵容与对策使用同一对手，切换后保留展开状态。 */
+.stageRight #stageTabs{display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1.1fr;gap:6px;z-index:6;position:sticky;top:0;margin:0 0 12px;padding:0 10px;background:var(--card);box-shadow:var(--shadow);border-radius:12px}
+.stageRight #stageTabs button{min-width:0;padding:12px 0 10px;white-space:nowrap}
+.stageRight:not([data-view=plan]) .checkpoint>:not(.checkpointTop){display:none}
+.stageRight .prepCard{padding-top:16px}
+.stageRight .checkpoint{background:var(--card)}
+.stageRight .leaguePick:has([data-fight="17"]){grid-template-columns:repeat(6,minmax(0,1fr))}
+.stageOpponent,.stageOpponentHead,.stageLineRefs{display:flex;align-items:center;gap:9px}
+.stageOpponent{font-size:13px;color:var(--sub);padding:8px 0 4px}
+.stageOpponent select{font-size:14px;font-weight:550;background:var(--fill);min-width:0;max-width:100%;flex:1;color:var(--text);height:38px}
+.stageOpponentHead{margin:6px 0 10px;border-top:1px solid var(--line);padding-top:8px;min-height:44px}
+.stageOpponentHead .coach{width:49px;height:49px}
+.stageOpponentHead>div{display:flex;align-items:baseline;gap:1px 12px;flex-wrap:wrap;line-height:1.5}
+.stageOpponentHead strong{font-size:16px}
+.stageOpponentHead small{font-size:13px;white-space:nowrap}
+.stageOpponentHead .allProfiles{margin-left:auto;min-height:35px;border-radius:8px;background:var(--soft);padding:0 9px}
+.stageLineRefs{flex-wrap:wrap;margin:10px 0 5px;font-size:13px;gap:6px 15px}
+.stageLineRefs .seeTeam{margin-left:auto;font-size:13px;max-width:none}
+.stageApproach{padding-top:4px;border-top:1px solid var(--line);margin-top:12px}
+.stageRight .stageRoster .battleMon,.stageRight .checkpoint,.stageRight .stageRoster :is(a,button,summary){scroll-margin-top:75px}
+.stageRight .stageRoster .sheetContent>.sheetLinks+.sheetLinks{border-top:1px solid var(--line)}
+.stageRight .stageNote a{white-space:nowrap}
+.stageRight :is(.stageSteps a,select,button,summary){scroll-margin-top:72px}
+@media(max-width:930px){
+ .stageRight #stageTabs{margin-bottom:8px}
+ .stageRight #stageTabs button{font-size:14px;padding-block:9px 6px}
+}
+@media(max-width:680px){
+ .prepBar>div{gap:9px}
+ .stageRight #stageTabs{padding:0 6px;gap:1px}
+ .stageRight #stageTabs button{font-size:14px;line-height:1.45;padding-block:7px 5px}
+ .stageRight #stageTabs b{display:block;margin:0;font-size:12px}
+ .stageOpponentHead{margin:4px 0 3px;padding-top:4px;gap:6px}
+ .stageOpponentHead strong{font-size:14px}
+ .stageOpponentHead small,.stageOpponentHead .allProfiles,.stageLineRefs,.stageLineRefs .link,.stageLineRefs .external{font-size:12px}
+ .stageOpponentHead .coach,.stageOpponentHead>.sprite{width:37px;height:37px}
+ .stageOpponentHead .allProfiles{padding:0 6px;min-height:32px}
+ .stageLineRefs{margin:6px 0 3px;gap:5px 10px}
+ .stageApproach{margin-top:6px;padding-top:0}
+ .stageRight .checkpoint{padding-inline:10px}
+ .stageRight .leaguePick:has([data-fight="17"]) small{display:none}
+ .stageRight .leaguePick button{padding-block:9px}
+ .stageOpponent select{font-size:14px}
+ .stageRight .tripInfo{line-height:1.45}
+}
+@media(max-width:380px){
+ .stageRight #stageTabs button{font-size:13px}
+ .prepBar>span>.ic,.prepBar a>.ic{display:none}
+ .prepBar>div{gap:8px;font-size:12px}
+ .stageRight .checkpoint{padding-inline:8px}
+ .stageLineRefs{gap:4px 7px}
+}
+@container fighter (max-width:311px){
+ .stageRight .stageRoster .sheetQuick span:first-child{display:block;font-size:10px}
 }

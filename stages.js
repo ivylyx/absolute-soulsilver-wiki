@@ -79,16 +79,22 @@ function routeCard(id,strategy,why,resources){
  <div class="obtainPath">${locLink(e.place)} · ${path.chain.length?`<button class="link" data-detail="pokemon/${path.origin}">${dex[path.origin-1].name}</button> · `:''}${routeNotes(e,path.origin)} ${stageCitations(e)}
  ${routeText(path.chain)}${path.chain.filter(s=>s.item).map(s=>`<span class="evoStep">${itemLink(s.item)}　${locLink(resources.gear.get(s.item).find(e=>!e.held)?.place||resources.gear.get(s.item)[0].place)}</span>`).join('')}${more}</div></div></article>`;
 }
+function stageAdvice(s,r){
+ const current=stageFoe(s).id,options=tacticPlans[current].options;
+ const shown=new Set(options.slice(0,2).map(([k])=>tacticRoutes[k].id));
+ const picks=s.picks.filter(([id])=>r.paths.has(id));
+ const more=picks.filter(([id])=>!shown.has(id)),repeat=picks.filter(([id])=>shown.has(id));
+ const count=chosenTactics(options).length+(tacticStyle==='standard'?more.length:0);
+ return {current,more,repeat,count};
+}
 function planPane(s,resources){
- const current=$('.leaguePick [aria-pressed=true]')?.dataset.fight??s.battle;
- const panel=typeof tacticalPanel==='function'?tacticalPanel(battles[current],'stage'):'';
- const shown=new Set(panel?tacticPlans[current].options.slice(0,2).map(([k])=>tacticRoutes[k].id):[]);
- const more=s.picks.filter(([id])=>!shown.has(id)),repeat=s.picks.filter(([id])=>shown.has(id));
+ const {current,more,repeat}=stageAdvice(s,resources);
+ const panel=tacticalPanel(battles[current],'stage');
  const cards=picks=>picks.map(pick=>routeCard(...pick,resources)).join('');
- return `${panel}<div class="planHint">${ic('info',16)}<span>${[9,20].includes(s.no)?'以下队员针对冠军渡，四天王的打法可在上方切换查看。':'点开精灵可查战前技能机。'}初始招式可能需要回忆。</span></div>
+ return `${panel}<div class="planHint">${ic('info',16)}<span>${current!==s.battle?'以下补充队员针对本阶段的'+battles[s.battle].name+'。':'点开精灵可查战前技能机。'}初始招式可能需要回忆。</span></div>
  ${cards(more)}
  ${repeat.length?`<details class="fold extendedCrew"><summary>其他招式和获取地点 · ${repeat.map(([id])=>dex[id-1].name).join('、')}</summary>${cards(repeat)}</details>`:''}
- <div class="phaseRelated">${(stagePartners[s.no]||[]).filter(id=>!extraStages[s.no]?.includes(id)).map(i=>battles[i]?`<button data-detail="battle/${i}" class="link">${ic('swords',15)} ${battles[i].name} · ${battles[i].badge}</button>`:'').join('')}</div>`;
+`;
 }
 function resourceRow(name,rows,tab){
  const mon=tab==='mons'?dex[name-1]:null;
@@ -217,13 +223,14 @@ function showResources(s,r){
 }
 function renderStagePane(){
  const active=stageProgress,s=stageOf(active.current),r=active.resources;
- const choices=[['plan','对策',s.picks.filter(([id])=>r.paths.has(id)).length],['mons','可得精灵',r.mons.size],['gear','道具',r.gear.size],['machines','技能机',r.machines.size]];
+ const choices=[['roster','阵容',stageFoe(s).team.length],['plan','对策',stageAdvice(s,r).count],['mons','可得精灵',r.mons.size],['gear','道具',r.gear.size],['machines','技能机',r.machines.size]];
  const tab=active.tab,mon=tab==='mons',machine=tab==='machines';
  $('#stageTabs').innerHTML=choices.map(([k,n,c])=>`<button data-prep="${k}" aria-pressed="${tab===k}">${n}<b>${c}</b></button>`).join('');
  const panel=$('#stagePane');
+ $('.stageRight').dataset.view=tab;
+ if(tab==='plan')refreshPrepLocation();
  if(tab==='plan'){
   panel.innerHTML=planPane(s,r);
-  if(typeof countTactics==='function')countTactics();
   return;
  }
  const opt=(arr,key)=>arr.map(([v,n])=>`<option value="${v}" ${key===v?'selected':''}>${n}</option>`).join('');
@@ -254,38 +261,60 @@ function extraScript(no){
  <p>${gameMark()}　脚本 #746。胜利后可回访 ${locLink('22号道路')}、${locLink('45号道路')} 和 ${locLink('常磐市')}。</p></details>`;
  return '';
 }
-function stageHeading(s,picked){
- const league=s.no===9||s.no===20;
- const also=(extraStages[s.no]||[]).map(id=>battles[id]).filter(Boolean);
- const list=league?[...also,battles[s.battle]]:[battles[s.battle]];
- const b=list.find(v=>v.id===picked)||list[0];
- const lv=list.flatMap(v=>v.team.map(m=>m.lv)).filter(Boolean),low=Math.min(...lv),high=Math.max(...lv);
- const levels=lv.length?'Lv. '+low+(high!==low?'–'+high:''):'';
+// 阶段页与关键对战共用队伍、队位及计算器。支线不会改变本段可得资源的时间界限。
+function stageFights(s){
+ const others=stagePartners[s.no]||[];
+ const ids=[9,20].includes(s.no)?[...others,s.battle]:[s.battle,...others];
+ return unique(ids).map(id=>battles[id]);
+}
+function stageFoe(s,picked=stageProgress.fight){
+ const rows=stageFights(s);
+ // 小银在进联盟前。默认选中四天王的第一战。
+ return rows.find(v=>v.id===picked)||rows[s.no===9?1:0];
+}
+function stageFightHash(s,b){
+ return '#stages/'+s.no+(b.id===stageFoe(s,null).id?'':'/vs/'+b.id);
+}
+function stageFightPicker(s,b){
+ const list=stageFights(s);
+ if(list.length===1)return '';
+ if([9,20].includes(s.no)){
+  return `<div class="leaguePick" role="group" aria-label="切换本阶段对手">${list.map((v,i)=>`<button data-fight="${v.id}" aria-pressed="${v===b}">${v.id===17?'':`<small>${s.no===9?i:i+1}</small>`}${v.name}</button>`).join('')}</div>`;
+ }
+ return `<label class="stageOpponent"><span>本段对手</span><select id="stageFight" aria-label="切换本阶段对手">${list.map(v=>`<option value="${v.id}" ${v===b?'selected':''}>${v.name} · ${v.badge}</option>`).join('')}</select></label>`;
+}
+function stageHeading(s,picked=stageProgress.fight){
+ const b=stageFoe(s,picked),lv=b.team.map(m=>m.lv),low=Math.min(...lv),high=Math.max(...lv);
+ const levels='Lv. '+low+(high!==low?'–'+high:'');
  const done=stageProgress.completed.includes(s.no),next=stageOf(s.no+1);
- const switcher=league?`<div class="leaguePick" role="group" aria-label="按挑战顺序切换对手">${list.map((v,i)=>`<button data-fight="${v.id}" aria-pressed="${v===b}"><small>${i+1}</small>${v.name}</button>`).join('')}</div>`:'';
  const compact=matchMedia('(max-width:680px)').matches;
  const championTip=s.no===9?'化石翼龙、暴飞龙和暴鲤龙都带气势披带。提前用隐形岩消耗后排，再配合冰、电系招式。':s.tip;
- const tip=league&&b.id!==s.battle?b.advice:championTip;
- return `<article class="card checkpoint">
+ const tip=b.id!==s.battle?b.advice:championTip;
+ return `<article class="card checkpoint" data-stage-foe="${b.id}">
  <div class="checkpointTop"><div>
  <small>${s.label}　·　${locLink(s.town)}</small>
- <h2>${s.no===20?'四天王与渡':s.name}<span>${levels}</span></h2>
+ <h2>${s.no===20?'四天王与渡':s.name}</h2>
  </div>
  <div class="stageActions"><button data-clear-stage="${s.no}" class="clearStage" aria-pressed="${done}">${ic('circle-check',17)}<span>${done?'已通过':'标记通过'}</span></button>
  ${next?`<a class="nextNow" href="#stages/${next.no}" aria-label="下一段 · ${next.name}">下一段 ${ic('arrow-right',14)}</a>`:''}</div>
  </div>
- ${switcher}
- <div class="lineup"><button class="faceLink" data-detail="battle/${b.id}" aria-label="${b.name}的对战资料">${b.coach?coachFace(b):sprite(b.team[0].id,52)}</button>
- <div>${roster(b)}</div><button class="seeTeam link" data-detail="battle/${b.id}">完整配置${ic('chevron-right',15)}</button></div>
- ${!league&&also.length?`<div class="linkFights">同阶段对战 ${also.map(other=>`<button class="link" data-detail="battle/${other.id}">${other.name} · ${other.badge} ${ic('arrow-right',14)}</button>`).join('')}</div>`:''}
+ ${stageFightPicker(s,b)}
+ <section class="stageRoster" aria-label="${b.name}的本场阵容">
+ <div class="stageOpponentHead">${b.coach?coachFace(b):sprite(b.team[0].id,45)}<div><strong>${b.name===s.name?b.name+'的阵容':b.name}</strong><small>${b.team.length} 只 · ${levels}</small></div>${boardAllButton()}</div>
+ ${battleBoard(b)}
+ <div class="stageLineRefs">${gameMark()}<button class="link" data-detail="evidence/1">推算依据</button><button class="seeTeam link" data-detail="battle/${b.id}">战报与出处 ${ic('chevron-right',14)}</button></div>
+ </section>
+ <div class="stageApproach">
  ${ssTeamLinks(b)}
- <p class="planTip">${ic('swords',19)}<span><b>本站建议</b>　${tip}</span></p>
+ <p class="planTip">${ic('swords',19)}<span><b>本站建议 · ${b.name}</b>　${tip}</span></p>
  <details class="routeFold" ${compact?'':'open'}><summary>前往路线与资料来源</summary>
  <p class="routeInfo">${s.path}</p>
  ${extraScript(s.no)}
  <div class="phaseRefs">${gameMark()}${external(b.sources[0].url,b.sources[0].url.includes('bilibili')?'战斗原片':'图文攻略')}${external(bonus[s.extra-1].url,'沁竹成书 · 参考')}
- <details><summary>流程依据 ${ic('chevron-down',14)}</summary><div>${s.episodes.map(i=>external(story[i-1].url,'70 君 · 第 '+i+' 集')).join('')} <a href="#sources">全部来源</a></div></details></div></details></article>`;
+ <details><summary>流程依据 ${ic('chevron-down',14)}</summary><div>${s.episodes.map(i=>external(story[i-1].url,'70 君 · 第 '+i+' 集')).join('')} <a href="#sources">全部来源</a></div></details></div></details>
+ </div></article>`;
 }
+
 function stagePicker(s){
  const route=stageList(s.part);
  const done=stageProgress.completed;
@@ -312,36 +341,59 @@ function drawStages(){
  write('ss-stage',s.no);
  main.innerHTML=`<div class="prepBar">
  <span>${ic('flag',17)} 战前准备 <small>·  共 ${stageBook.length} 个阶段</small></span>
- <div><a href="#battles">${ic('swords',16)} 全部对战</a><a href="#guide">${ic('book-open',16)} 流程实况</a></div></div>
+ <div><a href="#feedback" data-feedback>提建议</a><a href="#battles">${ic('swords',16)} 全部对战</a><a href="#guide">${ic('book-open',16)} 流程实况</a></div></div>
  <div class="stageLayout">${stagePicker(s)}
- <div class="stageRight">${typeof stageCautions==='function'?stageCautions(s.no):''}${stageHeading(s)}
- <section class="card prepCard"><div class="modeTabs" id="stageTabs"></div><div id="stagePane"></div></section>
+ <div class="stageRight">
+ <div class="modeTabs card" id="stageTabs" role="group" aria-label="战前准备"></div>
+ ${typeof stageCautions==='function'?stageCautions(s.no):''}${stageHeading(s)}
+ <section class="card prepCard"><div id="stagePane"></div></section>
  ${stepControls(s)}
  <p class="stageNote">进度仅保存于当前浏览器。数量按直接获取去重，培养路线与教学分开列出。 <a href="#sources">查看判定依据 ↗</a></p></div></div>`;
  bindStagePicker();
  $('#stageTabs').onclick=e=>{
-  let b=e.target.closest('[data-prep]');if(!b)return;
-  stageProgress.tab=b.dataset.prep;resetStageFilters();renderStagePane();if($('#stageTabs').getBoundingClientRect().top<1) $(matchMedia('(max-width:680px)').matches?'.stageRight':'.prepCard').scrollIntoView();
+  const button=e.target.closest('[data-prep]');if(!button)return;
+  const key=button.dataset.prep,tab=key==='roster'?'plan':key;
+  const sticky=$('#stageTabs').getBoundingClientRect().top<2;
+  if(stageProgress.tab!==tab){
+   stageProgress.tab=tab;resetStageFilters();renderStagePane();
+  }
+  if(key==='plan')jumpStageSection($('.stageApproach'));
+  else if(key==='roster')jumpStageSection($('#stageFight,.leaguePick,.stageRoster'));
+  else if(sticky)jumpStageSection($('#stagePane'));
+  refreshPrepLocation();
  };
  bindCheckpoint(s);
  renderStagePane();
 }
+function jumpStageSection(el){
+ const dy=el.getBoundingClientRect().top-$('#stageTabs').offsetHeight-10;
+ window.scrollBy(0,dy);
+}
+function refreshPrepLocation(){
+ if(state.page!=='stages'||stageProgress.tab!=='plan')return;
+ const tabs=$('#stageTabs'),target=$('.stageApproach');
+ if(!tabs||!target)return;
+ const current=target.getBoundingClientRect().top<=tabs.offsetHeight+15?'plan':'roster';
+ if($('[data-prep="'+current+'"]',tabs)?.getAttribute('aria-pressed')==='true')return;
+ for(const btn of $$('button',tabs))btn.setAttribute('aria-pressed',btn.dataset.prep===current);
+}
+document.addEventListener('scroll',refreshPrepLocation,{passive:true});
 function bindCheckpoint(s){
- for(const mon of $$('.checkpoint .roster button')){
-  const label=$('b',mon).textContent+' '+($('small',mon)?.textContent||'');
-  mon.setAttribute('aria-label',label);
-  mon.title=label;
- }
- for(const control of $$('.leaguePick [data-fight]')){
-  control.onclick=()=>{
-   const id=+control.dataset.fight,expanded=$('.routeFold').open;
-   $('.checkpoint').outerHTML=stageHeading(s,id);
-   $('.routeFold').open=expanded;
-   bindCheckpoint(s);
-   if(stageProgress.tab==='plan')renderStagePane();
-   $('.leaguePick [aria-pressed=true]').focus({preventScroll:true});
-  };
- }
+ const switchOpponent=(id)=>{
+  const b=stageFoe(s,id),expanded=$('.routeFold').open;
+  if(+$('.checkpoint').dataset.stageFoe===b.id)return;
+  stageProgress.fight=b.id;
+  history.replaceState(null,'',stageFightHash(s,b));
+  $('.checkpoint').outerHTML=stageHeading(s,b.id);
+  $('.routeFold').open=expanded;
+  bindCheckpoint(s);
+  renderStagePane();
+  $('#stageFight,.leaguePick [aria-pressed=true]').focus({preventScroll:true});
+  if(matchMedia('(max-width:680px)').matches)jumpStageSection($('#stageFight,.leaguePick'));
+  refreshPrepLocation();
+ };
+ if($('#stageFight'))$('#stageFight').onchange=e=>switchOpponent(+e.target.value);
+ for(const control of $$('.leaguePick [data-fight]'))control.onclick=()=>switchOpponent(+control.dataset.fight);
  $('[data-clear-stage]').onclick=e=>{
   const b=e.currentTarget,n=s.no,done=stageProgress.completed,checked=done.includes(n);
   stageProgress.completed=checked?done.filter(i=>i!==n):[...done,n];write('ss-cleared',stageProgress.completed);
@@ -354,11 +406,15 @@ function bindStagePicker(){
  if(rail&&sel&&rail.offsetHeight)rail.scrollTop=Math.max(0,sel.offsetTop-rail.offsetTop-rail.clientHeight+sel.offsetHeight+6);
  $('#stageSelect').onchange=e=>{location.hash='#stages/'+e.target.value};
 }
-function prepHash(raw){
+function prepHash(raw,kind,foe){
  const s=stageOf(+raw)||stageOf(+read('ss-stage',1))||stageBook[0];
  if(stageProgress.current!==s.no||state.page!=='stages'){
   resetStageFilters();if(state.page!=='stages')stageProgress.tab='plan';
  }
+ if(stageProgress.current!==s.no||state.page!=='stages'||!kind||kind==='vs'){
+  stageProgress.fight=stageFoe(s,kind==='vs'?Number(foe):null).id;
+ }
+ if(kind==='vs'&&!(detail.open&&state.page==='stages'&&stageProgress.current===s.no))stageProgress.tab='plan';
  stageProgress.current=s.no;
  return s;
 }

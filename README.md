@@ -2,6 +2,16 @@
 
 [阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) · [分布地图](https://ivylyx.github.io/absolute-soulsilver-wiki/) · [高清像素地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#original) · [改版图鉴](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex) · [关键对战](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles) · [训练家配置](https://ivylyx.github.io/absolute-soulsilver-wiki/#trainers) · [数据核对](https://ivylyx.github.io/absolute-soulsilver-wiki/#checks) · [资料来源](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources)
 
+## 在阶段页查看对手
+
+进入[阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/27)，在「阵容」里直接查看每只对手的等级、属性、特性、携带道具、四个招式槽和六项能力。点名字或「数据」就地展开种族值、性格、招式参数和效果，亦可「全部展开」。队位、形态、等级、道具和招式按 1.0 游戏文件列出。面板和性格为推算值，无法直接确认的特性另作标注。
+
+[首轮联盟](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/9/vs/19)可按对手切换，队伍对比、伤害计算和战术建议跟随所选场次。[舞场连战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/6/vs/16)按战次列出，[基地双打](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/15)按训练家分组。手机端用顶部固定栏切换阵容、对策、可得精灵、道具与技能机。
+
+## 提建议和纠错
+
+从阶段页「提建议」、顶部「更多」或页脚打开[建议与纠错](https://ivylyx.github.io/absolute-soulsilver-wiki/#feedback)。可选填公开的原始出处，取消勾选即可省略当前页面。草稿仅在当前页面内存中暂存，刷新后清空。可以复制内容，也可以前往 GitHub 登录，核对后公开提交。请勿填写个人信息或分享私人群文件。[查看已有建议和回复](https://github.com/ivylyx/absolute-soulsilver-wiki/issues?q=is%3Aissue)。
+
 ## 用自己的队伍备战
 
 从顶部「更多」打开这三项工具。队伍和收集记录保存在当前浏览器，切换设备或清除网站数据后不会自动恢复。

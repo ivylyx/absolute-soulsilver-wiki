@@ -32,6 +32,9 @@ function tacticMember(key,note,limit){
  <div>${source.documented?'有流程记录':'路线推定'} · ${stageCitations(source,r.root)}</div></details></div>
  </article>`;
 }
+function chosenTactics(choices){
+ return tacticStyle==='cheap'?[choices[2]]:choices.slice(0,tacticStyle==='ordinary'?3:2);
+}
 function tacticalPanel(b,context='detail'){
  const t=tacticPlans[b.id];
  if(!t)return '';
@@ -40,7 +43,7 @@ function tacticalPanel(b,context='detail'){
  const ceiling=Math.max(...b.team.map(u=>u.lv));
  const mode=tacticStyle;
  const choices=t.options,hasBonus=choices.length>3;
- const best=mode==='cheap'?[choices[2]]:mode==='ordinary'?choices.slice(0,3):choices.slice(0,2);
+ const best=chosenTactics(choices);
  const extra=mode==='standard'&&hasBonus?choices[3]:null;
  const modeText={
   standard:'',
@@ -64,10 +67,8 @@ function tacticalPanel(b,context='detail'){
  return panel;
 }
 function countTactics(){
- const box=$('#stagePane .tacticBox'),count=$('#stageTabs [data-prep=plan] b');
- if(!box||!count)return;
- const mainCount=$$('.tacticMember',box).filter(el=>!el.closest('.crewExtra')).length;
- count.textContent=mainCount+(tacticStyle==='standard'?$$('#stagePane>.counter').length:0);
+ const count=$('#stageTabs [data-prep=plan] b');
+ if(count)count.textContent=stageAdvice(stageOf(stageProgress.current),stageProgress.resources).count;
 }
 document.addEventListener('change',e=>{
  if(!e.target.matches('[data-tactic-style]'))return;

@@ -9,7 +9,7 @@
 <link rel="icon" href="./assets/ball.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css?v=8">
 <script>try{if(localStorage.getItem('ss-night')==='1')document.documentElement.dataset.theme='dark'}catch{}</script>
-<link rel="stylesheet" href="./stages.css?v=7">
+<link rel="stylesheet" href="./stages.css?v=10">
 <link rel="stylesheet" href="./player.css?v=7">
 <link rel="stylesheet" href="./atlas-ux.css?v=7">
 <link rel="stylesheet" href="./dex-ux.css?v=7">
@@ -20,7 +20,8 @@
 <link rel="stylesheet" href="./collection.css?v=7">
 <link rel="stylesheet" href="./editor.css?v=7">
 <link rel="stylesheet" href="./tools.css?v=7">
-<link rel="stylesheet" href="./battles.css?v=9">
+<link rel="stylesheet" href="./battles.css?v=10">
+<link rel="stylesheet" href="./feedback.css?v=10">
 </head>
 <body>
 <header id="top"></header>
@@ -29,7 +30,8 @@
  <div class="wrap intro"><div class="kicker" id="kicker"></div><h1 id="title">精灵分布</h1><p id="tagline"></p></div>
 </div>
 <main class="wrap" id="main"><noscript>互动地图和图鉴需要启用 JavaScript。</noscript></main>
-<footer class="wrap"><span>绝对魂银 The End 1.0 · 非官方资料站</span><div><a href="#sources">资料来源</a><a href="https://github.com/ivylyx/absolute-soulsilver-wiki/issues/new" target="_blank" rel="noopener">反馈纠错 ↗</a><a href="https://github.com/ivylyx/absolute-soulsilver-wiki" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
+<footer class="wrap"><span>绝对魂银 The End 1.0 · 非官方资料站</span><div><a href="#sources">资料来源</a><a href="#feedback" data-feedback>建议与纠错</a><a href="https://github.com/ivylyx/absolute-soulsilver-wiki" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
+<dialog id="feedbackBox" aria-labelledby="feedbackTitle"></dialog>
 <dialog id="details" aria-labelledby="dialogTitle"></dialog>
 <dialog id="ssEditor" aria-label="队员和参数编辑"></dialog>
 <dialog id="search" aria-label="全站搜索"></dialog>
@@ -54,17 +56,17 @@
 <script defer src="./data/trainers.js?v=7"></script>
 <script defer src="./game.js?v=7"></script>
 <script defer src="./changes.js?v=7"></script>
-<script defer src="./battles.js?v=9"></script>
-<script defer src="./app.js?v=9"></script>
+<script defer src="./battles.js?v=10"></script>
+<script defer src="./app.js?v=10"></script>
 <script defer src="./data/stages.js?v=7"></script>
-<script defer src="./stages.js?v=8"></script>
+<script defer src="./stages.js?v=10"></script>
 <script defer src="./checks.js?v=7"></script>
 <script defer src="./player.js?v=9"></script>
 <script defer src="./atlas-ux.js?v=7"></script>
 <script defer src="./data/builds.js?v=7"></script>
 <script defer src="./builds.js?v=7"></script>
 <script defer src="./data/tactics.js?v=7"></script>
-<script defer src="./tactics.js?v=7"></script>
+<script defer src="./tactics.js?v=10"></script>
 <script defer src="./data/cautions.js?v=7"></script>
 <script defer src="./cautions.js?v=7"></script>
 <script defer src="./explore.js?v=7"></script>
@@ -75,10 +77,11 @@
 <script defer src="./data/foes.js?v=7"></script>
 <script defer src="./damage.js?v=7"></script>
 <script defer src="./squad.js?v=7"></script>
-<script defer src="./team.js?v=7"></script>
+<script defer src="./team.js?v=10"></script>
 <script defer src="./calc.js?v=9"></script>
 <script defer src="./data/battle-notes.js?v=9"></script>
-<script defer src="./profiles.js?v=9"></script>
+<script defer src="./profiles.js?v=10"></script>
+<script defer src="./feedback.js?v=10"></script>
 <script>document.addEventListener('DOMContentLoaded',()=>render(),{once:true})</script>
 </body>
 </html>

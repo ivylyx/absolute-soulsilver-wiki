@@ -231,20 +231,20 @@ body[data-page=battles] .filter .sub{display:flex;align-items:center;flex-wrap:w
 .combatSheet{padding:0}
 .itemEstimate{font-size:12px;color:var(--blue);margin-top:3px}
 @container board (max-width:630px){
- .battleCard .boardGrid .battleMon{padding-block:4px}
- .battleCard .boardGrid .boardMain{padding-right:56px}
- .battleCard .boardGrid .boardGear{margin-right:-56px;min-height:20px;align-self:center}
- .battleCard .boardGrid .boardIcon .sprite{width:43px;height:43px}
- .battleCard .boardGrid :is(.boardIdentity,.boardCalc){min-height:22px}
- .battleCard .boardMoves{margin-top:1px}
- .battleCard .boardMoves>*{min-height:27px}
- .battleCard .boardGrid .combatSheet>summary{position:static;min-height:21px;padding:1px 0 0}
- .battleCard .boardGrid .combatSheet[open]>summary{min-height:0}
- .battleCard .sheetAction{position:absolute;top:4px;right:0}
- .battleCard .sheetQuick span:first-child{writing-mode:horizontal-tb;letter-spacing:0}
- .battleCard .sheetQuick b{display:inline;margin-left:2px;font-size:12px}
+ :is(.battleCard,.stageRoster) .boardGrid .battleMon{padding-block:4px}
+ :is(.battleCard,.stageRoster) .boardGrid .boardMain{padding-right:56px}
+ :is(.battleCard,.stageRoster) .boardGrid .boardGear{margin-right:-56px;min-height:20px;align-self:center}
+ :is(.battleCard,.stageRoster) .boardGrid .boardIcon .sprite{width:43px;height:43px}
+ :is(.battleCard,.stageRoster) .boardGrid :is(.boardIdentity,.boardCalc){min-height:22px}
+ :is(.battleCard,.stageRoster) .boardMoves{margin-top:1px}
+ :is(.battleCard,.stageRoster) .boardMoves>*{min-height:27px}
+ :is(.battleCard,.stageRoster) .boardGrid .combatSheet>summary{position:static;min-height:21px;padding:1px 0 0}
+ :is(.battleCard,.stageRoster) .boardGrid .combatSheet[open]>summary{min-height:0}
+ :is(.battleCard,.stageRoster) .sheetAction{position:absolute;top:4px;right:0}
+ :is(.battleCard,.stageRoster) .sheetQuick span:first-child{writing-mode:horizontal-tb;letter-spacing:0}
+ :is(.battleCard,.stageRoster) .sheetQuick b{display:inline;margin-left:2px;font-size:12px}
 }
 @container fighter (max-width:311px){
- .battleCard .sheetQuick span:first-child{display:none}
- .battleCard .sheetQuick b{font-size:11px}
+ :is(.battleCard,.stageRoster) .sheetQuick span:first-child{display:none}
+ :is(.battleCard,.stageRoster) .sheetQuick b{font-size:11px}
 }

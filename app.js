@@ -69,17 +69,23 @@ function header(){
  };
  $('#top').innerHTML=`<div class="wrap head">
  <a href="#atlas" class="brand"><img src="./assets/ball.svg" alt="" width="40" height="40"><div>绝对魂银<small>THE END 1.0</small></div></a>
- <nav aria-label="主要导航">${major.map(entry).join('')}<details id="more"><summary class="${major.includes(state.page)?'':'selected'}">更多${ic('chevron-down',15)}</summary><div>${['team','calc','explore','collection','battles','guide','skills','items','alerts','sources'].map(entry).join('')}</div></details></nav>
+ <nav aria-label="主要导航">${major.map(entry).join('')}<details id="more"><summary class="${major.includes(state.page)?'':'selected'}">更多${ic('chevron-down',15)}</summary><div>${['team','calc','explore','collection','battles','guide','skills','items','alerts','sources'].map(entry).join('')}<a href="#feedback" data-feedback>${ic('notebook-tabs',17)}建议与纠错</a></div></details></nav>
  <div class="right"><button class="global" data-action="search" aria-label="全站搜索">${ic('search')}<span>全站搜索</span><kbd>/</kbd></button>
  <button class="theme" aria-label="切换明暗主题" title="切换明暗主题" data-action="theme">${ic(themes()?'sun':'moon',20)}</button></div></div>`;
 }
 function render(){
+ if(location.hash==='#feedback'){
+  if(!state.page){history.replaceState(null,'','#atlas');render();history.replaceState(null,'','#feedback')}
+  openFeedback(true);
+  return;
+ }
+ if($('#feedbackBox')?.open)$('#feedbackBox').close();
  let [tab,kind,id,sub,focus]=location.hash.slice(1).split('/');
  const focusedId=tab==='stages'?focus:sub;
- const last=stageProgress.current;
+ const last=stageProgress.current,lastFoe=stageProgress.fight,lastTab=stageProgress.tab;
  let stage;
  if(tab==='stages'){
-   stage=prepHash(kind);kind=id;id=sub;
+   stage=prepHash(kind,id,sub);kind=id;id=sub;
    if(!location.hash.startsWith('#stages/'+stage.no))history.replaceState(null,'','#stages/'+stage.no);
  }
  if(tab==='original'||tab==='illustrated'){
@@ -97,7 +103,7 @@ function render(){
  if(['team','calc'].includes(tab)&&ssRoute(tab,kind,+id,+sub,+focus)){
   state.page='';kind='';history.replaceState(null,'','#'+tab);
  }
- const diff=state.page!==tab||!!stage&&last!==stage.no;
+ const diff=state.page!==tab||!!stage&&(last!==stage.no||lastFoe!==stageProgress.fight||lastTab!==stageProgress.tab);
  const guideView=tab==='guide'?(['training','quiz'].includes(kind)?kind:'story'):'';
  if(diff||tab==='guide'&&!detail.open&&(!kind||['quiz','training'].includes(kind))&&state.guideView!==guideView){
    state.guideView=guideView;
@@ -577,7 +583,7 @@ function showDetail(k,id){
  }else return false;
  detail.innerHTML=`<div class="dialogbar">${history.state?.layer?'<button class="icon" data-action="back" aria-label="返回">'+ic('arrow-left')+'</button>':''}<span class="layerTitle">${title}</span><button class="icon" aria-label="复制链接" title="复制链接" data-copy-link>${ic('link',18)}</button><button data-action="close" class="icon" aria-label="关闭">${ic('x',21)}</button></div>
  <div class="inside"><div class="detailhead" autofocus tabindex="-1">${head||'<h2 id="dialogTitle">'+title+'</h2>'}</div>${body}
- <div class="sub bottom">数据按来源整理，部分记录仅注明 The End。 <a href="#sources">资料来源与版本说明 ↗</a></div></div>`;
+ <div class="sub bottom"><a href="#feedback" data-feedback>提建议或纠错</a>　数据按来源整理，部分记录仅注明 The End。 <a href="#sources">资料来源与版本说明 ↗</a></div></div>`;
  if(!detail.open)detail.showModal();
  if(k==='list')$('#taskSearch').value=travelUI.q;
  setupDetail(k,id);return true;
@@ -599,6 +605,7 @@ document.addEventListener('click',e=>{
  if(!e.target.closest('.tools')&&$('#layers')){$('#layers').hidden=true;$('.layer-toggle').setAttribute('aria-expanded','false')}
  const b=e.target.closest('button,a,[data-detail]');if(!b)return;
  const d=b.dataset;
+ if('feedback'in d){e.preventDefault();openFeedback();return}
  if(b.matches('.original .point')&&e.detail>0&&!e.target.closest('.portrait')){
   let closest=b,distance=Infinity;
   for(const el of $$('.point:not([hidden])')){
@@ -665,7 +672,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='/'&&!document.querySelector('dialog[open]')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.matches('input,select,textarea')){e.preventDefault();globalSearch()}
- if(e.key==='Escape'&&!detail.open&&!search.open){
+ if(e.key==='Escape'&&!detail.open&&!search.open&&!$('#feedbackBox')?.open){
  if($('#more')?.open)$('#more').open=false;
  else if($('#layers')&&!$('#layers').hidden)$('.layer-toggle').click();
  else if(document.body.classList.contains('zoomview'))expandMap();

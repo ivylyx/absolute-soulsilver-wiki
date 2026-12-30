@@ -103,7 +103,11 @@ function setBoardFold(fold,open){
  fold.querySelector('.sheetAction>span').textContent=open?'收起':'数据';
  if(open&&!fold.querySelector('.sheetContent')){
   const [bid,i]=fold.dataset.profile.split('/').map(Number);
-  fold.insertAdjacentHTML('beforeend',boardProfile(battles[bid],i));
+  const b=battles[bid],m=b.team[i];
+  fold.insertAdjacentHTML('beforeend',boardProfile(b,i));
+  if(fold.closest('.stageRoster')){
+   fold.querySelector('.sheetContent').insertAdjacentHTML('beforeend',`<div class="sheetLinks">${rawLink(m.rom,'训练家 #'+m.rom+' · 队位 '+m.slot)}${m.configOnly?'仅配置':seenAt(b,m)}</div>`);
+  }
  }
  fold.open=open;
 }
@@ -117,7 +121,7 @@ function syncBoardFolds(root){
 document.addEventListener('click',e=>{
  const control=e.target.closest('[data-all-profiles],.combatSheet>summary,[data-open-profile]');
  if(!control)return;
- const root=control.closest('.battleCard,.block');
+ const root=control.closest('.battleCard,.block,.stageRoster');
  if(!root)return;
  e.preventDefault();
  if(control.hasAttribute('data-all-profiles')){
@@ -129,7 +133,7 @@ document.addEventListener('click',e=>{
   if(el.open){
    const dialog=card.closest('dialog'),limit=dialog?dialog.getBoundingClientRect().bottom:innerHeight;
    if(card.getBoundingClientRect().bottom>limit){
-    const top=dialog?$('.dialogbar',dialog).getBoundingClientRect().bottom:0;
+    const top=dialog?$('.dialogbar',dialog).getBoundingClientRect().bottom:card.closest('.stageRoster')?$('#stageTabs').offsetHeight:0;
     (dialog||window).scrollBy(0,card.getBoundingClientRect().top-top-8);
    }
   }

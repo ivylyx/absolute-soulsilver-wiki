@@ -1,0 +1,33 @@
+#more a[data-feedback]{grid-column:1/-1;justify-content:center;border-top:1px solid var(--line);margin-top:5px;color:var(--blue);font-weight:600}
+#feedbackBox{width:min(490px,94%);max-height:94dvh}
+.feedbackHead,.feedbackHead h2,.feedbackCaption,.feedbackActions,.feedbackActions button,.feedbackContext,.feedbackList{display:flex;align-items:center;gap:8px}
+.feedbackHead,.feedbackCaption{justify-content:space-between}
+.feedbackHead{padding:12px 20px;background:var(--card);position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
+.feedbackHead h2{font-size:18px}
+.feedbackHead h2 .ic{color:var(--blue)}
+.feedbackHead .icon{justify-content:center;width:34px;height:34px}
+#feedbackForm{padding:15px 20px 18px}
+#feedbackForm label{font-size:14px;font-weight:600}
+#feedbackForm :is(select,textarea,input[type=url]){font:inherit;width:100%;padding:9px 11px;line-height:1.55;border:1px solid var(--line);color:var(--text);background:var(--fill);border-radius:9px;display:block;margin:5px 0 13px}
+#feedbackForm select{height:43px}
+#feedbackForm textarea{resize:vertical;min-height:90px;max-height:40dvh}
+#feedbackForm :is(textarea,input,select):focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+#feedbackForm [hidden]{display:none!important}
+.feedbackCaption span,.feedbackPrivacy{font-size:13px;color:var(--sub)}
+#feedbackForm .feedbackContext{font-weight:400;align-items:flex-start;overflow-wrap:anywhere}
+.feedbackContext input{flex:none;margin:3px 0 0}
+.feedbackContext strong{color:var(--blue);font-weight:550}
+.feedbackPrivacy{background:var(--fill);border-radius:8px;padding:9px 12px;line-height:1.6;margin:12px 0}
+.feedbackActions button{justify-content:center;min-height:44px;flex:1 0 auto;padding:6px 9px;font-weight:600;font-size:14px;color:var(--blue);border-radius:9px;background:var(--soft)}
+.feedbackActions button[type=submit]{background:#245cc9;color:white}
+.feedbackActions button:hover{filter:brightness(.95)}
+#feedbackStatus:not(:empty){margin-top:8px;color:var(--sub);font-size:13px}
+.feedbackList{justify-content:center;font-size:13px;margin-top:14px}
+@media(max-width:540px){
+ #feedbackBox{width:100%;border-radius:16px 16px 0 0;margin-bottom:0;max-height:96dvh}
+ .feedbackHead{padding:9px 14px}
+ #feedbackForm{padding:11px 14px max(16px,env(safe-area-inset-bottom))}
+ #feedbackForm :is(select,textarea,input[type=url]){font-size:16px}
+ .feedbackActions button{gap:4px;font-size:13px;padding-inline:6px}
+ .feedbackPrivacy{font-size:12px}
+}
