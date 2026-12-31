@@ -96,6 +96,7 @@ function drawBattles(){
   one.innerHTML='<option value="">全部对手</option>'+choices().map(b=>`<option value="${b.id}">${b.name} · ${b.badge}</option>`).join('');
  };
  reset();
+ if(!runState.wiki)one.value=String(stageFoe(playerStage(),null).id);
  kind.addEventListener('input',reset);
  field.addEventListener('input',()=>one.value='');
  one.addEventListener('input',()=>field.value='');

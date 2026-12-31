@@ -42,26 +42,29 @@ function statCard(p,mode,forms=[]){
 }
 function statDetail(p){
  const {old,stats,abilities,types,diff,net}=changeFor(p);
- return (typeof buildAttribution==='function'?buildAttribution(p):'')+
- (types||abilities?section('属性与特性变化',featureDiff(p)):'')+
+ return (types||abilities?section('属性与特性变化',featureDiff(p)):'')+
  section('种族值 · '+sum(old.stats)+(stats?' → '+sum(p.stats)+(net?'（'+signed(net)+'）':'（重新分配）'):''),
  `<div class="barChart"><div><small>能力</small><small>原版</small><small>改版</small><small></small><small>变化</small></div>${p.stats.map((n,i)=>{
   let a=old.stats[i],max=Math.max(160,...old.stats,...p.stats);
   return `<div><span>${axes[i]}</span><span>${a}</span><b>${n}</b><i class="track"><i style="width:${Math.min(a,n)/max*100}%"></i><i class="${n>a?'add':'deduct'}" style="width:${Math.abs(n-a)/max*100}%"></i></i>${delta(diff[i])}</div>`}).join('')}</div>
  <div class="sub">改版取自 ${gameMark()}　${csv('pokemon_stats','原版数值')} ${csv('pokemon_stats_past','历史值')} ${csv('pokemon_abilities_past','历代特性')} ${csv('pokemon_types_past','历代属性')}</div>`);
 }
-// 只标记有进度记录的直接获取途径，培养路线另见战前准备。
-function dexSources(){
+// 与备战页共用常规、进化和特殊路线判定。
+function dexSources(no=0){
  const first=new Map();
- for(const e of events)for(const id of e.pokemon){
-  const prev=first.get(id);
-  if(!prev||e.before&&(!prev.before||prev.before>e.before||prev.before===e.before&&e.documented&&!prev.documented))first.set(id,e);
+ for(const p of dex){
+  const route=buildMainRoute(p.id,no);
+  if(!route)continue;
+  const {e,before,steps}=route;
+  first.set(p.id,{...e,before,documented:!steps.length&&e.documented,access:
+    (specialMon(e)?(e.method==='问答'?'问答':stageChoiceFor.has(e)?'限选':'定点'):'')+
+    (steps.length?'进化':specialMon(e)?'':'直接')});
  }
  return first;
 }
 function dexProgress(e){
- if(!e?.before)return e?'进度待核':'暂无直接获取记录';
- return stageOf(e.before).name+'战前'+(e.documented?'':' · 推定');
+ if(!e?.before)return '进度待核';
+ return stageOf(e.before).name+'前 · '+e.access+(e.documented?'':'推定');
 }
 function duelTable(pair,first){
  const row=(title,value)=>`<div><small>${title}</small>${pair.map((p,i)=>`<span>${value(p,i)}</span>`).join('')}</div>`;
@@ -71,21 +74,23 @@ function duelTable(pair,first){
  }).join('');
  return row('1.0',p=>`<button class="link" data-detail="pokemon/${p.id}">${p.name}</button>`)+
   row('属性',p=>p.types.map(pill).join(''))+row('特性',p=>revised(p).join(' / '))+stats+
-  row('直接获取',p=>dexProgress(first.get(p.id)))+
+  row('获取方式',p=>dexProgress(first.get(p.id)))+
   (pair.some(p=>dexForms[p.id])?'<small>按默认形态对比，其他形态见详情。</small>':'');
 }
 function drawDex(){
  const tabs=[['stats','种族值'],['abilities','特性'],['types','属性'],['all','全部图鉴']];
- const first=dexSources(),shiny=new Set(quiz.map(a=>a[5]));
- let mode='stats',pair=[],expanded=false;
+ let first=dexSources(state.limit),firstLimit=state.limit;
+ const shiny=new Set(quiz.map(a=>a[5]));
+ let mode=runState.wiki?'all':'stats',pair=[],expanded=false;
  pageBase('搜名称、编号、特性或龙舞',chooseType()+pick('scope',['全部记录','有分布记录','烟墨异色问答','总和上升','总和下降','总和不变'])+
  pick('order',['总和增幅','图鉴顺序','改版总和','总和降幅',...axes.map(a=>a+'增幅'),'改版速度'])+
  pick('dexStage',['不限进度',...stageBook.map(s=>s.name+'战前 · '+s.label)]),
- `进度仅计直接获取。 <a href="#stages">查培养路线 ↗</a>　<a href="#guide/shiny">定点闪光 ↗</a>
- <details><summary>筛选与来源</summary>战前进度按本表最早的直接获取记录估算，可能有前置条件。图鉴对比采用默认形态。改版数据取自 ${gameMark()}，原版对照 ${csv('pokemon_stats_past','第四世代数据')}。统一特性译名后比较，差额按数值计算。 <a href="#sources">核对出处 ↗</a></details>`);
+ `含进化推算，限选与定点另标。 <a href="#stages">查培养路线 ↗</a>　<a href="#guide/shiny">定点闪光 ↗</a>
+ <details><summary>筛选与来源</summary>按常规途径优先推算，进化未限制练级。仅有特殊途径可用时单独标明。图鉴对比采用默认形态。改版数据取自 ${gameMark()}，原版对照 ${csv('pokemon_stats_past','第四世代数据')}。统一特性译名后比较，差额按数值计算。 <a href="#sources">核对出处 ↗</a></details>`);
  $('.filter').classList.add('dexFilter');
  $('#dexStage').selectedIndex=state.limit;
- $('#dexStage').setAttribute('aria-label','战前可直接获取');
+ if(runState.wiki)$('#order').selectedIndex=1;
+ $('#dexStage').setAttribute('aria-label','按战前可得与培养路线筛选');
  $('#order').setAttribute('aria-label','图鉴排序');
  $('.filter').insertAdjacentHTML('afterbegin',`<div class="modeTabs" id="compareModes">${tabs.map(([m,n])=>`<button data-mode="${m}">${n} <b>${m==='all'?dex.length:changes.filter(c=>c[m]).length}</b></button>`).join('')}</div>`);
  $('#results').insertAdjacentHTML('afterend','<aside id="dexPair" class="card" aria-label="宝可梦对比" hidden></aside>');
@@ -105,6 +110,7 @@ function drawDex(){
  const renderTable=()=>{
   const q=norm($('#q').value),t=$('#typ').value,o=$('#order').selectedIndex,s=$('#scope').selectedIndex,no=$('#dexStage').selectedIndex;
   state.limit=no;
+  if(firstLimit!==no){firstLimit=no;first=dexSources(no)}
   const hits=new Map(),exact=new Set(),traits=new Set(),guided=new Set();
   const filtered=dex.filter(p=>{
    const c=changeFor(p),e=first.get(p.id);

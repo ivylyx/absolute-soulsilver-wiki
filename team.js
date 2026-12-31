@@ -156,7 +156,7 @@ function drawTeam(){
  ${body}</div><div>${ssIdeas(b)}${mode==='supply'?ssMatchPanel(b,matrix):''}${ssModelSources()}</div></div></div>`;
 }
 function ssChangeBattle(id){
- ssTeam.battle=id;ssTeam.enemy=0;ssTeam.sub='match';ssTeam.weather='auto';write('ss-next-v1',id);
+ ssTeam.battle=id;ssTeam.enemy=0;ssTeam.sub='match';ssTeam.weather='auto';
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('button');if(!el||ssEditor.open)return;

@@ -8,7 +8,16 @@
 
 互动版加载时，首页可直接进入在线速查。速查页正文由相同版本的数据预先生成，不依赖外部脚本或图片。阶段、对手和地点可以逐页打开。Cloudflare 和 Netlify 直接在首页响应中提供互动版样式、程序及资料，加载图片前即可操作。页脚的「切换线路」可打开另一站的对应页面。地图、图鉴和阶段备战的详情链接会保留，各站点的队伍和进度分别保存在当前浏览器。
 
-[阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) · [分布地图](https://ivylyx.github.io/absolute-soulsilver-wiki/) · [高清像素地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#original) · [改版图鉴](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex) · [关键对战](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles) · [训练家配置](https://ivylyx.github.io/absolute-soulsilver-wiki/#trainers) · [数据核对](https://ivylyx.github.io/absolute-soulsilver-wiki/#checks) · [资料来源](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources)
+[阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) · [分布地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#atlas) · [高清像素地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#original) · [改版图鉴](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex) · [关键对战](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles) · [训练家配置](https://ivylyx.github.io/absolute-soulsilver-wiki/#trainers) · [数据核对](https://ivylyx.github.io/absolute-soulsilver-wiki/#checks) · [资料来源](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources)
+
+## 攻略与 Wiki
+
+[冒险首页](https://soulsilver-wiki.netlify.app/#home) · [阿笔战前](https://soulsilver-wiki.netlify.app/#stages/6) · [耿鬼](https://soulsilver-wiki.netlify.app/#dex/pokemon/94)
+
+- 在顶部设置当前进度。浏览其他阶段只会预览，点击「设为当前」会切换进度。标记当前段通过后进度前移，撤销刚通过的一段可以退回。旧用户首次使用时沿用上次浏览的阶段作为起点。
+- 攻略按进度显示下一战、能获取和培养的伙伴、重要道具和回访。战前可以直接核对对方的阵容和自己队伍的对位。Wiki 默认按完整图鉴、地图与对战资料查找。精灵详情内也可切换视图。
+- 获取、进化和限选使用同一组数据。常规首获按不限练级的进化路线排除重复，特殊定点和问答单列。培养建议另外按本段主战最高等级作参考，列出进化前可保留的招式、升级招式和已开放的机器。等级仅供规划。部分遗传与教学路线单列，未覆盖全部组合。
+- 等级、特性、进化、技能机和对手配置优先查 The End 1.0 原文件。通关顺序结合剧情与实况推定。过渡、终端、轮椅及配招属于本站分析，作者资料另列。构建在线速查时逐段检查 493 种精灵的可得判定和推荐招式来源。
 
 ## 道路开放时间
 

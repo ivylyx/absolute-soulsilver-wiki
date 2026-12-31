@@ -8,14 +8,19 @@ function ssLoad(){
  return arr.slice(0,6).filter(u=>u&&Number.isInteger(u.id)&&dex[u.id-1]&&Array.isArray(u.moves)&&u.moves.length<=4&&u.moves.every(i=>Number.isInteger(i)&&skills[i-1])&&['iv','ev','boost'].every(k=>Array.isArray(u[k])&&u[k].length===6&&u[k].every(Number.isInteger))&&ssNature[u.nature]&&Number.isInteger(u.nature)&&Number.isInteger(u.item)&&Number.isInteger(u.lv)&&u.lv>=1&&u.lv<=100).map(u=>ssUnit(u.id,u.lv,{...u,status:Object.hasOwn(ssStatuses,u.status)?u.status:'',form:+u.form||0,hp:+u.hp||0,happy:ssClamp(u.happy,0,255,255)}));
 }
 let ssParty=ssLoad(),ssSaved=true;
-const ssStartBattle=()=>playerStage()?.battle??0;
-const ssTeam={battle:ssClamp(read('ss-next-v1',ssStartBattle()),0,battles.length-1),enemy:0,sub:'match',weather:'auto'};
+const ssStartBattle=()=>stageFoe(playerStage(),null).id;
+const ssTeam={battle:ssStartBattle(),enemy:0,sub:'match',weather:'auto'};
 const ssEditor=$('#ssEditor');
 let ssDraft=null;
 function ssCommit(){
  if(ssLab?.at>=0&&JSON.stringify(ssLab.a)!==JSON.stringify(ssParty[ssLab.at]))ssLab.at=-1;
  try{localStorage.setItem(ssTeamKey,JSON.stringify(ssParty));ssSaved=true}catch{ssSaved=false}
  if(state.page==='team')drawTeam();
+ if(state.page==='home'&&!runState.wiki&&$('.homeParty'))$('.homeParty').outerHTML=runTeam();
+ if(state.page==='stages'&&$('.stageApproach')){
+  $('.quickTeam')?.remove();
+  $('.stageApproach').insertAdjacentHTML('afterbegin',teamReadout(stageFoe(stageOf(stageProgress.current))));
+ }
  if(state.page==='calc')drawCalc();
  if($('#ssPartyActions'))$('#ssPartyActions').outerHTML=ssPartyActions(+$('#ssPartyActions').dataset.mon);
 }
@@ -28,7 +33,7 @@ const ssItemName=u=>romItems[u.item]||'无道具';
 const ssWho=u=>`${ssName(u)} · Lv.${u.lv}`;
 const ssTags=u=>ssDex(u).types.map(pill).join(' ');
 const ssMax=b=>Math.max(...b.team.map(m=>m.lv));
-const ssDefaultLevel=()=>ssMax(battles[ssTeam.battle]);
+const ssDefaultLevel=()=>ssMax(state.page==='stages'?stageFoe(stageOf(stageProgress.current)):battles[ssTeam.battle]);
 function ssChooseBattle(battle,key){
  return `<select aria-label="选择挑战对手" data-ss-select="${key}">${stageBook.map(s=>{
   const entries=battles.filter(b=>stageMatchesBattle(s,b));

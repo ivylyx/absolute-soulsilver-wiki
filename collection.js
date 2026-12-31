@@ -88,7 +88,7 @@ function collectionOrigin(r,no=0,placeQuery=''){
  if(!r.p)return {e,before:e?.before||0};
  // 优先可重复的普通路线与进化。阶段较早、仅有问答可选时明确提示。
  const path=buildMainRoute(r.id,no);
- if(path&&(!e||path.before&&(!e.before||path.before<e.before||e.method==='问答'&&path.e.method!=='问答'))){
+ if(path){
   return {e:path.e,before:path.before,origin:path.origin,evolved:!!path.steps.length};
  }
  return {e,before:e?.before||0,origin:r.id};
@@ -235,7 +235,7 @@ function collectionSwitch(group,filter='all',status='all',reset=false){
  const previous=collectionUi.group;
  collectionUi.group=group;collectionUi.filter=filter;collectionUi.status=status;
  if(reset||previous!==group)collectionUi.q='';
- if(reset)collectionUi.limit='';
+ if(reset)collectionUi.limit=runState.wiki?'':'travel';
  $('#collectQ').value=collectionUi.q;
  $('#collectQ').placeholder=group==='pokemon'?'搜索精灵、编号、特性或地点':group==='item'?'搜索道具名称或地点':'搜索 TM、HM、招式或地点';
  $('#collectQ').setAttribute('aria-label',$('#collectQ').placeholder);
@@ -246,6 +246,7 @@ function collectionSwitch(group,filter='all',status='all',reset=false){
  collectionRefresh();
 }
 function drawCollection(){
+ collectionUi.limit=runState.wiki?'':'travel';
  main.innerHTML=`<div id="collectionPage">
  <div class="collectTabs">${Object.keys(collectionGroup).map(k=>`<button class="card" data-collect-tab="${k}"></button>`).join('')}</div>
  <section class="card collectLedger">

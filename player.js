@@ -17,12 +17,34 @@ function matchedForms(id,q){
 }
 const moveKeywords=m=>[m.name,m.alias,m.en,pad(m.id),machineTitle(m.name),...Object.keys(battleMoveIds).filter(n=>battleMoveIds[n]===m.id)];
 const inOrder=rows=>[...rows].sort((a,b)=>(a.before||99)-(b.before||99)||Number(primaryRecord(b))-Number(primaryRecord(a))||Number(!!b.documented)-Number(!!a.documented)||Number(!!b.slots)-Number(!!a.slots));
-function playerStage(){
- const last=stageOf(read('ss-stage',0));
- return last&&(stageProgress.completed.includes(last.no)?stageOf(last.no+1)||last:last);
+// Browsing another checkpoint does not advance the saved run. Read the old save once.
+const oldStage=stageOf(read('ss-stage',0))||stageOf(read('ss-explore-v1',{})?.at);
+const oldNext=oldStage&&(stageOf(oldStage.no+Number(stageProgress.completed.includes(oldStage.no)))||oldStage);
+const runState={
+ no:(stageOf(read('ss-run-v2',0))||oldNext||stageOf(1)).no,
+ started:!!(oldNext||stageOf(read('ss-run-v2',0))),
+ wiki:read('ss-view-v2','guide')==='wiki',saved:true
+};
+function playerStage(){return stageOf(runState.no)}
+function guideLimit(){return runState.wiki?0:runState.no}
+function runContext(){
+ if(state.page==='stages')return stageProgress.current;
+ if(state.page==='dex'&&$('#buildPanel:not([hidden])')&&$('#buildLimit'))return $('#buildLimit').selectedIndex||runState.no;
+ if(['dex','atlas'].includes(state.page))return state.limit||runState.no;
+ if(state.page==='explore')return travel.at||runState.no;
+ if(state.page==='collection')return +collectionUi.limit||runState.no;
+ if(state.page==='team')return stageIndexForBattle(battles[ssTeam.battle])?.no||runState.no;
+ return runState.no;
+}
+function saveRun(no){
+ if(!stageOf(no))return;
+ runState.no=+no;runState.started=true;
+ write('ss-run-v2',+no);runState.saved=read('ss-run-v2',0)===+no;
+ state.limit=guideLimit();travel.at=0;collectionUi.limit=runState.wiki?'':'travel';
+ ssChangeBattle(ssStartBattle());
 }
 function resumeGuide(){
- const recent=playerStage(),s=recent||stageOf(1);
+ const recent=runState.started,s=playerStage();
  return `<a class="resumeGuide" href="#stages/${s.no}">${ic('swords',15)}${recent?'继续备战':'从第一馆开始'}<b>${s.name}</b>${ic('arrow-right',15)}</a>`;
 }
 function mapLimitSelect(){
@@ -75,7 +97,7 @@ function quickObtain(p,rows){
 }
 let cachedPrep;
 function prepFor(no){
- if(no===stageProgress.current&&stageProgress.resources)return stageProgress.resources;
+ if(no===stageProgress.resources?.no)return stageProgress.resources;
  if(cachedPrep?.no!==no)cachedPrep={no,...byCheckpoint(no)};
  return cachedPrep;
 }
@@ -101,7 +123,7 @@ function stashDetail(){
  history.replaceState({...history.state,detailTop:detail.scrollTop,folds},'',location.href);
 }
 const jumps={
- pokemon:[['培养建议','培养'],['种族值','种族值'],['获取地点','获取'],['进化条件','进化'],['升级招式','升级'],['能学的技能机','技能机'],['烟墨市异色问答','问答']],
+ pokemon:[['培养建议','培养'],['限选、定点','定点'],['种族值','种族值'],['获取地点','获取'],['进化条件','进化'],['升级招式','升级'],['能学的技能机','技能机'],['烟墨市异色问答','问答']],
  place:[['宝可梦分布','分布'],['道具与事件','道具'],['当地对战','对战'],['地图中的训练家','队伍'],['训练与招式','教学'],['流程提示','流程']],
  move:[['入手提示','获取'],['教学','教学'],['机器学习','技能机'],['升级可学','升级'],['配置或实况','对手']],
  battle:[['1.0 队伍配置','完整阵容'],['本站分析与应对','应对思路'],['实况与攻略出处','实况与来源']]
@@ -118,13 +140,15 @@ function setupDetail(kind,id){
   });
   if(el)targets.push([el,label]);
  }
+ targets.sort(([a],[b])=>parts.indexOf(a)-parts.indexOf(b));
  if(targets.length>1){
   bar.insertAdjacentHTML('beforeend',`<div class="jumpRow" role="group" aria-label="快速定位">${kind==='battle'?'':'<button data-jump="-1">概览</button>'}${targets.map(([,label],i)=>`<button data-jump="${i}">${label}</button>`).join('')}</div>`);
   const btns=$$('[data-jump]',bar);
   const top=el=>el.getBoundingClientRect().top-detail.getBoundingClientRect().top+detail.scrollTop-bar.offsetHeight-16;
   btns.forEach(b=>b.onclick=()=>{
    const i=+b.dataset.jump;
-   detail.scrollTop=i<0||(kind==='battle'&&i===0)?0:Math.max(0,top(targets[i][0]));
+   const training=i>=0&&kind==='pokemon'&&targets[i][1]==='培养'&&$('.levelPlan',detail);
+   detail.scrollTop=i<0||(kind==='battle'&&i===0&&runState.wiki)?0:Math.max(0,top(training||targets[i][0]));
    btns.forEach(n=>n.classList.toggle('selected',n===b));
   });
  }

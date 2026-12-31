@@ -91,7 +91,7 @@ function loadJourney(){
   return [key,x];
  }).filter(([k,x])=>fn(k,x)));
  return {
-  at:stageOf(data?.at)?.no||0,
+  at:0,
   marks:clean(data?.marks,(k,x)=>fieldIndex.has(k)&&(x===true||fieldIndex.get(k).options?.includes(x))),
   seen:clean(data?.seen,(k,x)=>places[k]&&stageOf(x)),
   pins:clean(data?.pins,(k,x)=>fieldIndex.has(k)&&x===true),
@@ -101,7 +101,7 @@ function loadJourney(){
 let travel=loadJourney();
 const travelUI={scope:'now',mode:'all',q:'',overview:'all',term:'',open:new Set(),atPlace:null};
 function fieldStage(){
- return stageOf(travel.at)||(state.page==='stages'?stageOf(stageProgress.current):null)||stageOf(state.limit)||playerStage()||stageOf(1);
+ return stageOf(travel.at)||stageOf(runContext())||playerStage();
 }
 const travelReady=(t,n)=>!!t.before&&t.before<=n;
 const fieldMarked=t=>!!travel.marks[t.key];

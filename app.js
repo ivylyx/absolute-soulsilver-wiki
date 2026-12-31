@@ -14,6 +14,7 @@ function write(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch{}}
 const external=(url,text)=>`<a class="external" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text}${ic('arrow-up-right',14)}</a>`;
 const regions=['城都','关都'], kinds=['城镇','道路','特殊地点'];
 const pages={
+  home:['冒险手册','book-open','ADVENTURE','跟着主线走，找伙伴，准备下一场对战。'],
   team:['我的队伍','panels-top-left','MY PARTY','选定对手，用自己的六只宝可梦检查弱点、对位和战前补强。'],
   calc:['伤害计算','zap','DAMAGE CALCULATOR','按 The End 1.0 的数值与属性相克，估算双方的伤害和速度。'],
   collection:['收集成就','star','COLLECTION','记录已拥有的宝可梦、道具和技能机，追踪未完成的目标。'],
@@ -70,15 +71,17 @@ const state={limit:0,method:'',overlay:read('ss-monmarks',true),original:read('s
 const main=$('#main'),detail=$('#details'),search=$('#search');
 const themes=()=>document.documentElement.dataset.theme==='dark';
 function header(){
- const major=['atlas','dex','stages'];
+ document.body.classList.toggle('wikiReading',runState.wiki);
+ const major=runState.wiki?['dex','atlas','battles']:['home','atlas','team'];
+ const labels=runState.wiki?{dex:'图鉴',atlas:'地图',battles:'对战'}:{home:'冒险',atlas:'地图',team:'队伍'};
  const entry=k=>{
-  const [n,i]=pages[k];return `<a href="#${k}" ${state.page===k?'aria-current="page"':''}>${i==='ball'?ball():ic(i)}${k==='atlas'?'分布地图':n}</a>`;
+  const [n,i]=pages[k];return `<a href="#${k}" ${state.page===k||k==='home'&&state.page==='stages'?'aria-current="page"':''}>${i==='ball'?ball():ic(i)}${labels[k]||n}</a>`;
  };
  $('#top').innerHTML=`<div class="wrap head">
- <a href="#atlas" class="brand"><img src="./assets/ball.svg" alt="" width="40" height="40"><div>绝对魂银<small>THE END 1.0</small></div></a>
- <nav aria-label="主要导航">${major.map(entry).join('')}<details id="more"><summary class="${major.includes(state.page)?'':'selected'}">更多${ic('chevron-down',15)}</summary><div>${['team','calc','explore','collection','battles','guide','skills','items','alerts','sources'].map(entry).join('')}<a href="./about/" data-about>${ic('scroll-text',17)}站长的话</a><a href="#feedback" data-feedback>${ic('notebook-tabs',17)}建议与纠错</a></div></details></nav>
+ <a href="#home" class="brand"><img src="./assets/ball.svg" alt="" width="40" height="40"><div>绝对魂银<small>THE END 1.0</small></div></a>
+ <nav aria-label="主要导航">${major.map(entry).join('')}<details id="more"><summary class="${major.includes(state.page)||!runState.wiki&&state.page==='stages'?'':'selected'}">更多${ic('chevron-down',15)}</summary><div>${['stages','dex','team','calc','explore','collection','battles','guide','skills','items','alerts','sources'].filter(k=>!major.includes(k)).map(entry).join('')}<a href="./about/" data-about>${ic('scroll-text',17)}站长的话</a><a href="#feedback" data-feedback>${ic('notebook-tabs',17)}建议与纠错</a></div></details></nav>
  <div class="right"><button class="global" data-action="search" aria-label="全站搜索">${ic('search')}<span>全站搜索</span><kbd>/</kbd></button>
- <button class="theme" aria-label="切换明暗主题" title="切换明暗主题" data-action="theme">${ic(themes()?'sun':'moon',20)}</button></div></div>`;
+ <button class="theme" aria-label="切换明暗主题" title="切换明暗主题" data-action="theme">${ic(themes()?'sun':'moon',20)}</button></div></div>${runBar()}`;
 }
 function render(){
  if(location.hash==='#feedback'){
@@ -100,7 +103,14 @@ function render(){
    if(state.original!==original){state.page='';state.original=original;write('ss-original',original)}
    tab='atlas';
  }
+ if(!tab)tab='home';
  if(!Object.hasOwn(pages,tab))tab='atlas';
+ if(state.page!==tab){
+  if(tab==='dex'||tab==='atlas')state.limit=guideLimit();
+  travel.at=0;
+  if(tab==='team'&&!kind&&!runState.wiki)ssChangeBattle(ssStartBattle());
+ }
+ if(tab!=='explore'&&kind!=='list')travel.at=0;
  state.catchId=kind==='place'&&wildIndex[+id]?.some(e=>e.pokemon.includes(+focusedId))?+focusedId:0;
  const sharedMap=tab==='atlas'&&kind==='before'&&stageOf(+id);
  if(sharedMap&&(state.page!=='atlas'||state.limit!==sharedMap.no)){
@@ -110,16 +120,16 @@ function render(){
  if(['team','calc'].includes(tab)&&ssRoute(tab,kind,+id,+sub,+focus)){
   state.page='';kind='';history.replaceState(null,'','#'+tab);
  }
- const diff=state.page!==tab||tab==='roads'&&['guide','wiki'].includes(kind)&&!detail.open||!!stage&&(last!==stage.no||lastFoe!==stageProgress.fight||lastTab!==stageProgress.tab);
+ const diff=state.page!==tab||tab==='roads'&&(!kind||['guide','wiki'].includes(kind))&&!detail.open||!!stage&&(last!==stage.no||lastFoe!==stageProgress.fight||lastTab!==stageProgress.tab);
  const guideView=tab==='guide'?(kind==='shiny'?'shiny/'+(id||''):['training','quiz'].includes(kind)?kind:'story'):'';
  if(diff||tab==='guide'&&!detail.open&&(!kind||['quiz','training','shiny'].includes(kind))&&state.guideView!==guideView){
    state.guideView=guideView;
    state.page=tab;document.body.dataset.page=tab;document.body.classList.remove('zoomview');
    header();
-   const [t,,k,d]=pages[tab];document.title=(stage?stage.name+'战前 · ':'')+t+' · 绝对魂银 The End 1.0';
+   const [t,,k,d]=tab==='home'&&runState.wiki?['资料索引','','THE END 1.0  /  WIKI','查改版数据、训练家队伍和获取条件。']:pages[tab];document.title=(stage?stage.name+'战前 · ':'')+t+' · 绝对魂银 The End 1.0';
    $('#title').textContent=t;$('#kicker').textContent=k;$('#tagline').textContent=d;
    $('.resumeGuide')?.remove();if(tab==='atlas')$('.intro').insertAdjacentHTML('beforeend',resumeGuide());
-   ({team:drawTeam,calc:drawCalc,collection:drawCollection,alerts:drawCautions,explore:drawJournal,atlas:drawAtlas,roads:drawRoads,dex:drawDex,stages:drawStages,battles:drawBattles,skills:drawMoves,items:drawItems,guide:drawGuide,sources:drawSources,checks:drawChecks,trainers:drawTrainers})[tab]();
+   ({home:drawHome,team:drawTeam,calc:drawCalc,collection:drawCollection,alerts:drawCautions,explore:drawJournal,atlas:drawAtlas,roads:drawRoads,dex:drawDex,stages:drawStages,battles:drawBattles,skills:drawMoves,items:drawItems,guide:drawGuide,sources:drawSources,checks:drawChecks,trainers:drawTrainers})[tab]();
    if(tab==='collection')main.insertAdjacentHTML('afterbegin',ssLinks());
    window.scrollTo(0,0);
  }
@@ -596,7 +606,7 @@ function showDetail(k,id){
  if(k==='place'&&places[id]){
   const p=places[id],a=eventsOf(p),episodes=story.filter(s=>s.places.includes(p.name)),tutors=training.filter(t=>t[0]===p.name);
   title=p.name;head=`${thumb(p)}<div><div class="sub">${regions[p.region]}地区 · ${kinds[p.type]}</div><h2 id="dialogTitle">${title}</h2></div><button data-mapto="${p.id}" class="link">${ic('locate',16)}在地图中查看</button>`;
-  body=placeAnswer(p)+roadSummary(p)+travelSummary(p)+placeCautions(p)+`<p>${p.desc}</p><div class="chips">${p.neighbors.map(locLink).join('')}</div>
+  body=placeAnswer(p)+(runState.wiki?roadSummary(p):travelSummary(p)+placeCautions(p)+roadSummary(p))+`<p>${p.desc}</p><div class="chips">${p.neighbors.map(locLink).join('')}</div>
    <div class="sub">${p.name==='吉花市'?'本版地名「吉野市」。':''}相邻区域参考 ${external(src.map+(p.region?'Kanto':'Johto'),'原版地理')}，实际通行受剧情限制。</div>`+
    (p.name==='烟墨市'?'<a class="callout" href="#guide/quiz">反查异色问答的 '+quiz.length+' 组答案 →</a>':'')+
    sceneOf(p)+relatedBattles(b=>b.place===p.name,'当地对战')+distribution(p)+
@@ -604,7 +614,7 @@ function showDetail(k,id){
    section('道具与事件',recordsFold(a.filter(e=>!e.pokemon.length&&!(e.shop&&e.machine)&&!e.held).sort((x,y)=>Number(!x.before)-Number(!y.before)),e=>record(e),8))+
    section('野生携带',a.some(e=>e.held)?`<details class="fold"><summary>查看 ${a.filter(e=>e.held).length} 条可能的携带记录</summary>${a.filter(e=>e.held).map(e=>record(e)).join('')}</details>`:'')+
    section('训练与招式',tutors.map(trainRow).join(''))+
-   section('流程提示',episodes.map(s=>storyItem(s)).join(''))+
+   section('流程提示',episodes.map(s=>storyItem(s)).join(''))+(runState.wiki?placeCautions(p)+travelSummary(p):'')+
    (!a.length&&!episodes.length&&!tutors.length?'<p class="sub">这里暂时只有地理资料。还没有可核实的改版记录。</p>':'');
  }else if(k==='warning'&&cautions[id]){
   title=cautions[id].title;body=warningDetail(cautions[id]);
@@ -616,19 +626,11 @@ function showDetail(k,id){
   const p=dex[id-1],a=events.filter(e=>e.pokemon.includes(id)),ev=evolutions.filter(e=>e.from===id||e.to===id),qa=quiz.filter(t=>t[5]===id);
   title=p.name;
   head=`${sprite(id,84)}<div><small>#${pad(id)}　${p.en}</small><h2 id="dialogTitle">${p.name} ${p.types.map(pill).join('')}</h2></div>`;
-  body=`<div class="sub">${p.alias?'旧译 '+p.alias+' · ':''}${p.form||''} 特性　${p.abilities.join(' / ')}　${gameMark()}</div>`+
-  (guideLinks(id)||quickObtain(p,a))+shinyTip(id)+ssPartyActions(id)+collectionToggle('pokemon',id)+contextCautions('mons',id)+(typeof buildSection==='function'?buildSection(p):'')+statDetail(p)+romStats(p)+formSection(p.id)+relatedBattles(b=>b.team.some(m=>m.id===p.id),'使用它的对手')+
-  (a.length?`<button class="callout" data-track="${p.id}">${ic('map-pinned',17)} 在分布地图中查看 ${unique(a.map(e=>e.place)).length} 个地点 →</button>`:'')+
-  (id===354?`<a class="callout" href="#checks">文件里的招式顺序有倒置，查看核对结果 →</a>`:'')+section('进化条件',ev.map(evolutionRow).join(''))+
-  section('获取地点',recordsFold(inOrder(a),e=>record(e,'pokemon',id))||'<p class="sub">暂无可核实的分布记录。还可参考进化条件、专题实况或下方问答。</p>')+
-  section('烟墨市异色问答',qa.length?`<p class="sub">${gameMark()} · 脚本 #943 · Lv. 10 异色野生战，建议存档并备好球。按序选择，跳过未出现的问题。</p>${recordsFold(qa,t=>'<p>'+t.slice(0,5).join(' → ')+'</p>',3)}${answerLink(id)}`:'')+
-  section('专题实况',bonus.filter(s=>s.title.includes(p.name)).map(s=>external(s.url,s.title)).join('<br>'))+
-  (typeof buildHistory==='function'?buildHistory(p):'')+
-  buildExtraList(id)+tmLinks(id)+section('升级招式 · The End 1.0',`<div class="sub">${gameMark()} · 按等级排列。</div><div class="learn">${[...(learnset[id]||[])].sort((a,b)=>a[0]-b[0]).map(([l,m])=>`<div><small>Lv. ${l}</small>${skillLink(skills[m-1])}</div>`).join('')}</div>`);
+  body=pokemonBody(p,a,ev,qa);
  }else if(k==='trainer'&&partiesById.has(id)){
   title='训练家 #'+id;body=partyBody(partiesById.get(id));
  }else if(k==='battle'&&battles[id]){
-  const b=battles[id];title=b.name;head=battleHead(b,true);body=battleBody(b);
+  const b=battles[id];title=b.name;head=battleHead(b,true);body=(runState.wiki?'':pveBrief(b)+teamReadout(b))+battleBody(b);
  }else if(k==='held'&&boardHeld[id]&&!items.includes(romItems[id])){
   title=romItems[id];head=`${itemIcon(id,48)}<h2 id="dialogTitle">${title}</h2>`;body=boardItemDetail(id)+'<div class="sub">1.0 训练家队伍中有此道具，玩家获取途径待核实。</div>';
  }else if(k==='evidence'&&id===1){
@@ -651,14 +653,14 @@ function showDetail(k,id){
   body=`<p>绝对魂银二群 → 群文件 → 绝对魂银The End 1.0 → ${n}</p><p>上传日期　${d}</p><p>${description}</p>${id===4?gameEvidence+checkLink():''}<p>该文件仅群内可见，暂无公开下载链接。</p><p>${[external(src.first,'作者公开数据帖')+' '+external(src.pre,'君祭转载'),external(src.wild,'公开分布帖'),external('https://tieba.baidu.com/p/5201805086','相关问答帖'),external(src.walk,'相关流程攻略'),external(src.release,'fevwind 版本发布帖')][id]}</p>`;
  }else return false;
  detail.innerHTML=`<div class="dialogbar">${history.state?.layer?'<button class="icon" data-action="back" aria-label="返回">'+ic('arrow-left')+'</button>':''}<span class="layerTitle">${title}</span><button class="icon" aria-label="复制链接" title="复制链接" data-copy-link>${ic('link',18)}</button><button data-action="close" class="icon" aria-label="关闭">${ic('x',21)}</button></div>
- <div class="inside"><div class="detailhead" autofocus tabindex="-1">${head||'<h2 id="dialogTitle">'+title+'</h2>'}</div>${body}
+ <div class="inside">${['pokemon','place','battle'].includes(k)?viewSwitch(true):''}<div class="detailhead" autofocus tabindex="-1">${head||'<h2 id="dialogTitle">'+title+'</h2>'}</div>${body}
  <div class="sub bottom"><a href="#feedback" data-feedback>提建议或纠错</a>　数据按来源整理，部分记录仅注明 The End。 <a href="#sources">资料来源与版本说明 ↗</a></div></div>`;
  if(!detail.open)detail.showModal();
  if(k==='list')$('#taskSearch').value=travelUI.q;
  setupDetail(k,id);return true;
 }
 function resetFilters(){
-  state.kind=-1;state.query='';state.method='';state.limit=0;$('#mapLimit').value='0';history.replaceState(null,'',mapAddress());$('#locq').value='';$('#locKind').value=-1;$('#method').value='';listPlaces();
+  state.kind=-1;state.query='';state.method='';state.limit=guideLimit();$('#mapLimit').value=String(state.limit);history.replaceState(null,'',mapAddress());$('#locq').value='';$('#locKind').value=-1;$('#method').value='';listPlaces();
 }
 function expandMap(){
  let expanded=document.body.classList.toggle('zoomview'),btn=$('[data-action=expand]');

@@ -19,30 +19,32 @@ function buildHistory(p){
  <small>作者表说明设计意图，实际版本的学习条件优先按 1.0 文件核对。Lv. 1 的招式可能需要回忆。</small></details>`);
 }
 const buildPicks=new Map(buildPlans.map(([id,tags,title,ability,advice,names,battle,tip])=>[id,{id,tags,title,ability,advice,names,battle,tip}]));
-// 优先选有进度的常规来源。问答是一次性机会，独立保留，不挤掉普通捕捉或培养路线。
-const buildCache=new Map();
-function buildRoute(id){
- if(buildCache.has(id))return buildCache.get(id);
- const rows=inOrder(events.filter(e=>e.pokemon.includes(id)));
- const rank=e=>e.method==='问答'?9:e.gate?5:e.condition?4:e.method==='交换'?3:e.method==='赠送'?1:0;
- const routes=rows.map(e=>({e,origin:id,before:e.before||0,steps:[]}));
- for(const ev of evolutions.filter(ev=>ev.to===id)){
-  const prev=buildRoute(ev.from);
-  const item=ev.method.match(/携带(.+?)升级|使用(.+)$/)?.slice(1).find(Boolean);
-  const gear=item&&inOrder(itemRefs(item))[0];
-  const unknown=item&&!gear?.before||ev.methodId===21||ev.methodId===20&&!learnset[ev.from].some(([,m])=>m===ev.param);
-  for(const r of [prev.main,prev.quiz].filter(Boolean)){
-   const before=unknown||!r.before?0:Math.max(r.before,gear?.before||0);
-   routes.push({...r,before,steps:[...r.steps,{ev,item,gear}]});
-  }
+// One source for all evolution, ordinary, limited and fixed encounter routes.
+let allPaths;
+function accessBook(){
+ if(!allPaths){
+  const all=byCheckpoint(stageBook.length);
+  const specialRows=new Map([...all.mons].map(([id,list])=>[id,list.filter(specialMon)]));
+  const byId=new Map([...all.gear.keys()].map(name=>[itemIconIds.get(norm(name)),name]));
+  allPaths={...all,special:withEvolution(directPaths(specialRows,false),all.gear,byId)};
  }
- routes.sort((a,b)=>(a.before||99)-(b.before||99)||a.steps.length-b.steps.length||rank(a.e)-rank(b.e));
- const main=routes.find(r=>r.e.method!=='问答'),quiz=routes.find(r=>r.e.method==='问答');
- const result={main,quiz};buildCache.set(id,result);return result;
+ return allPaths;
+}
+function pathFor(id,no=0){
+ const a=accessBook(),regular=a.regular.get(id),special=a.special.get(id);
+ if(regular&&(!no||regular.first<=no))return regular;
+ if(special&&no&&special.first<=no)return special;
+ return regular||special;
 }
 function buildMainRoute(id,limit=0){
- const {main,quiz}=buildRoute(id);
- return quiz?.before&&(!main?.before||limit&&main.before>limit&&quiz.before<=limit)?quiz:main||quiz;
+ const p=pathFor(id,limit);
+ if(!p){
+  const e=inOrder(events.filter(r=>r.pokemon.includes(id)&&!r.before&&primaryRecord(r)))[0];
+  return e?{origin:id,before:0,e,steps:[]}:null;
+ }
+ return {origin:p.origin,before:p.first,e:p.source,steps:p.chain.map(ev=>({
+  ev,item:ev.item,gear:ev.item&&inOrder(accessBook().gear.get(ev.item))[0]
+ }))};
 }
 function buildAccess(p,r){
  if(!r){
@@ -98,7 +100,7 @@ function buildGuideText(id){
   ...guide.steps,...buildExtras(id).map(e=>e.m.name),dex[id-1].name].join(' ');
 }
 function matchesGuide(id,key){
- if(pveRoleTags(id).some(t=>norm(t)===key))return true;
+ if(pveRoleTags(id).some(t=>norm(t)===key)||trainingRoles(id).includes(key))return true;
  if(!buildGuides[id]||!key||/^\d+$/.test(key))return false;
  const haystack=norm(buildGuideText(id)),words=key.split('+').filter(Boolean);
  return words.length>0&&words.every(w=>haystack.includes(w));
@@ -196,7 +198,7 @@ function buildMoveRow({m,levels,code,site,source:method,place,how:info},no,id){
 }
 function buildSection(p){
  const plan=buildProfile(p);
- const no=state.page==='stages'?stageProgress.current:state.page==='dex'&&$('#buildPanel:not([hidden])')?$('#buildLimit').selectedIndex:state.limit;
+ const no=runContext();
  const r=buildMainRoute(p.id,no);
  const ability=buildAbilityHints[plan.ability];
  const isPick=buildPicks.has(p.id),guide=buildGuides[p.id];
@@ -229,6 +231,15 @@ function buildPoster(plan,r,topic){
  const windowNote=pveRoles[plan.id]?.[topic===12?1:0]||pveRoles[plan.id]?.[1];
  const p=dex[plan.id-1],c=changeFor(p),b=battles[plan.battle];
  const guide=buildGuides[p.id];
+ if(!runState.wiki){
+  const tags=trainingRoles(p.id);
+  const via=r?.e&&stageChoiceFor.get(r.e);
+  return `<button class="card buildPoster" data-detail="pokemon/${p.id}">
+   <span class="buildMon">${sprite(p.id,61)}<span><strong>${p.name}</strong> ${p.types.map(pill).join('')}<small>${plan.ability} · ${tags.join(' / ')||plan.tags.split(' ')[0]}</small></span>${ic('chevron-right',16)}</span>
+   <b>${plan.title}</b><span>${windowNote||guide?.brief||plan.advice.split('。')[0]+'。'}</span>
+   <span class="buildSource">${r?.before?stageOf(r.before).name+'前 · '+r.e.place+' · '+(via?via.title+'限选':specialMon(r.e)?'特殊定点':r.steps.length?'从'+dex[r.origin-1].name+'培养':'直接获取'):'进度待核'}</span>
+  </button>`;
+ }
  if(guide){
   const start=buildStart(p.id,r),label=plan.tags.split(' ')[0];
   const moves=buildProfile(p).moves.map(v=>'<span>'+v.m.name+'</span>').join('');
@@ -258,6 +269,7 @@ function installBuilds(){
  <section id="buildPanel" hidden>
  <div class="card buildTools"><div class="buildLine"><h2>改版特色精灵与培养推荐</h2><button class="link" id="buildClose">返回图鉴</button></div>
  <div class="buildFilters">${[0,11,13,12,8,9,10,1,6,2,3,4,5,7].map(i=>`<button data-topic="${i}">${topics[i]}</button>`).join('')}</div>
+ <div class="roleCheck"><b>同时符合</b>${['过渡','终端','轮椅'].map(t=>`<label><input type="checkbox" value="${t}">${t}</label>`).join('')}</div>
  <div class="controls">${searchBox('buildQ','搜精灵、龙舞、晴天或对手')}${pick('buildLimit',['不限培养进度',...stageBook.map(s=>s.name+'战前 · '+s.label)])}<span aria-live="polite" id="buildCount"></span></div>
  <div class="sub" id="buildNote"></div><details class="sub"><summary>筛选与资料依据</summary>按入手起点与所需进化道具推定进度，龙舞鲶鱼王须抵达培育屋，熔岩蜗牛按烧焦塔捕捉路线。不计练级与收集材料的时间。优先普通来源，烟墨市问答只可选一只。种族值、学习表和兼容性来自 ${gameMark()}。选角与战术由本站整理，其他精灵的详情也提供按数据整理的路线和招式建议。</details></div>
  <div id="buildGrid"></div></section>`);
@@ -266,11 +278,13 @@ function installBuilds(){
  const panel=$('#buildPanel'),entry=$('#buildEntry'),limit=$('#buildLimit'),q=$('#buildQ');
  const show=()=>{
   const key=norm(q.value),no=limit.selectedIndex;
+  const roles=$$('.roleCheck input:checked',panel).map(el=>el.value);
   const result=[];
   const anchor=({11:15,12:248,13:405})[topic];
   const ordered=Array.from(buildPicks.values()).sort((a,b)=>Number(b.id===anchor)-Number(a.id===anchor));
   for(const plan of ordered){
    const p=dex[plan.id-1],r=buildMainRoute(p.id,no);
+   if(!roles.every(tag=>trainingRoles(plan.id).includes(tag)))continue;
    if(topic&&!buildTopics(plan).includes(topics[topic])||no&&(!r?.before||buildStart(p.id,r)>no))continue;
    if(key&&!matchDex(p,key)&&!matchesGuide(p.id,key)&&![...p.types,plan.tags,plan.title,plan.names,plan.tip,plan.advice,battles[plan.battle].name,...plan.names.split(' ').filter(k=>machines[k]).map(k=>skills[machines[k]-1].name)].some(v=>norm(v).includes(key)))continue;
    const direct=key&&[p.name,p.alias,p.en,pad(p.id),String(p.id)].some(name=>norm(name)===key);
@@ -297,6 +311,7 @@ function installBuilds(){
   if(panel.hidden===open)toggle(open);
  };
  q.oninput=limit.oninput=show;
+ for(const el of $$('.roleCheck input',panel))el.onchange=show;
  $$('[data-topic]',panel).forEach(b=>b.onclick=()=>{
   topic=+b.dataset.topic;
   const tail=({8:'/easy',10:'/sun',11:'/mid',12:'/end',13:'/both'})[topic]||'';

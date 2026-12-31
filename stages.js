@@ -37,7 +37,7 @@ function byCheckpoint(no){
  const earliest=withEvolution(paths,gear,gearById);
  const regular=withEvolution(directPaths(mons,true),gear,gearById);
  for(const [id,path] of earliest)if(!paths.has(id))paths.set(id,path);
- return {mons,gear,machines,tutor,paths,earliest,regular};
+ return {no,mons,gear,machines,tutor,paths,earliest,regular};
 }
 function specialMon(e){
  return stageChoiceFor.has(e)||e.method==='定点'||!!e.shiny;
@@ -493,16 +493,17 @@ function stageHeading(s,picked=stageProgress.fight){
  ${next?`<a class="nextNow" href="#stages/${next.no}" aria-label="下一段 · ${next.name}">下一段 ${ic('arrow-right',14)}</a>`:''}</div>
  </div>
  ${stageFightPicker(s,b)}
+ ${!runState.wiki?`<div class="foeBrief"><b>${b.name} · 先防什么</b><p>${pveBattle[b.id][0]}</p><p>${pveBattle[b.id][1]}</p><small>本站分析</small></div>`:''}
  <section class="stageRoster" aria-label="${b.name}的本场阵容">
  <div class="stageOpponentHead">${b.coach?coachFace(b):sprite(b.team[0].id,45)}<div><strong>${b.name===s.name?b.name+'的阵容':b.name}</strong><small>${b.team.length} 只 · ${levels}</small></div>${boardAllButton()}</div>
  ${battleBoard(b)}
  <div class="stageLineRefs">${gameMark()}<button class="link" data-detail="evidence/1">推算依据</button><button class="seeTeam link" data-detail="battle/${b.id}">战报与出处 ${ic('chevron-right',14)}</button></div>
  </section>
  <div class="stageApproach">
- ${ssTeamLinks(b)}
+ ${teamReadout(b)}${ssTeamLinks(b)}
  <p class="planTip">${ic('swords',19)}<span><b>本站建议 · ${b.name}</b>　${tip}</span></p>
  <details class="routeFold" ${compact?'':'open'}><summary>前往路线与资料来源</summary>
- <p class="routeInfo">${s.path}</p>
+ ${runState.wiki?`<p class="routeInfo">${s.path}</p>`:''}
  ${extraScript(s.no)}
  <div class="phaseRefs">${gameMark()}${external(b.sources[0].url,b.sources[0].url.includes('bilibili')?'战斗原片':'图文攻略')}${external(bonus[s.extra-1].url,'沁竹成书 · 参考')}
  <details><summary>流程依据 ${ic('chevron-down',14)}</summary><div>${s.episodes.map(i=>external(story[i-1].url,'70 君 · 第 '+i+' 集')).join('')} <a href="#sources">全部来源</a></div></details></div></details>
@@ -531,24 +532,24 @@ function resetStageFilters(){
 }
 function drawStages(){
  const s=stageOf(stageProgress.current);
- stageProgress.resources=byCheckpoint(s.no);
- write('ss-stage',s.no);
+ stageProgress.resources=prepFor(s.no);
+
  main.innerHTML=`<div class="prepBar">
  <span>${ic('flag',17)} 战前准备 <small>·  共 ${stageBook.length} 个阶段</small></span>
  <div><a href="#feedback" data-feedback>提建议</a><a href="#battles">${ic('swords',16)} 全部对战</a><a href="#guide">${ic('book-open',16)} 流程实况</a></div></div>
  <div class="stageLayout">${stagePicker(s)}
  <div class="stageRight">
  <div class="modeTabs card" id="stageTabs" role="group" aria-label="战前准备"></div>
- ${stageRoads(s)}
- ${typeof stageCautions==='function'?stageCautions(s.no):''}${stageHeading(s)}
+ ${runPreview(s)}${stageBrief(s,stageProgress.resources)}${stageHeading(s)}
  <section class="card prepCard"><div id="stagePane"></div></section>
- ${stepControls(s)}
+ ${stageAfter(s)}${stepControls(s)}
  <p class="stageNote">进度仅保存于当前浏览器。常规新增按首次可得的种类统计，特殊获取单列。路线时间为本站整理。 <a href="#sources">查看判定依据 ↗</a></p></div></div>`;
  bindStagePicker();
  $('#stageTabs').onclick=e=>{
   const button=e.target.closest('[data-prep]');if(!button)return;
   const key=button.dataset.prep,tab=key==='roster'?'plan':key;
   const sticky=$('#stageTabs').getBoundingClientRect().top<2;
+  if(location.hash.includes('/prep/'))history.replaceState(null,'',stageFightHash(s,stageFoe(s)));
   if(stageProgress.tab!==tab){
    stageProgress.tab=tab;resetStageFilters();renderStagePane();
   }
@@ -592,8 +593,9 @@ function bindCheckpoint(s){
  $('[data-clear-stage]').onclick=e=>{
   const b=e.currentTarget,n=s.no,done=stageProgress.completed,checked=done.includes(n);
   stageProgress.completed=checked?done.filter(i=>i!==n):[...done,n];write('ss-cleared',stageProgress.completed);
-  b.setAttribute('aria-pressed',!checked);$('span',b).textContent=checked?'标记通过':'已通过';
-  $('.journey').outerHTML=stagePicker(s);bindStagePicker();
+  if(!checked&&n===runState.no)saveRun(Math.min(n+1,stageBook.length));
+  else if(checked&&n===runState.no-1)saveRun(n);
+  header();drawStages();
  };
 }
 function bindStagePicker(){
@@ -602,7 +604,7 @@ function bindStagePicker(){
  $('#stageSelect').onchange=e=>{location.hash='#stages/'+e.target.value};
 }
 function prepHash(raw,kind,foe){
- const s=stageOf(+raw)||stageOf(+read('ss-stage',1))||stageBook[0];
+ const s=stageOf(+raw)||playerStage();
  if(stageProgress.current!==s.no||state.page!=='stages'){
   resetStageFilters();if(state.page!=='stages')stageProgress.tab='plan';
  }
@@ -610,6 +612,9 @@ function prepHash(raw,kind,foe){
   stageProgress.fight=stageFoe(s,kind==='vs'?Number(foe):null).id;
  }
  if(kind==='vs'&&!(detail.open&&state.page==='stages'&&stageProgress.current===s.no))stageProgress.tab='plan';
+ if(kind==='prep'&&['mons','gear','machines'].includes(foe)){
+  stageProgress.tab=foe;resetStageFilters();stageProgress.scope='new';
+ }
  stageProgress.current=s.no;
  return s;
 }

@@ -19,7 +19,7 @@ const context = vm.createContext({
 });
 const sources = fs.readFileSync(path.join(root,'index.html'),'utf8')
   .matchAll(/<script defer src="\.\/([\w./-]+\.js)/g);
-const required = ['game','app','stages','roads','changes','battles','damage','vendor/gen4','player','pve','builds','item-icons','shiny'];
+const required = ['game','app','stages','roads','changes','battles','damage','vendor/gen4','player','pve','builds','item-icons','shiny','growth','adventure'];
 for(const [,name] of sources){
   if (name.startsWith('data/') || required.includes(name.slice(0,-3)))
     vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
@@ -169,6 +169,26 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
  if(!rank[0].regular.has(403)||!rank[0].regular.has(172)||!rank[4].regular.has(227)||
     !events.some(e=>e.place==='46号道路'&&e.held?.includes(27)&&e.before===1))
   throw Error('Check first access at 46 and 45');
+ // The page, dex and training guide must agree at every checkpoint.
+ for(const s of stageBook){
+  const cap=Math.max(...battles[s.battle].team.map(m=>m.lv));
+  for(const p of dex){
+   const path=pathFor(p.id,s.no),ready=!!path&&path.first<=s.no;
+   if(ready!==rank[s.no-1].earliest.has(p.id))throw Error('Guide availability '+s.no+'/'+p.id);
+   if(!ready)continue;
+   const form=trainForm(path,cap);
+   for(const v of movesAt(form.id,s.no,cap,form.lv)){
+    const ok=v.site
+     ?v.site.before&&v.site.before<=s.no&&compat[form.id].some(code=>machines[code]===v.m.id)
+     :v.lv<=cap&&learnset[v.from||form.id].some(([lv,mid])=>mid===v.m.id&&lv===v.lv);
+    if(!ok)throw Error('Guide move '+s.no+'/'+p.id+'/'+v.m.name);
+   }
+  }
+ }
+ if(trainingRoles(94).join()!=='过渡,终端,轮椅'||trainingRoles(470).includes('轮椅')||
+   !buildExtras(340).some(e=>e.egg===339&&e.m.name==='龙之舞')||
+   !movesAt(405,7,47,30).some(v=>v.from===403&&v.m.name==='伏特替换'))
+   throw Error('Check role filters, egg moves and earlier evolutions');
  const azalea=stageNewMons(rank[5],6);
  if(!azalea.repeats.has(7)||!azalea.repeats.has(195)||!azalea.ordinary.has(114)||
     !stageNewMons(rank[4],5).groups.some(g=>g.quiz&&g.ids.includes(114))||
@@ -259,6 +279,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
    `<p>${journeys[s.part]} · ${s.label} · ${place(s.town)}</p>
    ${fights.length>1?nav:''}
    <p>${esc(s.path)}</p>${roadBrief(s.no)}
+   ${fieldPicks[s.no]?panel('本段可抓与可培养 · 本站建议',rows(travelPicks(s,r).filter(v=>v.fresh&&fieldPicks[s.no].some(x=>x[0]===v.id)),v=>`<p><b>${mon(v.id)}</b> · ${place(v.path.source.place)}<br>${esc(v.reason)}</p>`)):''}
    ${panel('推荐伙伴 · 本站分析',rows(s.picks,([id,why,note])=>`<p><b>${mon(id)} · ${esc(why)}</b><br>${esc(note)}</p>`))}
    <p class="muted">常规新增按图鉴编号去重，此前可通过常规途径进化获得的也会排除（不限级推算）。问答、限选、定点与固定闪光单列，不影响常规首获。每种列一处地点。</p>
    ${stageMons(r,s.no)}${available('gear','道具')}${available('machines','技能机与秘传机')}${available('tutor','定点教学')}
@@ -307,13 +328,15 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   if(!plan.moves.length||!dex[id-1].abilities.includes(plan.ability))throw Error('Check PVE profile '+id);
   const how=v=>itemIcon(v.code)+v.m.name+' '+(v.source==='进化前'?v.how:v.source||v.code||'Lv.'+v.levels.join('/'));
   const labels=plan.moves.map(how).join(' ／ ');
-  if(!guides.has(id))return panel('本站分析 · '+plan.title,`<p>${plan.advice}</p><p>${plan.ability} · ${labels}</p>`);
+  const route=pathFor(id);
+  const origin=route?'<p>'+jump('../stage-'+route.first+'/',esc(firstMonRoute(route)))+'</p>':'<p>获取进度待核</p>';
+  if(!guides.has(id))return origin+panel('本站分析 · '+plan.title,`<p>${plan.advice}</p><p>${plan.ability} · ${labels}</p>`);
   const timing=rows(pveRoles[id]||[],t=>t?'<p>'+t+'</p>':'');
   const [,tags,title,ability,advice,names,battle,tip]=guides.get(id);
   const lessons=buildSpecialMoves.filter(a=>a[0]===id&&!a[6]).map(([,mid,where,cost,bank,entry])=>`<p>${skills[mid-1].name} · ${place(where)} · ${cost}（脚本 #${bank} / ${entry}）</p>`).join('');
   const more=`${timing}<p>${advice}</p>${rows(g.steps,t=>'<p>'+t+'</p>')}<b>${labels}</b><p>${g.swap}</p>${lessons}
     <p>${battles[battle].name} · ${tip}</p><small>${g.proof||''} ${rows(g.refs||[],([url,t])=>source(url,t))} ${jump('../../#sources/qq/4','游戏原文件')}</small>`;
-  return `<p><b>${ability} · ${title}</b><br>${g.route}</p>`+panel('本站推荐 · '+(pveRoleName(id)||tags.split(' ')[0]||'精选')+' · 配招与打法',more);
+  return origin+`<p><b>${ability} · ${title}</b><br>${g.route}</p>`+panel('本站推荐 · '+(trainingRoles(id).join('＋')||tags.split(' ')[0]||'精选')+' · 配招与打法',more);
  }
  page('dex','改版图鉴','dex',`<h2>通关轮椅 · 本站推荐</h2>${featured('通关轮椅')}
   ${['过渡','过渡＋终端','终端'].map(t=>panel(t,chips(buildPlans.filter(([id])=>pveRoleTags(id).includes(t)).map(([id])=>mon(id))))).join('')}

@@ -59,12 +59,13 @@ function stageRoads(s){
 }
 function drawRoads(){
  const [,mode,num]=location.hash.split('/');
- const guide=mode==='guide';
- const active=guide&&stageOf(+num)?+num:0;
+ const guide=mode==='guide'||(!['guide','wiki'].includes(mode)&&!runState.wiki);
  const groups=stageBook.map(s=>({s,...roadsAt(s.no)})).filter(a=>a.first.length||a.later.length);
+ const target=mode?+num:runState.no;
+ const active=guide&&groups.some(a=>a.s.no===target)?target:0;
  const options=groups.map(({s})=>`<option value="${s.no}" ${active===s.no?'selected':''}>${roadWhen(s.no)}</option>`).join('');
  main.innerHTML=`<div class="roadBar card">
- <div class="roadSwitch"><a href="#roads/guide" ${guide?'aria-current="page"':''}>攻略 · 按阶段</a><a href="#roads/wiki" ${!guide?'aria-current="page"':''}>Wiki · 按路号</a></div>
+ <div class="roadSwitch"><a href="#roads/guide" ${guide?'aria-current="page"':''}>按阶段</a><a href="#roads/wiki" ${!guide?'aria-current="page"':''}>按路号</a></div>
  ${guide?`<select id="roadStage" aria-label="选择阶段"><option value="0">全部有道路提示的阶段</option>${options}</select>`:searchBox('roadFind','路号、城镇或条件')}
  <a href="#atlas">${ic('map',16)} 分布地图</a></div>
  <p class="roadNote">${guide?'按本站通关顺序列出沿途支路和回访时机。点击路名查精灵和道具，关都可以换顺序挑战。':'收录 47 条编号道路。阶段按常规流程推定，关都可调整顺序。每种遇敌方式单独标出起始阶段，特殊事件另查地点详情。'}</p>
