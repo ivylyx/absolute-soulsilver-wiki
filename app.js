@@ -132,7 +132,7 @@ function render(){
    state.guideView=guideView;
    state.page=tab;document.body.dataset.page=tab;document.body.classList.remove('zoomview');
    header();
-   const [t,,k,d]=tab==='home'&&runState.wiki?['资料索引','','THE END 1.0  /  WIKI','查改版数据、训练家队伍和获取条件。']:pages[tab];document.title=tab==='home'?'绝对魂银 The End 1.0 攻略站｜精灵分布、改版图鉴与道馆对战':(stage?stage.name+'战前 · ':'')+t+' · 绝对魂银 The End 1.0';
+   const [t,,k,d]=tab==='home'&&runState.wiki?['资料索引','','THE END 1.0  /  WIKI','查改版数据、训练家队伍和获取条件。']:pages[tab];document.title=tab==='home'?'绝对魂银 The End 1.0 攻略｜图鉴、分布与道馆对战':(stage?stage.name+'战前 · ':'')+t+' · 绝对魂银 The End 1.0';
    $('#title').textContent=t;$('#kicker').textContent=k;$('#tagline').textContent=d;
    $('.resumeGuide')?.remove();if(tab==='atlas')$('.intro').insertAdjacentHTML('beforeend',resumeGuide());
    ({home:drawHome,spotlight:drawSpotlight,team:drawTeam,calc:drawCalc,collection:drawCollection,alerts:drawCautions,explore:drawJournal,atlas:drawAtlas,roads:drawRoads,dex:drawDex,stages:drawStages,battles:drawBattles,skills:drawMoves,items:drawItems,guide:drawGuide,sources:drawSources,checks:drawChecks,trainers:drawTrainers})[tab]();

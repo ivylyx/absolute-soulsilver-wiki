@@ -1,6 +1,17 @@
 // Executed in the same read-only data context as quick.cjs.
 const primarySite='https://soulsilver-wiki.netlify.app/';
 const siteName='绝对魂银 The End 1.0';
+// Publication date of the current guide content, independent of rebuilds.
+const guideUpdated='2026-12-31';
+function pageTitle(label){
+ const suffix='｜'+siteName;
+ const fits=text=>Array.from(text+suffix).length<=32;
+ if(fits(label))return label+suffix;
+ const compact=label.replace(' · ','·').replace(/第 (\d+) 馆/g,'第$1馆')
+  .replace(/的学习方式与数据$/,'学习条件');
+ if(fits(compact))return compact+suffix;
+ return compact.replace(/阵容与打法$/,'阵容').replace('战前攻略·','备战·')+suffix;
+}
 const hubs={
  '':['阶段备战与通关攻略','从城都开局到白银山决战，按 27 个阶段查流程、常规新增精灵、互斥赠送、技能机与对手配置。'],
  dex:['改版图鉴','按图鉴编号、特性和名称查询 493 种宝可梦的种族值、进化、获取和培养建议。'],
@@ -31,7 +42,7 @@ function searchMeta(route,title,info){
  }else if(info){label=info.label;blurb=info.blurb}
  if(!label||!blurb)throw Error('Missing search copy '+route);
  const self=primarySite+'fast/'+(route?route+'/':'');
- const heading=label+'｜'+siteName;
+ const heading=pageTitle(label);
  const description=siteName+' · '+blurb.replace(/\s+/g,' ').trim();
  const trail=[[siteName,primarySite]];
  if(parent!==undefined)trail.push([hubs[parent][0],primarySite+'fast/'+(parent?parent+'/':'')]);
@@ -40,7 +51,7 @@ function searchMeta(route,title,info){
   {'@type':info?'WebPage':'CollectionPage','@id':self+'#page',name:heading,description,url:self,inLanguage:'zh-CN',isPartOf:{'@id':primarySite+'#website'},breadcrumb:{'@id':self+'#trail'}},
   {'@type':'BreadcrumbList','@id':self+'#trail',itemListElement:trail.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))}
  ]};
- const meta='<title>'+esc(heading)+'</title><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+self+'">'+
+ const meta='<title>'+esc(heading)+'</title><meta name="dateUpdate" content="'+guideUpdated+'"><meta name="description" content="'+esc(description)+'"><link rel="canonical" href="'+self+'">'+
  '<meta property="og:title" content="'+esc(heading)+'"><meta property="og:description" content="'+esc(description)+'"><meta property="og:url" content="'+self+'"><meta property="og:type" content="website">'+
  '<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,'\\u003c')+'</script>';
  const prefix=route?'../../':'../';

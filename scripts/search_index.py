@@ -1,5 +1,6 @@
 """Build the primary host's sitemap from the actual HTML, failing on broken links."""
 from collections import Counter
+from datetime import date
 from functools import lru_cache
 from html import unescape
 from pathlib import Path
@@ -40,6 +41,11 @@ def index(root):
         if len(re.findall(r'<h1\b', text)) != 1 or re.search(r'\b(undefined|NaN)\b|&lt;a href=|\[object Object\]', text):
             raise ValueError('Check heading and page text at '+url)
         title = unescape(re.search('<title>(.+?)</title>',head)[1])
+        updated = re.findall(r'<meta name="dateUpdate" content="([^"]+)">', head)
+        if len(updated) != 1 or date.fromisoformat(updated[0]).isoformat() != updated[0]:
+            raise ValueError('Check content update date at '+url)
+        if len(title) > 32 or f'<meta property="og:title" content="{title}">' not in unescape(head):
+            raise ValueError('Check search and sharing titles at '+url)
         description = unescape(META.search(head)[1])
         for pool, value in [(titles, title),(descriptions, description)]:
             if not value or value in pool:
