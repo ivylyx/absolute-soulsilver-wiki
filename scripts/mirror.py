@@ -18,7 +18,8 @@ def mirror(root, target):
             if not f.is_file():
                 continue
             name = f.relative_to(root).as_posix()
-            if omitted.fullmatch(name) or name=='sitemap.xml' or re.fullmatch('[a-z0-9]{32}.txt',name):
+            if (omitted.fullmatch(name) or name=='sitemap.xml'
+                    or re.fullmatch(r'[a-z0-9]{32}\.txt|google[a-f0-9]+\.html',name)):
                 continue
             if name.endswith('.html') and name.startswith('fast/'):
                 body = re.sub(r'href="(?:\.\./)?((?:pokemon|move|battle|item)-[0-9]+/)"',rewrite,f.read_text())

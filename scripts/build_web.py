@@ -75,6 +75,14 @@ def build(dest):
     (dest / "_headers").write_text("/wiki-*\n  Access-Control-Allow-Origin: *\n", encoding="utf8")
     (dest / "index.html").write_text(html, encoding="utf8")
     index(dest)
+    # Only publish public ownership proofs on the primary host. They are
+    # not content pages and do not belong in the player-facing sitemap.
+    for proof in (root / 'scripts/verification').glob('google*.html'):
+        if not re.fullmatch(r'google[a-f0-9]+\.html', proof.name) or (
+            proof.read_bytes().strip() != ('google-site-verification: '+proof.name).encode()
+        ):
+            raise ValueError('Check Google Search Console verification file')
+        copy2(proof, dest / proof.name)
     print("Interactive HTML:", len(html.encode()), "bytes")
 
 
