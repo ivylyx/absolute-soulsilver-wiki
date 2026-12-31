@@ -4,8 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e162f">
-<title>精灵分布 · 绝对魂银 The End 1.0</title>
+<title>绝对魂银 The End 1.0 攻略站｜精灵分布、改版图鉴与道馆对战</title>
 <meta name="description" content="《绝对魂银 The End 1.0》非官方中文资料站。浏览城都与关都地图，分阶段查询战前可得精灵、对策、技能机、种族值改动、关键对战阵容和通关攻略。组建个人队伍，估算伤害并记录收集成就。附公开资料原文链接。">
+<link rel="canonical" href="https://soulsilver-wiki.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="绝对魂银 The End 1.0 攻略站｜精灵分布、改版图鉴与道馆对战">
+<meta property="og:description" content="《绝对魂银 The End 1.0》非官方中文资料站。浏览城都与关都地图，分阶段查询战前可得精灵、对策、技能机、种族值改动、关键对战阵容和通关攻略。组建个人队伍，估算伤害并记录收集成就。附公开资料原文链接。">
+<meta property="og:url" content="https://soulsilver-wiki.netlify.app/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://soulsilver-wiki.netlify.app/#website","name":"绝对魂银 The End 1.0 攻略站","alternateName":"绝银攻略站","url":"https://soulsilver-wiki.netlify.app/","inLanguage":"zh-CN"},{"@type":"WebPage","url":"https://soulsilver-wiki.netlify.app/","name":"绝对魂银 The End 1.0 攻略站｜精灵分布、改版图鉴与道馆对战","description":"《绝对魂银 The End 1.0》非官方中文资料站。浏览城都与关都地图，分阶段查询战前可得精灵、对策、技能机、种族值改动、关键对战阵容和通关攻略。组建个人队伍，估算伤害并记录收集成就。附公开资料原文链接。","inLanguage":"zh-CN","isPartOf":{"@id":"https://soulsilver-wiki.netlify.app/#website"}}]}</script>
 <link rel="icon" href="./assets/ball.svg" type="image/svg+xml">
 <style>
  body[data-boot]{margin:0;background:#f2f5fa}
@@ -49,7 +55,7 @@
   var el=document.getElementById('bootStatus');
   var name=err&&/^(Syntax|Range|Type|Reference|Security)Error$/.test(err.name)?err.name:'';
   var detail=name||line?' · '+name+(line?' L'+line:''):'';
-  if(el)el.textContent='互动版启动失败（31 · '+code+detail+'）。请切换线路或使用在线速查。';
+  if(el)el.textContent='互动版启动失败（32 · '+code+detail+'）。请切换线路或使用在线速查。';
  }
  function start(){
   if(!loaded||ready||failed||document.querySelector('link[rel=stylesheet][media=print]'))return;
@@ -120,8 +126,8 @@
 </head>
 <body data-boot>
 <section id="quick" aria-label="在线速查">
- <small>THE END 1.0　/　非官方资料站　·　网页 31</small>
- <strong>绝对魂银</strong>
+ <small>THE END 1.0　/　非官方资料站　·　网页 32</small>
+ <strong>绝对魂银 The End 1.0 攻略站</strong>
  <p id="bootStatus" role="status">正在打开互动版，也可以直接使用在线速查。</p>
  <noscript>当前浏览器未启用脚本，以下资料可直接阅读。</noscript>
  <div class="options">
@@ -131,6 +137,10 @@
   <a href="https://soulsilver-wiki.netlify.app/fast/skills/">招式与学习方式</a>
   <a id="quickDex" href="https://soulsilver-wiki.netlify.app/fast/dex/">改版图鉴与种族值</a>
   <a href="https://soulsilver-wiki.netlify.app/fast/shiny/">定点闪光与交换</a>
+  <a href="https://soulsilver-wiki.netlify.app/fast/quiz/">烟墨市异色问答</a>
+  <a href="https://soulsilver-wiki.netlify.app/fast/battles/">关键对战阵容</a>
+  <a href="https://soulsilver-wiki.netlify.app/fast/items/">道具获取与进化</a>
+  <a href="https://soulsilver-wiki.netlify.app/fast/changes/">种族值、属性与特性改动</a>
  </div>
  <a href="https://soulsilver-wiki.pages.dev/" data-mirror rel="noreferrer">切换线路 ↗</a>
  <p>队伍和收集进度分别保存在各站点。</p>
@@ -149,7 +159,7 @@
   roadLink.textContent='查看道路开放时间';
  }
  if(spot&&+spot[1]<95)document.getElementById('quickMap').href=st.href.split('/fast/')[0]+'/fast/place-'+Number(spot[1])+'/';
- if(mon&&+mon[1]>0&&+mon[1]<=493)document.getElementById('quickDex').href+='#p'+Number(mon[1]);
+ if(mon&&+mon[1]>0&&+mon[1]<=493)document.getElementById('quickDex').href=st.href.split('/fast/')[0]+'/fast/pokemon-'+Number(mon[1])+'/';
  var swap=document.querySelector('#quick [data-mirror]');
  if(location.hostname==='soulsilver-wiki.pages.dev')swap.href='https://soulsilver-wiki.netlify.app/';
  if(/^#[a-z0-9/_-]+$/i.test(location.hash))swap.hash=location.hash;
@@ -158,7 +168,7 @@
 <header id="top"></header>
 <div class="hero">
  <div class="art"><img src="./assets/lugia.png" alt="洛奇亚"></div>
- <div class="wrap intro"><div class="kicker" id="kicker"></div><h1 id="title">精灵分布</h1><p id="tagline"></p></div>
+ <div class="wrap intro"><div class="kicker" id="kicker"></div><h1 id="title">绝对魂银 The End 1.0 攻略站</h1><p id="tagline"></p></div>
 </div>
 <main class="wrap" id="main"><noscript>互动地图和图鉴需要启用 JavaScript。</noscript></main>
 <footer class="wrap"><span>绝对魂银 The End 1.0 · 非官方资料站</span><div><a href="./about/">站长的话</a><a href="https://soulsilver-wiki.netlify.app/fast/">在线速查</a><a data-mirror href="https://soulsilver-wiki.pages.dev/" rel="noreferrer" title="换条线路查看当前页面，队伍和进度在各站点分别保存">切换线路 ↗</a><a href="#sources">资料来源</a><a href="#feedback" data-feedback>建议与纠错</a><a href="https://github.com/ivylyx/absolute-soulsilver-wiki" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
@@ -204,7 +214,7 @@
 <script defer src="./game.js?v=31"></script>
 <script defer src="./changes.js?v=30"></script>
 <script defer src="./battles.js?v=31"></script>
-<script defer src="./app.js?v=31"></script>
+<script defer src="./app.js?v=32"></script>
 <script defer src="./data/stages.js?v=29"></script>
 <script defer src="./stages.js?v=31"></script>
 <script defer src="./data/roads.js?v=29"></script>

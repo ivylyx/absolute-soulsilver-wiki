@@ -10,6 +10,12 @@
 
 [阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) · [分布地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#atlas) · [高清像素地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#original) · [改版图鉴](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex) · [关键对战](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles) · [训练家配置](https://ivylyx.github.io/absolute-soulsilver-wiki/#trainers) · [数据核对](https://ivylyx.github.io/absolute-soulsilver-wiki/#checks) · [资料来源](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources)
 
+## 独立速查页与搜索
+
+[耿鬼进化与获取](https://soulsilver-wiki.netlify.app/fast/pokemon-94/) · [鲶鱼王配招](https://soulsilver-wiki.netlify.app/fast/pokemon-340/) · [地震 TM26](https://soulsilver-wiki.netlify.app/fast/move-89/) · [异色问答](https://soulsilver-wiki.netlify.app/fast/quiz/) · [种族值变动](https://soulsilver-wiki.netlify.app/fast/changes/) · [关键对战](https://soulsilver-wiki.netlify.app/fast/battles/) · [道具](https://soulsilver-wiki.netlify.app/fast/items/)
+
+第 32 版为 493 种宝可梦、467 个招式、303 个道具条目和 50 场关键战斗生成独立页面。精灵、招式、地图和道具沿用互动版编号体系，道具网址使用站内永久编号。技能机并入对应招式，同名的道具和招式分开查。速查页可以直接分享，点「互动版」会打开对应的工具。
+
 ## 地图、对战与长期探索
 
 [攻略地图](https://soulsilver-wiki.netlify.app/#atlas) · [招式](https://soulsilver-wiki.netlify.app/#skills) · [改版特色](https://soulsilver-wiki.netlify.app/#spotlight) · [收集与追踪](https://soulsilver-wiki.netlify.app/#collection)
@@ -135,7 +141,9 @@
 
 ## 更新在线站点
 
-GitHub Pages 从 main 分支更新。另两个站点使用直接上传。构建需要 Python 3 和 Node.js 18 或更新版本，使用 npm ci 安装锁定版本的 esbuild。运行 `python3 scripts/build_web.py ../site-deploy`，目标须为源码目录以外的空目录或新目录。将生成的静态站点目录分别发布到 Cloudflare Pages 与 Netlify 中已有的 `soulsilver-wiki` 生产项目。保留 _headers 文件和 fast 目录。发布后核对首页、地图、候选对手和页脚的线路链接，再检查 /fast/ 和 /fast/stage-9/#b19 在禁用脚本时是否可读。
+GitHub Pages 从 main 分支更新。另两个站点使用直接上传。构建需要 Python 3 和 Node.js 18 或更新版本，使用 npm ci 安装锁定版本的 esbuild。运行 `python3 scripts/build_web.py ../site-deploy`，目标须为源码目录以外的空目录或新目录。将生成目录完整发布到 Netlify 的 `soulsilver-wiki` 项目。构建会检查链接、规范网址、独立标题和描述、结构化数据与目录覆盖，生成 [XML 站点地图](https://soulsilver-wiki.netlify.app/sitemap.xml)、robots.txt 和公开的 IndexNow 验证文件。只提交主站的规范网址。验证文件仅供搜索平台核对公开网址的归属，不含账号凭据。
+
+Cloudflare Pages 控制台使用 `python3 scripts/mirror.py ../site-deploy ../mirror.zip` 生成的压缩包。备用站保留互动版、阶段、地点和全部速查目录，新详情链接指向主站。发布后核对首页、地图、候选对手和页脚的线路链接，再检查 /fast/ 和 /fast/stage-9/#b19 在禁用脚本时是否可读。
 
 
 ## 网页 27 的原文件核对

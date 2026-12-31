@@ -132,7 +132,7 @@ function render(){
    state.guideView=guideView;
    state.page=tab;document.body.dataset.page=tab;document.body.classList.remove('zoomview');
    header();
-   const [t,,k,d]=tab==='home'&&runState.wiki?['资料索引','','THE END 1.0  /  WIKI','查改版数据、训练家队伍和获取条件。']:pages[tab];document.title=(stage?stage.name+'战前 · ':'')+t+' · 绝对魂银 The End 1.0';
+   const [t,,k,d]=tab==='home'&&runState.wiki?['资料索引','','THE END 1.0  /  WIKI','查改版数据、训练家队伍和获取条件。']:pages[tab];document.title=tab==='home'?'绝对魂银 The End 1.0 攻略站｜精灵分布、改版图鉴与道馆对战':(stage?stage.name+'战前 · ':'')+t+' · 绝对魂银 The End 1.0';
    $('#title').textContent=t;$('#kicker').textContent=k;$('#tagline').textContent=d;
    $('.resumeGuide')?.remove();if(tab==='atlas')$('.intro').insertAdjacentHTML('beforeend',resumeGuide());
    ({home:drawHome,spotlight:drawSpotlight,team:drawTeam,calc:drawCalc,collection:drawCollection,alerts:drawCautions,explore:drawJournal,atlas:drawAtlas,roads:drawRoads,dex:drawDex,stages:drawStages,battles:drawBattles,skills:drawMoves,items:drawItems,guide:drawGuide,sources:drawSources,checks:drawChecks,trainers:drawTrainers})[tab]();
@@ -675,9 +675,17 @@ function showDetail(k,id){
   const [n,d,description]=Object.values(qqFiles)[id];title=n;
   body=`<p>绝对魂银二群 → 群文件 → 绝对魂银The End 1.0 → ${n}</p><p>上传日期　${d}</p><p>${description}</p>${id===4?gameEvidence+checkLink():''}<p>该文件仅群内可见，暂无公开下载链接。</p><p>${[external(src.first,'作者公开数据帖')+' '+external(src.pre,'君祭转载'),external(src.wild,'公开分布帖'),external('https://tieba.baidu.com/p/5201805086','相关问答帖'),external(src.walk,'相关流程攻略'),external(src.release,'fevwind 版本发布帖')][id]}</p>`;
  }else return false;
+ let readerRoute=['pokemon','move','place','battle'].includes(k)?k+'-'+id:'';
+ if(k==='item'&&visibleItems.includes(title)){
+  const move=skills.find(m=>m.name===title);
+  if(itemRefs(title).some(e=>!e.machine))readerRoute='item-'+items.indexOf(title);
+  else if(move)readerRoute='move-'+move.id;
+ }
+ const readerLink=readerRoute?
+   '<a href="'+(location.hostname==='soulsilver-wiki.netlify.app'?'./':'https://soulsilver-wiki.netlify.app/')+'fast/'+readerRoute+'/">独立速查页 ↗</a>　':'';
  detail.innerHTML=`<div class="dialogbar">${history.state?.layer?'<button class="icon" data-action="back" aria-label="返回">'+ic('arrow-left')+'</button>':''}<span class="layerTitle">${title}</span><button class="icon" aria-label="复制链接" title="复制链接" data-copy-link>${ic('link',18)}</button><button data-action="close" class="icon" aria-label="关闭">${ic('x',21)}</button></div>
  <div class="inside">${['pokemon','place','battle','move','item'].includes(k)?viewSwitch(true):''}<div class="detailhead" autofocus tabindex="-1">${head||'<h2 id="dialogTitle">'+title+'</h2>'}</div>${body}
- <div class="sub bottom"><a href="#feedback" data-feedback>提建议或纠错</a>　数据按来源整理，部分记录仅注明 The End。 <a href="#sources">资料来源与版本说明 ↗</a></div></div>`;
+ <div class="sub bottom">${readerLink}<a href="#feedback" data-feedback>提建议或纠错</a>　数据按来源整理，部分记录仅注明 The End。 <a href="#sources">资料来源与版本说明 ↗</a></div></div>`;
  if(!detail.open)detail.showModal();
  if(k==='list')$('#taskSearch').value=travelUI.q;
  setupDetail(k,id);return true;

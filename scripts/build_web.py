@@ -4,6 +4,7 @@ The first few KB offer text routes while the rest of the document streams.
 The interactive route renders even if every secondary request is blocked.
 """
 from base64 import b64encode
+from search_index import index
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -73,6 +74,7 @@ def build(dest):
     html = re.sub(r"\n{3,}", "\n\n", html).replace("</body>", inline + "\n</body>")
     (dest / "_headers").write_text("/wiki-*\n  Access-Control-Allow-Origin: *\n", encoding="utf8")
     (dest / "index.html").write_text(html, encoding="utf8")
+    index(dest)
     print("Interactive HTML:", len(html.encode()), "bytes")
 
 

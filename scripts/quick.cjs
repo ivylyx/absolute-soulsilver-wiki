@@ -24,6 +24,7 @@ for(const [,name] of sources){
   if (name.startsWith('data/') || required.includes(name.slice(0,-3)))
     vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
 }
+for(const f of ['search.cjs','entries.cjs'])vm.runInContext(fs.readFileSync(path.join(__dirname,f),'utf8'),context,{filename:f});
 vm.runInContext('('+generate.toString()+')()', context);
 console.log('HTML routes under /fast/ ready');
 
@@ -79,33 +80,34 @@ function generate(){
  const source=(url,label)=>/^https:\/\//.test(url||'')?`<a rel="noreferrer" href="${esc(url)}">${esc(label)} ↗</a>`:'';
  const rows=(list,fn)=>list.map(fn).join('');
  const name=id=>dex[id-1].name;
- const mon=(id,label=name(id))=>jump('../dex/#p'+id,esc(label));
+ const mon=(id,label=name(id))=>jump(pathMon(id),esc(label));
  const place=n=>byPlace[n]?jump('../place-'+byPlace[n].id+'/',esc(n)):esc(n);
  const chips=list=>`<div class="chips">${list.join('')}</div>`;
  const tag=(s)=>`<span class="tag">${esc(s)}</span>`;
  const panel=(title,body,open=false)=>`<details${open?' open':''}><summary>${title}</summary>${body}</details>`;
  const stats=(values)=>`<div class="stats">${rows(values,(v,i)=>`<span>${axes[i]}<b>${v}</b></span>`)}</div>`;
- function page(route,title,full,body,filter=''){
+ function page(route,title,full,body,filter='',info=null){
+   const {meta,crumbs}=searchMeta(route,title,info);
    const prefix=route?'../':'./';
    const home=prefix+'../';
    const jumpFull=jump(home+'#'+full,'互动版 ↗');
    const here=route?'fast/'+route+'/':'fast/';
-   const mirror='https://soulsilver-wiki.pages.dev/'+here;
+   const mirror='https://soulsilver-wiki.pages.dev/'+(info?'#'+full:here);
    const index=jump(prefix,'阶段备战')+jump(prefix+'atlas/','精灵分布')+jump(prefix+'dex/','改版图鉴');
    const cssHere=(css+iconCss.replace('./assets/',home+'assets/')).replaceAll('\n','');
    const find=filter?`<label hidden id="finder"><input aria-label="${filter}" type="search" placeholder="${filter}"><span id="total"></span></label>`:'';
-   const html=`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101932"><link rel="icon" href="data:,">
-<title>${title} · ${site} The End 1.0</title><style>${cssHere}</style></head><body>
+   const html=`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101932"><link rel="icon" href="${home}assets/ball.svg">
+${meta}<style>${cssHere}</style></head><body>
 <header><div><strong>${site} <small>THE END 1.0</small></strong>${jumpFull}</div><nav>${index}</nav></header>
-<main><small class="eyebrow">在线速查　/　${site} The End 1.0</small><h1>${esc(title)}</h1>${find}${body}
-<footer><b>资料与说明</b>　${jump(home+'#checks','原文件核对记录')}<p>优先依据 fevwind 上传的《${qqFiles.game[0]}》。群文件没有公开直链。进度含路线推定，对策为本站分析，互斥选项不能同时取得。</p>
+<main><div class="crumbs">${crumbs}</div><div class="entryHead">${info?.icon||''}<div>${info?.over?'<small class="eyebrow">'+esc(info.over)+'</small>':''}<h1>${esc(title)}</h1></div></div>${find}${body}
+<footer><div class="also">${[['','阶段'],['atlas','地图'],['dex','图鉴'],['changes','改动'],['skills','招式'],['items','道具'],['battles','对战'],['quiz','问答']].filter(([r])=>route!==r).map(([r,t])=>jump(prefix+(r?r+'/':''),t)).join('')}</div><b>资料与说明</b>　${jump(home+'#checks','原文件核对记录')}<p>优先依据 fevwind 上传的《${qqFiles.game[0]}》。群文件没有公开直链。进度含路线推定，对策为本站分析，互斥选项不能同时取得。</p>
 ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文件记录')}　${jump(home+'#sources','全部来源')}
-<p>${jump(prefix,'阶段目录')}　${jump(home+'about/','站长的话')}　<a id="switch" href="${mirror}">切换线路</a>　${jump(home+'#feedback','建议与纠错')}</p></footer></main>
+<p>${jump(prefix,'阶段目录')}　${jump(home+'about/','站长的话')}　<a id="switch" href="${mirror}">${info?'备用互动版':'切换线路'}</a>　${jump(home+'#feedback','建议与纠错')}</p></footer></main>
 <script>
 (function(){
  var alt=document.getElementById('switch');
  if(location.hostname==='soulsilver-wiki.pages.dev')alt.href='https://soulsilver-wiki.netlify.app/${here}';
- alt.onclick=function(){this.hash=location.hash};
+ if(!alt.hash)alt.onclick=function(){this.hash=location.hash};
  var box=document.getElementById('finder');
  if(!box)return;
  var input=box.querySelector('input'),entries=document.querySelectorAll('[data-key]');
@@ -148,7 +150,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   throw Error('Unmapped exclusive event');
  function pickGroup(g){
   const e=g.rows[0];
-  const options=g.quiz?jump('../../#guide/quiz','选择目标，查询答案 ↗'):g.partners?
+  const options=g.quiz?jump('../quiz/','选择目标，查询答案 ›'):g.partners?
    rows(g.ids,id=>{
     const {lead,item}=partnerRewards.get(id);
     return `<div>${name(lead)}首发 → ${mon(id)}　${itemIcon(item,20)}${esc(item)}</div>`;
@@ -247,7 +249,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
  for(const g of shinyGroups)if(!hasSprite(g.id))throw Error('Missing shiny sprite #'+g.id);
  const shineLink=g=>jump('../shiny/#s'+g.id,'定点闪光 · '+name(g.id)+' · '+shinyIV(g.e));
  page('shiny','定点闪光','guide/shiny',`<p>${shinyGroups.length} 种。指定队首取首只可战的宝可梦。进度待核的事件列在最后。</p>
-  <p>${jump('../../#guide/quiz','烟墨异色问答 · '+quizSpecies.length+' 选 1 ↗')}</p><div class="grid">`+
+  <p>${jump('../quiz/','烟墨异色问答 · '+quizSpecies.length+' 选 1 ↗')}</p><div class="grid">`+
   rows(shinyGroups,g=>{
    const {e,id}=g;
    const evidence=g.rows.map(v=>zoneRef(v)+' · 偏移 '+v.shiny.offset).join(' / ');
@@ -274,21 +276,22 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
    const ways=supplyRows(m.name).filter(e=>e.machine);
    const code=machineTitle(m.name);
    const lists=[['升级',level.map(v=>name(v.id)+' Lv.'+v.lv)],['遗传',egg.map(name)],['教学标记',tutor.map(name)],['机器兼容',code?machineUsers(code).map(p=>p.name):[]]];
-   return `<article id="m${m.id}" ${key([m.name,m.alias,m.type,pad(m.id),code,m.en])}><b>${code} ${m.name}</b> · ${m.type} · ${m.category}
+   return `<article id="m${m.id}" ${key([m.name,m.alias,m.type,pad(m.id),code,m.en])}><b>${jump(pathMove(m.id),[code,m.name].filter(Boolean).join(' '))}</b> · ${m.type} · ${m.category}
     <p>威力 ${m.power??'—'}　命中 ${m.accuracy??'—'}　PP ${m.pp}</p>
     ${rows(ways,e=>`<p>${place(e.place)}　${e.machine}　${e.before?'第 '+e.before+' 段推定':'进度待核'} · ${esc(e.note)}　${stockCost(e,m.name)} · ${esc(zoneRef(e))}</p>`)}
     ${panel('学习条件',rows(lists,([t,a])=>a.length?'<p><b>'+t+'</b>　'+a.join('、')+'</p>':'')+'<small>教学标记仅对应常规兼容表，另查特殊脚本。</small>')}
     ${jump('../../#skills/move/'+m.id,'查队内适配与来源 ›')}</article>`;
   }),'搜招式、属性或 TM 编号');
- const op=`<p>${jump('spotlight/','改版特色专题')}　${jump('skills/','招式与机器')}</p><p>${jump('shiny/','定点闪光 · 38 种与获取条件 →')}</p><p>选下一场挑战，直接查看对手阵容、道具和四个招式。</p>`;
+ const op=`<div class="also">${jump('battles/','关键对战')}${jump('items/','道具获取')}${jump('changes/','种族值改动')}${jump('quiz/','烟墨异色问答')}</div><p>${jump('spotlight/','改版特色专题')}　${jump('skills/','招式与机器')}</p><p>${jump('shiny/','定点闪光 · 38 种与获取条件 →')}</p><p>选下一场挑战，直接查看对手阵容、道具和四个招式。</p>`;
  page('','阶段备战','stages',op+rows(journeys,(j,i)=>`<h2>${j}</h2><div class="grid">${rows(stageList(i),s=>`<a class="row" href="stage-${s.no}/" ${key([s.town,s.label,s.name,...stageFights(s).map(b=>b.name)])}><strong><small>${pad(s.no,2)}</small>　${s.name}</strong><span>${s.town}　›</span></a>`)}</div>`),'搜对手、城镇或道馆');
+ const itemText=(n,t=false)=>gearURL(n,t)?jump(gearURL(n,t),esc(n)):esc(n);
  function team(b){
   return rows(boardGroups(b),g=>`<h3>${b.team.some(m=>m.rom!==g.id)?esc(battleTrainers[g.id]||b.name)+' · ':''}训练家 #${g.id}</h3><div class="grid">${rows(g.indices,i=>{
    const m=b.team[i],u=ssFoe(m),d=ssDex(u),raw=ssMon(u).rawStats;
-   const moves=Array.from({length:4},(_,i)=>m.moveIds[i]?skills[m.moveIds[i]-1].name:'空位');
+   const moves=Array.from({length:4},(_,i)=>m.moveIds[i]?jump(pathMove(m.moveIds[i]),skills[m.moveIds[i]-1].name):'空位');
    return `<article><strong>${mon(m.id,memberName(m))}　Lv.${m.lv}</strong>　${tag(d.types.join(' / '))}
-   <p>特性　${esc(u.ability)}${m.ability?'':'（推算）'}<br>道具　${itemIcon(u.item)}${esc(romItems[u.item]||'无道具')}</p>
-   <div class="moves">${rows(moves,n=>`<b>${esc(n)}</b>`)}</div>
+   <p>特性　${esc(u.ability)}${m.ability?'':'（推算）'}<br>道具　${itemIcon(u.item)}${itemText(romItems[u.item]||'无道具')}</p>
+   <div class="moves">${rows(moves,n=>`<b>${n}</b>`)}</div>
    <small>推算面板 · ${ssNLabel[u.nature]} · 个体 ${u.iv[0]}</small>${stats(ssStats.map(k=>raw[k]))}
    <small>种族值</small>${stats(d.stats)}${m.conflict?`<p>${esc(m.conflict)}</p>`:''}</article>`;
   })}</div>`);
@@ -310,18 +313,18 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
    const fresh=[],old=[];
    for(const [v,records] of r[k]){
     const label=bagIcon(v,24,k==='tutor')+esc([k==='tutor'?'':machineTitle(v),v].filter(Boolean).join(' '));
-    const route=records[0],where=route.place;
-    (prev&&prev[k].has(v)?old:fresh).push(`<li>${label}　<small>${place(where)}${route.documented?'':' · 推定'}${route.choice?' · '+esc(route.choice):''}</small></li>`);
+    const route=records[0],where=route.place,href=gearURL(v,k!=='gear');
+    (prev&&prev[k].has(v)?old:fresh).push(`<li>${href?jump(href,label):label}　<small>${place(where)}${route.documented?'':' · 推定'}${route.choice?' · '+esc(route.choice):''}</small></li>`);
    }
    const list=(t,a)=>a.length?`<h3>${t} · ${a.length}</h3><ul>${a.join('')}</ul>`:'';
    return panel(title+' · '+r[k].size,list('本段新增',fresh)+list('此前可得',old));
   }
   const nav=chips(fights.map(b=>jump('#b'+b.id,b.name)));
-  const card=b=>`<section id="b${b.id}"><h2>${esc(b.name)}　${tag(b.badge)}</h2>
+  const card=b=>`<section id="b${b.id}"><h2>${jump(pathBattle(b.id),esc(b.name))}　${tag(b.badge)}</h2>
   <p>本站提醒 · ${name(keyThreat(b).mon.id)} · ${keyThreat(b).move.name}　${jump('../../#team/vs/'+b.id,'用我的队伍试算 ›')}</p>
   ${team(b)}<p><b>本站对策</b>　${esc(pveBattle[b.id][0])}</p><p>${esc(pveBattle[b.id][1])}</p>
   <small>出场依据　${b.sources.map(a=>source(a.url,a.label)).join('　')}</small></section>`;
-  page('stage-'+s.no,s.name+'战前','stages/'+s.no,
+  page('stage-'+s.no,s.name+'战前 · '+s.label,'stages/'+s.no,
    `<p>${journeys[s.part]} · ${s.label} · ${place(s.town)}</p>
    ${fights.length>1?nav:''}
    <p>${esc(s.path)}</p><p>${trailStops[s.no-1].map(p=>place(p.name)).join(' → ')}</p>${roadBrief(s.no)}
@@ -345,7 +348,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   const show=e=>{
    const trail=[zoneRef(e),e.before?stageOf(e.before).name+'前'+(e.documented?' · 流程记录':' · 推定'):'进度待核',e.gate,e.choice].filter(Boolean).map(esc).join(' · ');
    const names=rows(e.pokemon,id=>`<li>${mon(id)} <small>${slotInfo(e,id)}</small></li>`);
-   return `<article><b>${esc(e.method||howFound(e))}</b>　${e.shiny?shineLink(shinyFor(e.pokemon[0]))+'　':''}${esc(e.note||'')}<p>${e.items.map(n=>bagIcon(n,24,e.machine==='定点教学')+esc(n)).join('、')}</p>${names?'<ul>'+names+'</ul>':''}
+   return `<article><b>${esc(e.method||howFound(e))}</b>　${e.shiny?shineLink(shinyFor(e.pokemon[0]))+'　':''}${esc(e.note||'')}<p>${e.items.map(n=>bagIcon(n,24,e.machine==='定点教学')+itemText(n,!!e.machine)).join('、')}</p>${names?'<ul>'+names+'</ul>':''}
    <small>${trail}　${primaryRecord(e)?jump('../../#sources/qq/4','1.0 原文件'):source(e.url,'攻略原文')} ${source(e.support,'辅助资料')} ${source(e.routeURL,'实况')}</small></article>`;
   };
   page('place-'+p.id,p.name,'atlas/place/'+p.id,`<p>${esc(p.desc)}　${p.neighbors.map(place).join(' · ')}</p>
@@ -389,9 +392,10 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   ${panel('灵活补位',featured('灵活补位'))}<p>默认形态 · 括号内为相对第四世代的种族值总和增减。${source(src.dex,'对照资料')}</p><div class="grid">`+
   rows(dex,p=>{
     const c=changeFor(p),spots=spotsById.get(p.id);
-    return `<article id="p${p.id}" ${key([pad(p.id),p.name,p.alias,p.en,...p.types,...p.abilities,...(guides.has(p.id)?[buildGuides[p.id]?.keys||'',...pveRoleTags(p.id),...guides.get(p.id).slice(1,6)]:[])])}><small>#${pad(p.id)}</small>　<strong>${p.name}</strong>　${tag(p.types.join(' / '))}
+    return `<article id="p${p.id}" ${key([pad(p.id),p.name,p.alias,p.en,...p.types,...p.abilities,...(guides.has(p.id)?[buildGuides[p.id]?.keys||'',...pveRoleTags(p.id),...guides.get(p.id).slice(1,6)]:[])])}><small>#${pad(p.id)}</small>　<strong>${mon(p.id)}</strong>　${tag(p.types.join(' / '))}
     <p>${p.abilities.join(' / ')}　合计 ${sum(p.stats)}${c.stats?'（'+signed(c.net)+'）':''}</p>${stats(p.stats)}
     ${c.stats?'<small>原版</small>'+stats(c.old.stats):''}
-    ${guide(p.id)}${shinyFor(p.id)?'<p>'+shineLink(shinyFor(p.id))+'</p>':''}<p>${spots.length?spots.map(a=>place(a.name)).join(' · '):'未收录直接获取地点'}</p>${jump('../../#dex/pokemon/'+p.id,'互动图鉴 ↗')}</article>`;
+    ${jump(pathMon(p.id),'查进化、配招与获取 ›')}${guide(p.id)}${shinyFor(p.id)?'<p>'+shineLink(shinyFor(p.id))+'</p>':''}<p>${spots.length?spots.map(a=>place(a.name)).join(' · '):'未收录直接获取地点'}</p>${jump('../../#dex/pokemon/'+p.id,'互动图鉴 ↗')}</article>`;
   })+'</div>','搜精灵、编号、特性或龙舞');
+ entries({page,jump,source,rows,name,mon,place,chips,tag,panel,stats,key,team,guide,guides,shineLink,itemText});
 }

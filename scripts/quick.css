@@ -46,3 +46,39 @@ input{display:block;font:inherit;font-size:16px;width:100%;margin-bottom:6px}
 label{display:block;margin-bottom:12px;color:#4a637f}
 footer{padding:20px 0 40px;margin-top:30px;border-top:1px solid #d0daeb}
 @media(max-width:350px){main{padding-left:10px;padding-right:10px}header strong{font-size:16px}.row{flex-wrap:wrap}nav a{font-size:14px}}
+/* Standalone entries share the game sprites without another JavaScript request. */
+.sprite{display:inline-block;flex:none;width:var(--w);height:var(--w);background-image:url(../../assets/pokemon.png);background-size:2500% 2000%;image-rendering:pixelated;color-scheme:only light}
+.singleSprite{background-image:none}
+.entryHead{display:flex;align-items:center;gap:12px;margin:8px 0 18px}
+.entryHead h1{margin:0;font-size:clamp(23px,5.5vw,30px);line-height:1.35}
+.crumbs,.also{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:13px}
+.crumbs a,.also a{display:inline-flex;align-items:center;min-height:36px;font-weight:600}
+.crumbs span{color:#647896}
+.also{gap:0 18px;margin:0 0 16px}
+.answer{margin:12px 0 16px;padding:15px 17px;border:1px solid #cddff5;border-left:4px solid #205cb3;background:#e9f2ff;border-radius:12px}
+.answer>small{color:#245391;font-weight:700}
+.answer h2{margin-top:6px}
+.answer>:last-child,article>:last-child{margin-bottom:0}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:10px 0;padding:10px 0;border-top:1px solid #c7dbf5;border-bottom:1px solid #c7dbf5}
+.numbers span{font-size:13px}
+.numbers b{display:block;font-size:21px}
+li>a,summary,.moves a{padding:5px 0;display:inline-block}
+summary{display:list-item}
+.moves b{padding:4px}
+.moves a{display:block}
+#build,.answer{scroll-margin-top:10px}
+@media(min-width:760px){main{max-width:900px}.answer{padding:20px 24px}}
+@media(max-width:480px){main{padding-top:12px}.entryHead{gap:9px}.answer{padding:12px}.grid{grid-template-columns:minmax(0,1fr)}.chips{gap:6px}.chips a{padding:10px 12px}li{padding:3px 0}header>div{padding-top:10px}.crumbs{column-gap:6px}}
+@media(prefers-color-scheme:dark){
+ body{background:#10182b;color:#e5edfd;color-scheme:dark}
+ header{background:#0c1326}
+ .row,article,details,input{color:inherit;background:#192740;border-color:#324363}
+ a,.eyebrow,.row small,.answer>small{color:#aaccff}
+ .answer,.tag,.chips a,.moves b{background:#20385a;color:#e4efff;border-color:#426399}
+ .answer{border-left-color:#78b1ff}
+ .stats b{color:#f0f6ff}
+ footer,li,.numbers{border-color:#374e70}
+ small,.muted,footer,.stats span,.row span,.crumbs span{color:#b1c3e0}
+ summary::marker{color:#91bcff}
+}
+.keep{display:inline-block}
