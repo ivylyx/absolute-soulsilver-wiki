@@ -48,8 +48,8 @@ const machineMatches=(name,q)=>!q||norm(name).includes(queryKey(q))||norm(machin
 const machineUsers=k=>dex.filter(p=>compat[p.id].includes(k));
 function tmLinks(id){
  const codes=compat[id]||[];
- const no=state.page==='stages'?stageProgress.current:0;
- const available=code=>no&&stageProgress.resources.machines.has(skills[machines[code]-1].name);
+ const no=runState.wiki?0:runContext();
+ const available=code=>no&&prepFor(no).machines.has(skills[machines[code]-1].name);
  const order=[...codes].sort((a,b)=>Number(!!available(b))-Number(!!available(a)));
  return section('能学的技能机与秘传机 · '+codes.length,
  `<div class="sub">${gameMark()} ${no?' · 蓝底为'+stageOf(no).name+'战前已收录的 '+codes.filter(available).length+' 项。':' · 选择招式可查看已收录的获取地点。'}</div><div class="tmList">${order.map(k=>`<button class="${available(k)?'available':''}" data-detail="move/${machines[k]}">${itemIcon(k)}<small>${k}</small> ${skills[machines[k]-1].name}</button>`).join('')}</div>`);

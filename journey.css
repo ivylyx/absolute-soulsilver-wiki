@@ -1,0 +1,122 @@
+/* Player views share the existing light/dark palette and game sprites. */
+#mapTrail,.spotIntro,.spotCard,#hunt,.guideNote,.replyBrief,.lessonTile{padding:18px 21px;min-width:0;line-height:1.62;overflow-wrap:anywhere}
+#mapTrail,.spotIntro,.spotLead,#hunt{margin:0 0 15px}
+#mapTrail,.spotIntro,.spotCard,#hunt,.lessonTile,.guideNote,.replyBrief{font-size:14px}
+#mapTrail a,.spotIntro a,.trailVisit a,.spotCard a,.lookupContext a,.guideNote a,.replyLine a,#hunt a,.trailHead a,.trainMatch a{color:var(--blue);font-weight:600}
+#mapTrail small,#hunt small,.spotCard small,.spotLead small,.guideNote small,.replyBrief small,.lessonTile small,.bagTime,.keyThreat small{font-size:13px;line-height:1.55;color:var(--sub)}
+.trailHead,.trailTabs,.trailFocus,.trailStops,.trailStops button,.trailVisit>div,.spotName,.spotLead,.spotName span,.lessonTile b,.lookupContext,.supplyChoice,.lessonMember,.lessonMember span,.keyThreat,.huntOptions,.huntOptions label,.huntHead,.huntRow,.gapLink{display:flex;align-items:center;gap:9px;min-width:0}
+.trailHead,.trailVisit>div,.spotLead,.lookupContext,.lessonMember,.huntHead,.huntRow{justify-content:space-between}
+.trailHead strong{font-size:17px}
+.trailTabs,.trailStops,.trailFocus,.trailVisit>div,.supplyChoice,.huntOptions{flex-wrap:wrap}
+.trailTabs{gap:5px;margin:11px 0}
+.trailTabs button,.trailStops button,.markHunt{padding:7px 12px;border-radius:9px;font-size:14px;line-height:1.45;background:var(--fill);font-weight:600;min-height:36px}
+.trailTabs [aria-pressed=true],.trailStops [aria-pressed=true],.markHunt[aria-pressed=true]{background:var(--blue);color:var(--card)}
+.trailStops{gap:4px}
+.trailStops button{padding:5px 8px 5px 3px;gap:5px;color:var(--blue);background:transparent}
+.trailStops button i{width:21px;height:21px;font-size:12px;font-style:normal;border-radius:50%;background:var(--soft);color:var(--blue);line-height:21px;text-align:center}
+.trailFocus{border-radius:9px;background:var(--fill);padding:7px 10px;margin:6px 0;font-weight:650}
+.trailFocus button:first-of-type{margin-left:auto}
+.trailVisit,.lessonMember,.huntRow{border-bottom:1px solid var(--line);padding:9px 0}
+.trailVisit:last-child,.lessonMember:last-child,.huntRow:last-child{border:none}
+.trailVisit small,.huntRow small,.spotLead span,.spotName small,.keyThreat small{display:block}
+.trailScroll{max-height:245px;overflow:auto;overscroll-behavior:contain}
+#mapTrail summary,.guideNote summary,.replyBrief summary,#hunt summary,.spotIntro summary{cursor:pointer;color:var(--blue);padding:6px 0;font-weight:600}
+.trailOn::after{content:'';position:absolute;inset:0;border:2px solid #0978f5;border-radius:50%;box-shadow:0 0 0 2px white;pointer-events:none;background:#338fff26}
+.point.trailHot::after{border-color:#008d70;background:#38c98d33}
+.point.trailSpot::after{inset:-4px;border:4px solid #e85c16;background:#ffb51645}
+.point.trailMuted:not(:hover,:focus,.active){opacity:.22}
+.point.trailOn{z-index:3}
+.point.trailSpot{z-index:4}
+body.zoomview #mapTrail{display:none}
+.spotLead{padding:15px 18px;color:inherit;background:linear-gradient(120deg,var(--card) 30%,var(--soft));margin-top:14px}
+.spotLead b{display:block;font-size:18px;margin:5px 0}
+.spotLead span{font-size:13px;color:var(--blue)}
+.spotIntro p,.guideNote p,.replyBrief p,.spotCard p{margin:7px 0 10px}
+.spotName{width:100%;text-align:left}
+.spotName span{align-items:flex-start;flex-direction:column;gap:0}
+.spotName strong{font-size:21px;color:var(--blue)}
+#spotGrid,.lessonGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:15px;align-items:start}
+.lessonGrid{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:10px;align-items:stretch}
+.lessonTile{text-align:left;display:grid;gap:4px;padding:12px 14px}
+.lessonTile b{font-size:16px}
+.lessonTile span:not(.pill){color:var(--blue)}
+.lessonTile:hover,.spotLead:hover{border-color:var(--blue)}
+.spotCard h3{font-size:17px;margin:9px 0}
+.statSlip,.supplyWhen,.lookupContext,.patchBox{background:var(--fill);padding:10px 12px;border-radius:10px;font-size:14px}
+.statSlip b,.spotCard p>b,.guideNote h3,.huntHead b{color:var(--blue);font-weight:650}
+.statSlip div{font-variant-numeric:tabular-nums;margin-top:4px}
+.spotCard .runTitle{flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;margin-top:13px}
+.guideNote,.replyBrief{margin:12px 0 16px;border:1px solid var(--line);border-radius:12px}
+.guideNote h3{font-size:15px;margin:8px 0}
+.supplyWhen,.patchBox{margin:10px 0}
+.lessonMember span{gap:3px}
+.lessonMember small{margin-left:auto;text-align:right}
+.lessonMember button,.markHunt,.replyLine a,.lookupContext a{flex-shrink:0}
+.bagTime{display:inline-block;margin:3px 0 4px;color:var(--blue);font-weight:600}
+.lookupContext{font-size:13px;color:var(--sub);margin-bottom:8px;flex-wrap:wrap}
+.laterHits{margin-top:12px}
+#matches .result{min-height:48px;white-space:normal;overflow-wrap:anywhere}
+#matches .result small{max-width:50%;line-height:1.4;text-align:right;white-space:normal}
+.keyThreat{padding:6px 10px;background:var(--soft);border-radius:10px;margin:8px 0 12px}
+.keyThreat b{font-size:14px;line-height:1.5}
+.replyLine{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.replyLine p{margin:2px 0;color:var(--blue);font-size:14px}
+.replyLine strong{font-size:15px}
+.quickTeam .replyBrief{background:var(--card);padding:12px}
+.patchBox .monlink{vertical-align:middle}
+.huntList{max-height:350px;overflow:auto;scrollbar-gutter:stable}
+.huntList .sub{margin:2px 0 7px}
+.huntList progress{width:100%;accent-color:var(--blue);height:8px}
+.huntRow a,.huntRow .link,.huntRow img{vertical-align:middle}
+.huntRow .markHunt{color:var(--blue);background:var(--soft)}
+.huntRow [aria-pressed=true]{color:var(--sub);background:var(--fill)}
+.huntRow .watchIt{margin-left:6px;font-size:13px}
+.huntOptions{gap:17px;font-size:13px;color:var(--sub);margin-bottom:7px}
+.huntOptions label{gap:5px;min-height:34px}
+.huntOptions input{accent-color:var(--blue);height:17px;width:17px}
+.huntHead{margin-top:6px}
+#hunt .fold{margin-top:0}
+@media(min-width:970px){
+ #mapTrail:not([hidden]){display:grid;grid-template-columns:minmax(270px,30%) minmax(0,1fr);gap:3px 22px}
+ #mapTrail .trailHead,#mapTrail .trailTabs{grid-column:1}
+ #mapTrail .trailStops,#mapTrail>.trailScroll{grid-column:2;grid-row:1 / 3}
+ #mapTrail .trailFocus{grid-column:2}
+ #mapTrail>details,#mapTrail>a{grid-column:1;grid-row:3}
+}
+@media(max-width:700px){
+ #spotGrid{grid-template-columns:1fr}
+ #hunt,#mapTrail,.spotCard,.spotIntro,.guideNote,.replyBrief,.quickTeam .replyBrief{padding:11px 13px}
+ .spotLead{padding:12px}
+ .trailTabs{margin:8px 0;gap:5px}
+ .trailTabs button{padding:6px 9px;flex:1 1 auto}
+ .trailStops{gap:0 4px}
+ .trailStops button{font-size:13px;min-height:33px;padding-right:5px}
+ .trailFocus{padding:6px 8px;gap:6px;font-size:13px}
+ .trailHead strong{font-size:16px}
+ .markHunt{padding:7px 9px;font-size:13px}
+ .replyBrief,.lessonMember,.patchBox{font-size:13px}
+ .replyLine{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .replyLine>span{display:none}
+ .lessonMember{flex-wrap:wrap;gap:5px}
+ .lessonMember small{flex:1 0 80px}
+ .huntList{max-height:288px}
+ .huntOptions label{min-height:32px}
+ .lessonGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .lessonTile{font-size:13px;padding:9px}
+ .lessonTile b{font-size:14px;gap:4px;flex-wrap:wrap}
+ .lessonTile small{font-size:12px}
+ .lookupContext{font-size:12px}
+}
+@media(max-width:355px){
+ .trailTabs button{font-size:13px;padding-inline:6px}
+ .spotLead b{font-size:16px}
+ .lessonGrid{grid-template-columns:1fr}
+}
+
+.collectTabs+#hunt{margin-top:13px}
+.spotIntro>b{font-size:18px}
+#hunt .huntRow button,.trailTabs button,.trailFocus button,.lessonMember button{min-height:37px}
+.huntList .shinySprite{image-rendering:pixelated}
+#mapTrail .trailHead>a svg{display:none}
+#mapTrail .trailHead>a{min-height:32px;display:flex;align-items:center}
+#mapTrail .point.trailMuted .portrait{display:none}

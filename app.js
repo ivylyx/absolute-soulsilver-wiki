@@ -14,6 +14,7 @@ function write(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch{}}
 const external=(url,text)=>`<a class="external" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text}${ic('arrow-up-right',14)}</a>`;
 const regions=['城都','关都'], kinds=['城镇','道路','特殊地点'];
 const pages={
+  spotlight:['改版特色','sparkles','SPOTLIGHT','改版里的新玩法与作者留下的设计说明。'],
   home:['冒险手册','book-open','ADVENTURE','跟着主线走，找伙伴，准备下一场对战。'],
   team:['我的队伍','panels-top-left','MY PARTY','选定对手，用自己的六只宝可梦检查弱点、对位和战前补强。'],
   calc:['伤害计算','zap','DAMAGE CALCULATOR','按 The End 1.0 的数值与属性相克，估算双方的伤害和速度。'],
@@ -79,7 +80,7 @@ function header(){
  };
  $('#top').innerHTML=`<div class="wrap head">
  <a href="#home" class="brand"><img src="./assets/ball.svg" alt="" width="40" height="40"><div>绝对魂银<small>THE END 1.0</small></div></a>
- <nav aria-label="主要导航">${major.map(entry).join('')}<details id="more"><summary class="${major.includes(state.page)||!runState.wiki&&state.page==='stages'?'':'selected'}">更多${ic('chevron-down',15)}</summary><div>${['stages','dex','team','calc','explore','collection','battles','guide','skills','items','alerts','sources'].filter(k=>!major.includes(k)).map(entry).join('')}<a href="./about/" data-about>${ic('scroll-text',17)}站长的话</a><a href="#feedback" data-feedback>${ic('notebook-tabs',17)}建议与纠错</a></div></details></nav>
+ <nav aria-label="主要导航">${major.map(entry).join('')}<details id="more"><summary class="${major.includes(state.page)||!runState.wiki&&state.page==='stages'?'':'selected'}">更多${ic('chevron-down',15)}</summary><div>${['stages','dex','team','calc','explore','collection','battles','guide','skills','items','spotlight','alerts','sources'].filter(k=>!major.includes(k)).map(entry).join('')}<a href="./about/" data-about>${ic('scroll-text',17)}站长的话</a><a href="#feedback" data-feedback>${ic('notebook-tabs',17)}建议与纠错</a></div></details></nav>
  <div class="right"><button class="global" data-action="search" aria-label="全站搜索">${ic('search')}<span>全站搜索</span><kbd>/</kbd></button>
  <button class="theme" aria-label="切换明暗主题" title="切换明暗主题" data-action="theme">${ic(themes()?'sun':'moon',20)}</button></div></div>${runBar()}`;
 }
@@ -107,6 +108,11 @@ function render(){
  if(!Object.hasOwn(pages,tab))tab='atlas';
  if(state.page!==tab){
   if(tab==='dex'||tab==='atlas')state.limit=guideLimit();
+  if(tab==='atlas'){
+   mapTrail.spot=null;mapTrail.tab='line';
+   if(state.trackRegion!=null){state.region=state.trackRegion;state.limit=0;delete state.trackRegion}
+   else if(!runState.wiki&&!state.query)state.region=byPlace[playerStage().town].region;
+  }
   travel.at=0;
   if(tab==='team'&&!kind&&!runState.wiki)ssChangeBattle(ssStartBattle());
  }
@@ -114,7 +120,7 @@ function render(){
  state.catchId=kind==='place'&&wildIndex[+id]?.some(e=>e.pokemon.includes(+focusedId))?+focusedId:0;
  const sharedMap=tab==='atlas'&&kind==='before'&&stageOf(+id);
  if(sharedMap&&(state.page!=='atlas'||state.limit!==sharedMap.no)){
-  state.limit=sharedMap.no;state.method='';state.kind=-1;state.query='';state.region=0;
+  state.limit=sharedMap.no;state.method='';state.kind=-1;state.query='';state.region=byPlace[sharedMap.town].region;mapTrail.spot=null;
   state.layers=state.layers.map(()=>true);state.page='';
  }
  if(['team','calc'].includes(tab)&&ssRoute(tab,kind,+id,+sub,+focus)){
@@ -129,7 +135,7 @@ function render(){
    const [t,,k,d]=tab==='home'&&runState.wiki?['资料索引','','THE END 1.0  /  WIKI','查改版数据、训练家队伍和获取条件。']:pages[tab];document.title=(stage?stage.name+'战前 · ':'')+t+' · 绝对魂银 The End 1.0';
    $('#title').textContent=t;$('#kicker').textContent=k;$('#tagline').textContent=d;
    $('.resumeGuide')?.remove();if(tab==='atlas')$('.intro').insertAdjacentHTML('beforeend',resumeGuide());
-   ({home:drawHome,team:drawTeam,calc:drawCalc,collection:drawCollection,alerts:drawCautions,explore:drawJournal,atlas:drawAtlas,roads:drawRoads,dex:drawDex,stages:drawStages,battles:drawBattles,skills:drawMoves,items:drawItems,guide:drawGuide,sources:drawSources,checks:drawChecks,trainers:drawTrainers})[tab]();
+   ({home:drawHome,spotlight:drawSpotlight,team:drawTeam,calc:drawCalc,collection:drawCollection,alerts:drawCautions,explore:drawJournal,atlas:drawAtlas,roads:drawRoads,dex:drawDex,stages:drawStages,battles:drawBattles,skills:drawMoves,items:drawItems,guide:drawGuide,sources:drawSources,checks:drawChecks,trainers:drawTrainers})[tab]();
    if(tab==='collection')main.insertAdjacentHTML('afterbegin',ssLinks());
    window.scrollTo(0,0);
  }
@@ -162,7 +168,7 @@ function openEntry(path){
  const hash=activePageHash()+'/'+path;
  if(location.hash===hash)return;
  if(detail.open)stashDetail();
- const base=history.state?.base||(detail.open?activePageHash():location.hash||'#atlas');
+ const base=history.state?.base||(detail.open?activePageHash():location.hash||'#home');
  history.pushState({layer:true,base,lookupParent:wasSearch,term:wasSearch?$('#everything').value:'',depth:(history.state?.depth||0)+1},'',hash);
  render();
 }
@@ -188,7 +194,7 @@ function mapAddress(){
  return base+(state.limit?'/before/'+state.limit:'');
 }
 function drawAtlas(){
- main.innerHTML=`<div class="layout">
+ main.innerHTML=`<section id="mapTrail" class="card" hidden></section><div class="layout">
  <section class="card mapbox ${state.original?'original':''}"><div class="maphead">
  <div class="tabs" id="regions">${regions.map((n,i)=>`<button data-region="${i}" aria-pressed="${i===state.region}">${n}地区</button>`).join('')}</div>
  <div class="tools"><button class="switch" data-action="mode" aria-pressed="${state.original}">${ic('map',16)}${state.original?'绘制地图':'高清原图'}</button><button data-action="layers" aria-label="地图图层" aria-expanded="false" aria-controls="layers" class="layer-toggle">${ic('layers',17)}图层${ic('chevron-down',14)}</button><div class="line"></div><button class="icon" title="展开地图" aria-label="展开地图" data-action="expand">${ic('maximize',18)}</button>
@@ -212,7 +218,9 @@ function drawAtlas(){
  <span class="letterPreview">我的童年没有主机，只有一台配置很低的安卓手机和不怎么稳定的乡下带宽</span>
  ${ic('arrow-right',21)}</a>`;
  let input=$('#locq');input.value=state.query;
- $('#mapLimit').onchange=e=>{state.limit=+e.target.value;history.replaceState(null,'',mapAddress());zoomReset();listPlaces(true);applyTransform()};
+ $('#mapLimit').onchange=e=>{state.limit=+e.target.value;mapTrail.spot=null;history.replaceState(null,'',mapAddress());zoomReset();
+  if(state.limit&&!state.query&&!runState.wiki){state.region=byPlace[stageOf(state.limit).town].region;drawRegion()}
+  else{listPlaces(true);applyTransform()}};
  input.oninput=()=>{state.query=input.value;zoomReset();listPlaces(true);applyTransform()};
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#list [data-direct],#list .placeRow')?.click()};
  $('#layers').onchange=e=>{state.layers[e.target.dataset.layer]=e.target.checked;updateLayers()};
@@ -293,9 +301,10 @@ function encounterList(p){
  const ids=wildIds(rows).filter(id=>{
   const m=dex[id-1];return byName||(state.exact?state.exact.id===id:[m.name,m.alias,m.en].some(n=>norm(n).includes(q))||q===pad(id));
  });
- const i=ids.indexOf(previewIds[p.id]);
+ const pick=state.trail?.picks.find(v=>v.path.source.place===p.name);
+ const i=ids.indexOf(pick?.path.origin||previewIds[p.id]);
  if(i>0)ids.unshift(...ids.splice(i,1));
- return {p,ids,rows,match:(state.kind<0||p.type===state.kind)&&(!!ids.length||(!state.method&&!state.limit&&byName))};
+ return {p,ids,rows,match:(state.kind<0||p.type===state.kind)&&(!!ids.length||(!state.method&&byName&&(!state.limit||!!state.trail&&firstStop(p)>0&&firstStop(p)<=state.limit)))};
 }
 function updateLayers(){
  let s=$('#stage');
@@ -304,6 +313,7 @@ function updateLayers(){
   const {p,match}=state.found[+el.dataset.pin];
   el.hidden=!state.layers[p.type]||!match;
   el.classList.toggle('hit',!!state.query&&match);
+  trailMark(el,p,match);
  });
  positionMarkers();
 }
@@ -318,7 +328,7 @@ function positionMarkers(){
   return {el,p,ids,x:fx*w*z,y:fy*h*z};
  });
  const priority=priorities[state.region];
- const rank=t=>priority.includes(t.p.id)?priority.indexOf(t.p.id):100+t.p.id;
+ const rank=t=>t.el.classList.contains('trailSpot')?-3:t.el.classList.contains('trailOn')?-2:priority.includes(t.p.id)?priority.indexOf(t.p.id):100+t.p.id;
  const taken=[],zoomBox=$('.zoom').getBoundingClientRect();
  const area=v.getBoundingClientRect(),zoomPos={x:zoomBox.x-area.x+zoomBox.width/2,y:zoomBox.y-area.y+zoomBox.height/2};
  const cap=filtered?Infinity:Math.floor(Math.max(5,w/65)*z*z);
@@ -357,6 +367,7 @@ function positionMarkers(){
  $$('.portrait').forEach(node=>{if(!visible.has(node.parentNode)){node.parentNode.removeAttribute('title');node.remove()}});
 }
 function listPlaces(auto=false){
+ syncTrail();
  const needle=norm(state.query);
  state.exact=needle&&dex.find(m=>[m.name,m.alias,m.en,pad(m.id)].some(n=>norm(n)===needle));
  state.found=places.map(encounterList);
@@ -364,7 +375,8 @@ function listPlaces(auto=false){
  if(auto&&all.length&&!matches.length){state.region=1-state.region;zoomReset();drawRegion();return}
  const query=norm(state.query);
  const other=all.length-matches.length;
- matches.sort((u,v)=>state.exact?earliestSite(u)-earliestSite(v):Number(!!v.ids.length)-Number(!!u.ids.length));
+ const trailRank=p=>state.trail?(p===mapTrail.spot?-3:p===state.trail.focus?-2:state.trail.line.includes(p)?-1:0):0;
+ matches.sort((u,v)=>state.exact?earliestSite(u)-earliestSite(v):trailRank(u.p)-trailRank(v.p)||Number(!!v.ids.length)-Number(!!u.ids.length));
  const cross=(query||state.method||state.limit)&&other?`<button class="crossRegion" data-cross="${1-state.region}">${regions[1-state.region]}也有 ${other} 处记录 ${ic('arrow-right',15)}</button>`:'';
  $('#count').textContent=matches.length+' 地点 · '+unique(matches.flatMap(v=>v.ids)).length+' 种';
  const alternatives=mapAlternatives(query);
@@ -453,15 +465,20 @@ const chooseType=()=>choices('typ',['全部属性',...types]);
 const skillLink=m=>`<button class="link" data-detail="move/${m.id}">${m.name}</button>`;
 const displayChange=m=>m.changes.map(v=>`${v.field} ${v.before??'可变'} → ${v.after??'可变'}`).join('　');
 function drawMoves(){
- pageBase('搜招式、TM 或 HM 编号',pick('typ',['全部属性',...types,'???'])+pick('cat',['全部分类','物理','特殊','变化'])+pick('scope',['全部招式','1.0 有调整','有教学或购买记录']),dataNote()+' '+csv('moves','原版招式')+' · <a href="#guide/training">定点教学</a>');
+ pageBase('搜招式、TM 或 HM 编号',pick('typ',['全部属性',...types,'???'])+pick('cat',['全部分类','物理','特殊','变化'])+pick('scope',['全部招式','1.0 有调整','有教学或购买记录','当前可取机器或教学','队内可用机器']),dataNote()+' '+csv('moves','原版招式')+' · <a href="#guide/training">定点教学</a>');
  watch(q=>{
  const t=$('#typ').value,k=$('#cat').value,n=$('#scope').selectedIndex;
- const arr=skills.filter(m=>matchMove(m,q)&&(!t||t===m.type)&&(!k||m.category===k)&&(!n||(n===1?m.adjusted:trainFor(m).length)));
+ const arr=skills.filter(m=>matchMove(m,q)&&(!t||t===m.type)&&(!k||m.category===k)&&(!n||(n===1?m.adjusted:n===2?trainFor(m).length:n===3?supplyRows(m.name).some(e=>e.machine&&e.before&&e.before<=runState.no):prepFor(runState.no).machines.has(m.name)&&ssParty.some(u=>ssCompat(u).includes(moveNumber(m.name))))));
+ if(!runState.wiki){
+  const ready=m=>prepFor(runState.no).machines.has(m.name);
+  arr.sort((a,b)=>Number(ready(b))-Number(ready(a)));
+  return [arr,`<div class="lessonGrid">${arr.map(m=>`<button class="card lessonTile" data-detail="move/${m.id}"><b>${itemIcon(moveNumber(m.name))} ${m.name} ${pill(m.type)}</b><small>${m.category} · 威力 ${m.power??'—'} · 命中 ${m.accuracy??'—'}</small><span>${moveClue(m,runState.no)}</span></button>`).join('')}</div>`];
+ }
  return [arr,`<div class="card scroll movesTable"><table><thead><tr><th>编号</th><th>招式</th><th>属性</th><th>分类</th><th>威力</th><th>命中</th><th>PP</th><th>1.0 调整</th></tr></thead><tbody>${arr.map(m=>`<tr data-detail="move/${m.id}"><td>#${pad(m.id)} ${itemIcon(moveNumber(m.name))}${machineTitle(m.name)}</td><td>${skillLink(m)}</td><td>${pill(m.type)}</td><td>${m.category}</td><td>${m.power??'—'}</td><td>${m.accuracy??'—'}</td><td>${m.pp}</td><td ${m.changes.length?'':'data-same'}>${displayChange(m)||'—'}</td></tr>`).join('')}</tbody></table></div>`]
  });
 }
 function drawItems(){
- pageBase('搜道具、地点、TM 或 HM 编号',pick('itemKind',['全部类别','道具','技能机','秘传机','定点教学'])+pick('area',['全部地区','城都','关都']),
+ pageBase('搜道具、地点、TM 或 HM 编号',pick('itemKind',['全部类别','道具','技能机','秘传机','定点教学'])+pick('area',['全部地区','城都','关都'])+pick('itemReady',['全部进度','战前可取','本段首获','进度待核']),
   `${gameMark()}　共 92 张技能机、8 张秘传机。点击光盘查看招式和可学习的宝可梦。书本表示定点教学。`);
  // 同一招式可以有教学和光盘两种来源。保持原有道具详情链接的序号不变。
  const catalog=[],other=[];
@@ -488,10 +505,16 @@ function drawItems(){
    const {name,code}=entry;
    const hit=code?machineMatches(name,q):norm(name).includes(queryKey(q));
    const rows=entry.rows.filter(e=>(!area||regions[byPlace[e.place].region]===area)&&(hit||isPlaceMatch(byPlace[e.place],q)||norm(e.note).includes(q)));
+   const scope=$('#itemReady').selectedIndex;
+   const first=inOrder(entry.rows.filter(primaryRecord))[0]?.before;
+   if(scope===1&&(!first||first>runState.no)||scope===2&&first!==runState.no||scope===3&&first)continue;
    if(rows.length||(!area&&hit&&!entry.rows.length))arr.push({...entry,rows});
   }
+  const rank=entry=>timeRank(inOrder(entry.rows.filter(primaryRecord))[0]?.before,runState.no);
+  if(!runState.wiki)arr.sort((a,b)=>rank(b)-rank(a));
   return [arr,`<div class="itemgrid">${arr.map(({name,code,kind,rows,path})=>`<div class="card item">
    <button class="name" data-detail="${path}">${bagIcon(name,36,kind==='定点教学')}${code?'<small>'+code+'</small>':''}${name}${ic('chevron-right')}</button>
+   ${!runState.wiki?'<small class="bagTime">'+timeLabel(inOrder(rows.filter(primaryRecord))[0]?.before,runState.no)+'</small>':''}
    ${rows.length?itemSample(name,rows,path):'<div class="sub">光盘获取地点待核</div>'}</div>`).join('')}</div>`];
  });
 }
@@ -606,7 +629,7 @@ function showDetail(k,id){
  if(k==='place'&&places[id]){
   const p=places[id],a=eventsOf(p),episodes=story.filter(s=>s.places.includes(p.name)),tutors=training.filter(t=>t[0]===p.name);
   title=p.name;head=`${thumb(p)}<div><div class="sub">${regions[p.region]}地区 · ${kinds[p.type]}</div><h2 id="dialogTitle">${title}</h2></div><button data-mapto="${p.id}" class="link">${ic('locate',16)}在地图中查看</button>`;
-  body=placeAnswer(p)+(runState.wiki?roadSummary(p):travelSummary(p)+placeCautions(p)+roadSummary(p))+`<p>${p.desc}</p><div class="chips">${p.neighbors.map(locLink).join('')}</div>
+  body=placeAnswer(p)+placeTrail(p)+(runState.wiki?roadSummary(p):travelSummary(p)+placeCautions(p)+roadSummary(p))+`<p>${p.desc}</p><div class="chips">${p.neighbors.map(locLink).join('')}</div>
    <div class="sub">${p.name==='吉花市'?'本版地名「吉野市」。':''}相邻区域参考 ${external(src.map+(p.region?'Kanto':'Johto'),'原版地理')}，实际通行受剧情限制。</div>`+
    (p.name==='烟墨市'?'<a class="callout" href="#guide/quiz">反查异色问答的 '+quiz.length+' 组答案 →</a>':'')+
    sceneOf(p)+relatedBattles(b=>b.place===p.name,'当地对战')+distribution(p)+
@@ -630,30 +653,30 @@ function showDetail(k,id){
  }else if(k==='trainer'&&partiesById.has(id)){
   title='训练家 #'+id;body=partyBody(partiesById.get(id));
  }else if(k==='battle'&&battles[id]){
-  const b=battles[id];title=b.name;head=battleHead(b,true);body=(runState.wiki?'':pveBrief(b)+teamReadout(b))+battleBody(b);
+  const b=battles[id];title=b.name;head=battleHead(b,true);body=(runState.wiki?'':battleFocus(b)+pveBrief(b))+battleBody(b);
  }else if(k==='held'&&boardHeld[id]&&!items.includes(romItems[id])){
   title=romItems[id];head=`${itemIcon(id,48)}<h2 id="dialogTitle">${title}</h2>`;body=boardItemDetail(id)+'<div class="sub">1.0 训练家队伍中有此道具，玩家获取途径待核实。</div>';
  }else if(k==='evidence'&&id===1){
   title='对战数据与计算依据';body=boardProfileEvidence();
  }else if(k==='move'&&skills[id-1]){
   const m=skills[id-1];title=m.name;head=`${itemIcon(moveNumber(m.name),48)}<h2 id="dialogTitle">${m.name}</h2><b class="tm-code">${machineTitle(m.name)}</b>`;
-  body=`<div class="row">${pill(m.type)}${m.category}　威力 ${m.power??'—'}　命中 ${m.accuracy??'—'}　PP ${m.pp}</div><p class="sub">#${pad(id)}　${m.en} ${m.alias?' · 旧称 '+m.alias:''}</p>
+  body=(runState.wiki?'':moveAdvice(m))+`<div class="row">${pill(m.type)}${m.category}　威力 ${m.power??'—'}　命中 ${m.accuracy??'—'}　PP ${m.pp}</div><p class="sub">#${pad(id)}　${m.en} ${m.alias?' · 旧称 '+m.alias:''}</p>
   <p>${(m.adjusted?displayChange(m):'表内参数与原版一致')+'　'+(m.note||'')}　${gameMark()} ${m.nameSource?external(m.nameSource,'实况招式名'):''} ${csv('move_changelog','历史变更')}</p>`+
 
   boardMoveDetail(m)+(m.category!=='变化'?`<a class="ssTrial link" href="#calc/test/${id}">${ic('zap',15)} 试算这个招式的伤害 →</a>`:'')+collectionToggle('move',id)+contextCautions('items',m.name)+moveAcquisition(m)+
-  buildExtraList(0,m.id)+tmDetail(m)+relatedBattles(b=>b.team.some(t=>t.moves.some(n=>n===m.name||n===m.alias||battleMoveIds[n]===m.id)),'配置或实况中有此招的对手')+section('升级可学 · The End 1.0',gameMark()+'<div class="chips">'+(dex.filter(p=>learnset[p.id]?.some(t=>t[1]===id)).map(p=>pLink(p.id)).join('')||'1.0 升级表未收录')+'</div>');
+  buildExtraList(0,m.id)+tmDetail(m)+relatedBattles(b=>b.team.some(t=>t.moves.some(n=>n===m.name||n===m.alias||battleMoveIds[n]===m.id)),'配置或实况中有此招的对手')+moveRecords(m)+npcRecords(m);
  }else if(k==='item'&&items[id]){
   title=itemAliases[items[id]]||items[id];
   head=`${bagIcon(title,48,itemRefs(title).every(e=>e.machine==='定点教学'))}<h2 id="dialogTitle">${title}</h2>`;
-  body=collectionToggle('item',items.indexOf(title))+boardItemDetail(boardItemId[title])+contextCautions('items',title)+section('获取记录',inOrder(itemRefs(title)).map(e=>record(e,'item',title)).join('')||'<p>此旧条目已重新核对。<a href="#guide/training">查最新教学与购买记录</a> · <a href="#checks">查看核对说明</a></p>')+
-   section('相关进化',evolutions.filter(e=>e.method.includes(title)).map(evolutionRow).join(''))+
+  body=(runState.wiki?'':gearAdvice(title))+collectionToggle('item',items.indexOf(title))+boardItemDetail(boardItemId[title])+contextCautions('items',title)+section('获取记录',inOrder(itemRefs(title)).map(e=>record(e,'item',title)).join('')||'<p>此旧条目已重新核对。<a href="#guide/training">查最新教学与购买记录</a> · <a href="#checks">查看核对说明</a></p>')+
+   section('相关进化',evoUses(title).map(evolutionRow).join(''))+
    section('对应招式',skills.filter(m=>m.name===title).map(skillLink).join(''));
  }else if(k==='qq'&&Object.values(qqFiles)[id]){
   const [n,d,description]=Object.values(qqFiles)[id];title=n;
   body=`<p>绝对魂银二群 → 群文件 → 绝对魂银The End 1.0 → ${n}</p><p>上传日期　${d}</p><p>${description}</p>${id===4?gameEvidence+checkLink():''}<p>该文件仅群内可见，暂无公开下载链接。</p><p>${[external(src.first,'作者公开数据帖')+' '+external(src.pre,'君祭转载'),external(src.wild,'公开分布帖'),external('https://tieba.baidu.com/p/5201805086','相关问答帖'),external(src.walk,'相关流程攻略'),external(src.release,'fevwind 版本发布帖')][id]}</p>`;
  }else return false;
  detail.innerHTML=`<div class="dialogbar">${history.state?.layer?'<button class="icon" data-action="back" aria-label="返回">'+ic('arrow-left')+'</button>':''}<span class="layerTitle">${title}</span><button class="icon" aria-label="复制链接" title="复制链接" data-copy-link>${ic('link',18)}</button><button data-action="close" class="icon" aria-label="关闭">${ic('x',21)}</button></div>
- <div class="inside">${['pokemon','place','battle'].includes(k)?viewSwitch(true):''}<div class="detailhead" autofocus tabindex="-1">${head||'<h2 id="dialogTitle">'+title+'</h2>'}</div>${body}
+ <div class="inside">${['pokemon','place','battle','move','item'].includes(k)?viewSwitch(true):''}<div class="detailhead" autofocus tabindex="-1">${head||'<h2 id="dialogTitle">'+title+'</h2>'}</div>${body}
  <div class="sub bottom"><a href="#feedback" data-feedback>提建议或纠错</a>　数据按来源整理，部分记录仅注明 The End。 <a href="#sources">资料来源与版本说明 ↗</a></div></div>`;
  if(!detail.open)detail.showModal();
  if(k==='list')$('#taskSearch').value=travelUI.q;
@@ -694,12 +717,13 @@ document.addEventListener('click',e=>{
 
  if(d.track){
   const id=+d.track,p=byPlace[rowsWith(events,id)[0].place];closeEntry(true);
+  if(state.page!=='atlas')state.trackRegion=p.region;
   state.region=p.region;state.limit=0;state.kind=-1;state.method='';state.layers=state.layers.map(()=>true);state.query=dex[id-1].name;state.overlay=true;
   if(state.page!=='atlas'){history.pushState(null,'','#atlas');render()}else{history.replaceState(null,'',mapAddress());drawAtlas()}
   $('#view').scrollIntoView({block:'center'});return;
  }
  if(d.mapto){
-   let p=places[d.mapto];closeEntry(true);state.region=p.region;state.limit=0;state.query='';state.kind=-1;state.method='';state.layers[p.type]=true;
+   let p=places[d.mapto];closeEntry(true);if(state.page!=='atlas')state.trackRegion=p.region;state.region=p.region;state.limit=0;state.query='';state.kind=-1;state.method='';state.layers[p.type]=true;
    if(state.page!=='atlas'){history.pushState(null,'','#atlas');render()}else{history.replaceState(null,'',mapAddress());drawAtlas()}
    state.zoom=1.6;const [xx,yy]=state.original?gameXY(p):[p.x/480,p.y/288];
    state.x=(.5-xx)*(state.original?$('.frame'):$('#view')).clientWidth*1.6;state.y=(.5-yy)*$('#view').clientHeight*1.6;applyTransform();

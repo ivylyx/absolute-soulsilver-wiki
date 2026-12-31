@@ -187,6 +187,7 @@ function setupDetail(kind,id){
 
 // 精确名称高于战报中的提及，图鉴编号和训练家编号分开显示。
 function globalSearch(initial=''){
+ const no=runContext()||runState.no,wiki=runState.wiki;
  if(detail.open)closeEntry(true);
  search.innerHTML=`<div class="searchbar">${searchBox('everything','搜精灵、地点、对手、招式或道具')}<button class="icon" data-action="close" aria-label="关闭">${ic('x')}</button></div><div id="matches"></div>`;
  search.showModal();
@@ -196,20 +197,22 @@ function globalSearch(initial=''){
   const q=norm(input.value),key=queryKey(q),road=roadKey(q);
   search.scrollTop=0;
   if(!q){
-   const s=playerStage()||stageOf(1);
-   out.innerHTML=`<a class="result quickLink" href="#stages/${s.no}">${ic('flag',17)}${s.name}战前准备 <small>${s.label}</small>${ic('chevron-right',15)}</a>
-   <h3>常用查询</h3><div class="chips">${[249,133,147,447].map(pLink).join('')}${['若叶镇','烟墨市','自然公园','满金市'].map(locLink).join('')}</div>
+   const s=stageOf(no);
+   out.innerHTML=lookupContext(no)+lookupDefault(s)+`
    <div class="quickLinks"><a href="#team">我的队伍</a><a href="#calc">伤害计算</a><a href="#collection">收集成就</a><a href="#guide/shiny">${ic('sparkles',16)} 定点闪光</a><a href="#guide/quiz">异色问答</a><a href="#items">${ic('backpack',16)} 道具获取</a><a href="#trainers">${ic('swords',16)} 训练家队伍</a><a href="#alerts">${ic('flag',16)} 行前提醒</a><a href="#checks">${ic('circle-help',16)} 疑似异常</a></div>`;
    return;
   }
-  const direct=[],groups=[];
+  const direct=[],groups=[],late=[];
   const row=(target,label)=>target.startsWith('#')?`<a href="${target}" class="result">${label}${ic('chevron-right',15)}</a>`:`<button class="result" data-detail="${target}">${label}${ic('chevron-right',15)}</button>`;
   const exact=arr=>arr.some(v=>v&&norm(v)===key);
   const group=(name,arr,render,priority)=>{
    const rest=[];
-   for(const v of arr){
+   const keyed=arr.map(v=>[v,wiki?0:searchWhen(name,v,no)]);
+   if(!wiki)keyed.sort((a,b)=>timeRank(b[1],no)-timeRank(a[1],no));
+   for(const [v,when] of keyed){
     const rank=priority?.(v)||0;
-    if(rank)direct.push([rank,render(v)]);
+    if(rank)direct.push([rank+(wiki?(name==='阶段备战'?-19:0):timeRank(when,no)*2),render(v)]);
+    else if(!wiki&&when>no)late.push(render(v));
     else rest.push(render(v));
    }
    if(rest.length)groups.push(`<h3>${name} · ${rest.length}</h3>${rest.slice(0,6).join('')}${rest.length>6?`<details class="searchMore"><summary>显示其余 ${rest.length-6} 条${name}结果</summary>${rest.slice(6).join('')}</details>`:''}`);
@@ -217,19 +220,19 @@ function globalSearch(initial=''){
   const showPoke=p=>{
    const f=matchedForms(p.id,q)[0];
    const form=f?.name&&f.name.includes(p.name)?f.name:p.name+(f?' · '+f.name:'');
-   return row('pokemon/'+p.id,sprite(p.id,42)+form+'<small>#'+pad(p.id)+'</small>');
+   return row('pokemon/'+p.id,sprite(p.id,42)+form+'<small>'+(wiki?'#'+pad(p.id)+' · '+p.types.join('/'):monClue(p.id,no))+'</small>');
   };
   group('宝可梦',dex.filter(p=>matchDex(p,q)),showPoke,p=>exact([p.name,p.alias,p.en,...matchedForms(p.id,q).map(f=>f.name)])||/^\d+$/.test(q)&&p.id===+q?100:0);
-  group('地点',places.filter(p=>isPlaceMatch(p,road)),p=>row('place/'+p.id,thumb(p)+p.name+'<small>'+regions[p.region]+'</small>'),p=>[p.name,...p.aliases].some(n=>norm(n)===road)?99:0);
+  group('地点',places.filter(p=>isPlaceMatch(p,road)),p=>row('place/'+p.id,thumb(p)+p.name+'<small>'+(wiki?regions[p.region]:timeLabel(firstStop(p),no))+'</small>'),p=>[p.name,...p.aliases].some(n=>norm(n)===road)?99:0);
   const moves=skills.filter(m=>matchMove(m,q));
-  group('招式',moves,m=>row('move/'+m.id,itemIcon(moveNumber(m.name))+pill(m.type)+m.name+'<small>'+[machineTitle(m.name),m.category].filter(Boolean).join(' · ')+'</small>'),m=>exact(moveKeywords(m))?(/^\d+$/.test(q)?72:99):0);
-  group('道具',visibleItems.filter(n=>machineMatches(n,q)),n=>row('item/'+items.indexOf(n),bagIcon(n,24,itemRefs(n).every(e=>e.machine==='定点教学'))+n+'<small>获取地点</small>'),n=>norm(n)===key?92:0);
+  group('招式',moves,m=>row('move/'+m.id,itemIcon(moveNumber(m.name))+pill(m.type)+m.name+'<small>'+(wiki?[machineTitle(m.name),m.category].filter(Boolean).join(' · '):moveClue(m,no))+'</small>'),m=>exact(moveKeywords(m))?(/^\d+$/.test(q)?72:99):0);
+  group('道具',visibleItems.filter(n=>machineMatches(n,q)&&!moves.some(m=>m.name===n&&itemRefs(n).every(e=>e.machine))),n=>row('item/'+items.indexOf(n),bagIcon(n,24,itemRefs(n).every(e=>e.machine==='定点教学'))+n+'<small>'+(wiki?'获取地点':timeLabel(supplyRows(n)[0]?.before,no))+'</small>'),n=>norm(n)===key?92:0);
   group('阶段备战',stageBook.filter(s=>norm(s.town+s.name+s.label+journeys[s.part]).includes(q)),s=>row('#stages/'+s.no,ic('flag',16)+s.name+'战前 <small>'+s.label+' · '+s.town+'</small>'),s=>exact([s.name,s.label])?97:0);
   group('关键对战',battles.filter(b=>trainerMatch(b,q)),b=>row('battle/'+b.id,coachFace(b)+b.name+'<small>'+b.badge+'</small>'),b=>exact([b.name,b.badge])?90:0);
   group('行前提醒',cautions.filter(t=>alertMatches(t,q)),t=>row('warning/'+cautions.indexOf(t),ic('flag',16)+t.title+'<small>'+t.kind+'</small>'),()=>0);
   const tid=q.match(/^(训练家|npc)?(\d+)$/);
   if(tid&&partiesById.has(+tid[2]))direct.push([tid[1]?100:64,row('trainer/'+(+tid[2]),ic('swords',17)+'训练家 #'+(+tid[2])+'<small>原始配置</small>')]);
-  for(const [link,label,words]of [['#team','我的队伍与智能备战','组队 配队 阵容 弱点 打击面 首发 补员 team'],['#calc','伤害计算器','速度 伤害 试算 计算器 努力 个体 性格 calc'],['#collection','收集进度与成就','已拥有 成就 神兽 幻兽 收集 进度 已抓 还差 图鉴完成'],['#dex/builds','改版特色精灵与培养推荐','培养 精选 冷门 改版推荐 配招 不进化 低成本'],['#alerts','行前提醒','预警 注意事项 一次性 互斥 不可逆 队首 事件 错过 隐藏 限时 冲突 bug'],['#explore','探索清单与回访','探索 回访 清单 到过 收集'],['#checks','文件核对与疑似异常','bug 异常 冲突 文件 核对 互斥'],['#guide/shiny','定点闪光与交换','闪光 异色 定点闪 定点异色 必闪 固定闪光 闪班 6v 5v 个体值 队首'],['#guide/quiz','烟墨市异色问答','问答 闪光 异色 答案 竞猜 烟墨市'],['#trainers','训练家队伍','训练家 队伍 npc'],['#stages','阶段备战','道馆 备战 对策 流程'],['#guide/training','训练与招式教学','努力值 定点教学 练级'],['#sources','资料来源','来源 原文件 出处']]){
+  for(const [link,label,words]of [['#spotlight','在绝银里翻身的宝可梦','冷门 翻身 改版 特色 专题 作者 思路 适应力 晴天 单纯'],['#team','我的队伍与智能备战','组队 配队 阵容 弱点 打击面 首发 补员 team'],['#calc','伤害计算器','速度 伤害 试算 计算器 努力 个体 性格 calc'],['#collection','收集进度与成就','已拥有 成就 神兽 幻兽 收集 进度 已抓 还差 图鉴完成'],['#dex/builds','改版特色精灵与培养推荐','培养 精选 冷门 改版推荐 配招 不进化 低成本'],['#alerts','行前提醒','预警 注意事项 一次性 互斥 不可逆 队首 事件 错过 隐藏 限时 冲突 bug'],['#explore','探索清单与回访','探索 回访 清单 到过 收集'],['#checks','文件核对与疑似异常','bug 异常 冲突 文件 核对 互斥'],['#guide/shiny','定点闪光与交换','闪光 异色 定点闪 定点异色 必闪 固定闪光 闪班 6v 5v 个体值 队首'],['#guide/quiz','烟墨市异色问答','问答 闪光 异色 答案 竞猜 烟墨市'],['#trainers','训练家队伍','训练家 队伍 npc'],['#stages','阶段备战','道馆 备战 对策 流程'],['#guide/training','训练与招式教学','努力值 定点教学 练级'],['#sources','资料来源','来源 原文件 出处']]){
    if((label+' '+words).includes(key))direct.push([70,row(link,ic('book-open',17)+label)]);
   }
   for(const g of shinyGroups){
@@ -237,12 +240,16 @@ function globalSearch(initial=''){
    if(hit)direct.push([80,row('#guide/shiny/'+g.id,ic('sparkles',17)+dex[g.id-1].name+' · 定点闪光<small>'+g.e.place+' · '+shinyIV(g.e)+'</small>')]);
   }
   const chapters=story.filter(s=>norm(s.title+s.note).includes(q));
-  if(chapters.length)groups.push('<h3>流程攻略</h3>'+chapters.map(s=>`<button class="result" data-episode="${s.episode}">${pad(s.episode,2)}　${s.title}${ic('chevron-right')}</button>`).join(''));
+  const chapter=s=>`<button class="result" data-episode="${s.episode}">${pad(s.episode,2)}　${s.title}${ic('chevron-right')}</button>`;
+  const shown=chapters.filter(s=>wiki||s.episode<=Math.max(...stageOf(no).episodes));
+  if(shown.length)groups.push('<h3>流程攻略</h3>'+shown.map(chapter).join(''));
+  late.push(...chapters.filter(s=>!shown.includes(s)).map(chapter));
+  if(late.length)groups.push(`<details class="searchMore laterHits"><summary>后续阶段 · 展开 ${late.length} 条结果</summary>${late.join('')}</details>`);
   const best=direct.sort((a,b)=>b[0]-a[0]).map(r=>r[1]).join('');
-  out.innerHTML=(best?'<h3>直接查看</h3><div class="bestHits">'+best+'</div>':'')+groups.join('')||empty('没有匹配结果，试试图鉴编号、地点简称或 TM 编号。');
+  out.innerHTML=lookupContext(no)+((best?'<h3>直接查看</h3><div class="bestHits">'+best+'</div>':'')+groups.join('')||empty('没有匹配结果，试试图鉴编号、地点简称或 TM 编号。'));
  };
  input.oninput();
- input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&norm(input.value))$('.result',out)?.click()};
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&norm(input.value))($$('.result',out).find(el=>!el.closest('details:not([open])'))||$('details summary',out))?.click()};
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-use-stage],[data-wider]');

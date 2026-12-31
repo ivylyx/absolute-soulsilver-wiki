@@ -493,7 +493,7 @@ function stageHeading(s,picked=stageProgress.fight){
  ${next?`<a class="nextNow" href="#stages/${next.no}" aria-label="下一段 · ${next.name}">下一段 ${ic('arrow-right',14)}</a>`:''}</div>
  </div>
  ${stageFightPicker(s,b)}
- ${!runState.wiki?`<div class="foeBrief"><b>${b.name} · 先防什么</b><p>${pveBattle[b.id][0]}</p><p>${pveBattle[b.id][1]}</p><small>本站分析</small></div>`:''}
+ ${!runState.wiki?`<div class="foeBrief">${battleFocus(b)}<b>${b.name} · 先防什么</b><p>${pveBattle[b.id][0]}</p><p>${pveBattle[b.id][1]}</p><small>本站分析</small></div>`:''}
  <section class="stageRoster" aria-label="${b.name}的本场阵容">
  <div class="stageOpponentHead">${b.coach?coachFace(b):sprite(b.team[0].id,45)}<div><strong>${b.name===s.name?b.name+'的阵容':b.name}</strong><small>${b.team.length} 只 · ${levels}</small></div>${boardAllButton()}</div>
  ${battleBoard(b)}

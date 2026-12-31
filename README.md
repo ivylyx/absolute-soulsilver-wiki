@@ -10,6 +10,22 @@
 
 [阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) · [分布地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#atlas) · [高清像素地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#original) · [改版图鉴](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex) · [关键对战](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles) · [训练家配置](https://ivylyx.github.io/absolute-soulsilver-wiki/#trainers) · [数据核对](https://ivylyx.github.io/absolute-soulsilver-wiki/#checks) · [资料来源](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources)
 
+## 地图、对战与长期探索
+
+[攻略地图](https://soulsilver-wiki.netlify.app/#atlas) · [招式](https://soulsilver-wiki.netlify.app/#skills) · [改版特色](https://soulsilver-wiki.netlify.app/#spotlight) · [收集与追踪](https://soulsilver-wiki.netlify.app/#collection)
+
+- 攻略地图随当前阶段定位。可点选剧情节点、查询本段回访与沿途收获。剧情节点之间可能有绕行，地图开放时间仍按本站路线推定。Wiki 地图可查看关联的地图编号和脚本入口。
+- 50 场关键对战按原始队位标出重点威胁。录入队伍后可对照伤害、速度、反击、共同弱点和补员路线。单次对位不预测 AI 的行动，也不模拟连续换人或双打集火。
+- 全站搜索在攻略模式优先显示本段内容，精确查询可以直达后续条目。Wiki 保留完整结果。专题收录 12 只宝可梦的实战分析，作者公开说明按原资料另列。
+- 追踪目标保存在当前浏览器。普通图鉴、38 组定点异色、50 场强敌和阶段通过分别记账。地点补漏按可核实的常规直接来源列出，不能把不同地点的缺口相加当成缺少的种类总数。
+- [招式在线速查](https://soulsilver-wiki.netlify.app/fast/skills/) 和 [专题在线速查](https://soulsilver-wiki.netlify.app/fast/spotlight/) 可在慢速网络上直接阅读。
+
+### 学习与价格数据
+
+`scripts/lessons.py` 从版本校验通过的本地文件读取 198 组遗传表（`a/2/2/9`）、默认形态的常规教学标记（`fielddata/wazaoshie/waza_oshie.bin` 和 overlay 1）、道具基价（`a/0/1/7`）和 38 条机器兑换或购买分支（`a/0/1/2`）。常规教学标记不能证明某个特殊 NPC 一定接收该精灵。脚本商人按对应扣款分支标注，基价只作柜台参考。
+
+满金游戏厅的睡觉和喷射火焰检查 4,000 代币，扣除指令分别为 6,000、10,000。冰冻光束两处均为 4,000。原文件检查和实机结果分开标注。`scripts/audit_rom.py` 会重新读取以上表格并核对网站数据，发布包不包含游戏文件。
+
 ## 攻略与 Wiki
 
 [冒险首页](https://soulsilver-wiki.netlify.app/#home) · [阿笔战前](https://soulsilver-wiki.netlify.app/#stages/6) · [耿鬼](https://soulsilver-wiki.netlify.app/#dex/pokemon/94)

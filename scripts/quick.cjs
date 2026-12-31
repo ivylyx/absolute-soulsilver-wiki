@@ -19,7 +19,7 @@ const context = vm.createContext({
 });
 const sources = fs.readFileSync(path.join(root,'index.html'),'utf8')
   .matchAll(/<script defer src="\.\/([\w./-]+\.js)/g);
-const required = ['game','app','stages','roads','changes','battles','damage','vendor/gen4','player','pve','builds','item-icons','shiny','growth','adventure'];
+const required = ['game','app','stages','roads','changes','battles','damage','vendor/gen4','player','pve','builds','item-icons','shiny','growth','adventure','trail','journey','supply','strategy'];
 for(const [,name] of sources){
   if (name.startsWith('data/') || required.includes(name.slice(0,-3)))
     vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
@@ -29,6 +29,30 @@ console.log('HTML routes under /fast/ ready');
 
 function generate(){
  const site = '绝对魂银';
+ for(const s of stageBook){
+  const line=trailStops[s.no-1];
+  if(!line?.length||line.some(p=>!p)||line[line.length-1].name!==s.town)throw Error('Check itinerary '+s.no);
+  for(const p of line){
+   const road=roadsByName.get(p.name);
+   if(road?.stage>s.no)throw Error('Road too early '+s.no+' '+p.name);
+  }
+ }
+ for(const b of battles){
+  const {mon,move}=keyThreat(b);
+  if(!mon?.moveIds.includes(move.id))throw Error('Check threat '+b.id);
+ }
+ if(new Set(shinyGroups.map(shinyTask)).size!==38||new Set(battles.map(fightTask)).size!==50||
+    Object.keys(lessonData.egg).length!==198||!lessonData.egg[339].includes(349)||!lessonData.egg[194].includes(105)||
+    lessonData.price[80]!==2100||spotlights31.length!==12)throw Error('Check journal and lesson tables');
+ if(Object.keys(lessonData.offers).length!==38||
+    Object.entries(lessonData.offers).some(([k,data])=>{
+     const [bank,item]=k.split('/').map(Number);
+     return !events.some(e=>e.script===bank&&e.itemIds?.includes(item)&&e.machine==='技能机')||data[0]<=0;
+    }))throw Error('Check scripted TM prices');
+ if(lessonData.offers['903/371'][0]!==6000||lessonData.offers['903/362'][0]!==10000||
+    lessonData.offers['903/340'][0]!==4000)throw Error('Recheck Goldenrod game corner');
+ const eq=supplyRows('地震').find(e=>e.machine==='技能机'&&e.before);
+ if(eq?.before!==9||eq.place!=='27号道路'||!eq.note.includes('40,000'))throw Error('Check TM26 script against the shop, not the base price');
  for(const e of events){
   if(e.before&&(e.pokemon.length||e.items.length)&&(!primaryRecord(e)||e.detached))
     throw Error('Stage needs game evidence · '+e.place+' '+e.items.join());
@@ -235,7 +259,28 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
     <small>${jump('../../#sources/qq/4','原文件')} · 地图 ${e.shiny.map} · ${evidence}${iv}</small></article>`;
   })+'</div><p>定点战个体随机。交换与托付按原文件的个体值表核对。'+jump('../../#guide/shiny','分支与个体值说明 ↗')+'</p>',
    '搜进化形、地点、队首或 6V');
- const op=`<p>${jump('shiny/','定点闪光 · 38 种与获取条件 →')}</p><p>选下一场挑战，直接查看对手阵容、道具和四个招式。</p>`;
+ page('spotlight','在绝银里翻身的宝可梦','spotlight',
+  '<p>第四世代与 1.0 的基础数值由表格对比得出，战术为本站分析。</p>'+
+  rows(spotlights31,([id,topic,title,analysis])=>{
+   const p=dex[id-1],c=changeFor(p),author=designNotes[id];
+   return `<article ${key([id,p.name,p.alias,topic,title,analysis,...p.abilities])}><h2>${mon(id)} · ${title}</h2>
+    <p>${topic} · ${p.abilities.join(' / ')} · 总和 ${sum(c.old.stats)} → ${sum(p.stats)}</p>${stats(p.stats)}
+    <p><b>本站分析</b>　${analysis}</p>${author?'<p>作者说明摘要　'+author[1]+' '+source(src.first,'原帖')+'</p>':''}
+    ${jump('../../#dex/pokemon/'+id,'查培养与来源 ›')}</article>`;
+  }),'搜玩法、特性或精灵名');
+ page('skills','招式与机器','skills','<p>按原文件学习表查询，机器与定点教学单独列出。'+source(sourceScript,'读取脚本')+'</p>'+
+  rows(skills,m=>{
+   const {level,egg,tutor}=howLearn(m.id);
+   const ways=supplyRows(m.name).filter(e=>e.machine);
+   const code=machineTitle(m.name);
+   const lists=[['升级',level.map(v=>name(v.id)+' Lv.'+v.lv)],['遗传',egg.map(name)],['教学标记',tutor.map(name)],['机器兼容',code?machineUsers(code).map(p=>p.name):[]]];
+   return `<article id="m${m.id}" ${key([m.name,m.alias,m.type,pad(m.id),code,m.en])}><b>${code} ${m.name}</b> · ${m.type} · ${m.category}
+    <p>威力 ${m.power??'—'}　命中 ${m.accuracy??'—'}　PP ${m.pp}</p>
+    ${rows(ways,e=>`<p>${place(e.place)}　${e.machine}　${e.before?'第 '+e.before+' 段推定':'进度待核'} · ${esc(e.note)}　${stockCost(e,m.name)} · ${esc(zoneRef(e))}</p>`)}
+    ${panel('学习条件',rows(lists,([t,a])=>a.length?'<p><b>'+t+'</b>　'+a.join('、')+'</p>':'')+'<small>教学标记仅对应常规兼容表，另查特殊脚本。</small>')}
+    ${jump('../../#skills/move/'+m.id,'查队内适配与来源 ›')}</article>`;
+  }),'搜招式、属性或 TM 编号');
+ const op=`<p>${jump('spotlight/','改版特色专题')}　${jump('skills/','招式与机器')}</p><p>${jump('shiny/','定点闪光 · 38 种与获取条件 →')}</p><p>选下一场挑战，直接查看对手阵容、道具和四个招式。</p>`;
  page('','阶段备战','stages',op+rows(journeys,(j,i)=>`<h2>${j}</h2><div class="grid">${rows(stageList(i),s=>`<a class="row" href="stage-${s.no}/" ${key([s.town,s.label,s.name,...stageFights(s).map(b=>b.name)])}><strong><small>${pad(s.no,2)}</small>　${s.name}</strong><span>${s.town}　›</span></a>`)}</div>`),'搜对手、城镇或道馆');
  function team(b){
   return rows(boardGroups(b),g=>`<h3>${b.team.some(m=>m.rom!==g.id)?esc(battleTrainers[g.id]||b.name)+' · ':''}训练家 #${g.id}</h3><div class="grid">${rows(g.indices,i=>{
@@ -273,12 +318,13 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   }
   const nav=chips(fights.map(b=>jump('#b'+b.id,b.name)));
   const card=b=>`<section id="b${b.id}"><h2>${esc(b.name)}　${tag(b.badge)}</h2>
+  <p>本站提醒 · ${name(keyThreat(b).mon.id)} · ${keyThreat(b).move.name}　${jump('../../#team/vs/'+b.id,'用我的队伍试算 ›')}</p>
   ${team(b)}<p><b>本站对策</b>　${esc(pveBattle[b.id][0])}</p><p>${esc(pveBattle[b.id][1])}</p>
   <small>出场依据　${b.sources.map(a=>source(a.url,a.label)).join('　')}</small></section>`;
   page('stage-'+s.no,s.name+'战前','stages/'+s.no,
    `<p>${journeys[s.part]} · ${s.label} · ${place(s.town)}</p>
    ${fights.length>1?nav:''}
-   <p>${esc(s.path)}</p>${roadBrief(s.no)}
+   <p>${esc(s.path)}</p><p>${trailStops[s.no-1].map(p=>place(p.name)).join(' → ')}</p>${roadBrief(s.no)}
    ${fieldPicks[s.no]?panel('本段可抓与可培养 · 本站建议',rows(travelPicks(s,r).filter(v=>v.fresh&&fieldPicks[s.no].some(x=>x[0]===v.id)),v=>`<p><b>${mon(v.id)}</b> · ${place(v.path.source.place)}<br>${esc(v.reason)}</p>`)):''}
    ${panel('推荐伙伴 · 本站分析',rows(s.picks,([id,why,note])=>`<p><b>${mon(id)} · ${esc(why)}</b><br>${esc(note)}</p>`))}
    <p class="muted">常规新增按图鉴编号去重，此前可通过常规途径进化获得的也会排除（不限级推算）。问答、限选、定点与固定闪光单列，不影响常规首获。每种列一处地点。</p>

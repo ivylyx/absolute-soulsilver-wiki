@@ -21,6 +21,7 @@ function ssCommit(){
   $('.quickTeam')?.remove();
   $('.stageApproach').insertAdjacentHTML('afterbegin',teamReadout(stageFoe(stageOf(stageProgress.current))));
  }
+ refreshPartyViews();
  if(state.page==='calc')drawCalc();
  if($('#ssPartyActions'))$('#ssPartyActions').outerHTML=ssPartyActions(+$('#ssPartyActions').dataset.mon);
 }
@@ -95,15 +96,17 @@ function ssRecipe(u,id){
  if(kept)return kept.how;
  const extra=buildExtras(u.id).find(e=>e.m.id===id);
  if(extra)return extra.egg?dex[extra.egg-1].name+'遗传':'教学 · '+extra.place;
+ if(!lv&&!u.form&&lessonData.egg[u.id]?.includes(id))return '遗传表 · 需孵化';
+ if(!lv&&!u.form&&lessonData.tutor[u.id]?.includes(id))return '常规教学标记 · 需核 NPC';
  return lv?'Lv.'+lv+' · 未到等级':'其他途径 · 待核';
 }
 const ssMoveLabel=(u,id)=>skills[id-1].name+' · '+ssRecipe(u,id);
 function ssMoveOptions(u){
  const levels=unique(ssMoves(u).map(([,id])=>id));
  const tms=ssCompat(u).map(k=>machines[k]).filter(id=>!levels.includes(id));
- const extras=[...buildExtras(u.id),...pveInherited(u.id)].map(e=>e.m.id).filter(i=>!levels.includes(i)&&!tms.includes(i));
+ const extras=unique([...buildExtras(u.id).map(e=>e.m.id),...pveInherited(u.id).map(e=>e.m.id),...(u.form?[]:[...(lessonData.egg[u.id]||[]),...lessonData.tutor[u.id]])]).filter(i=>!levels.includes(i)&&!tms.includes(i));
  const list=(arr,name)=>arr.length?`<optgroup label="${name}">${arr.map(id=>`<option value="${id}">${ssMoveLabel(u,id)}</option>`).join('')}</optgroup>`:'';
- return '<option value="">空位</option>'+list(levels,'升级与初始招式')+list(tms,'可学的技能机和秘传机')+list(extras,'已核对的遗传、教学与进化前招式')+list(skills.map(m=>m.id).filter(i=>!levels.includes(i)&&!tms.includes(i)&&!extras.includes(i)),'自由试算 · 学习途径未核实');
+ return '<option value="">空位</option>'+list(levels,'升级与初始招式')+list(tms,'可学的技能机和秘传机')+list(extras,'遗传、教学标记与进化前招式')+list(skills.map(m=>m.id).filter(i=>!levels.includes(i)&&!tms.includes(i)&&!extras.includes(i)),'自由试算 · 学习途径未核实');
 }
 const ssHeldOpts=()=>{
  const favorite=[287,220,297,270,275,268,234,273,213,230,236,241,248,249,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,43];
@@ -220,9 +223,9 @@ ssEditor.addEventListener('click',e=>{
  }
  if('ssAuto'in t){d.unit.moves=ssAutoMoves(d.unit);d.auto=true;ssEdit(true)}
 });
-function ssJoin(id,route=null){
+function ssJoin(id,route=null,level=ssDefaultLevel()){
  const at=ssParty.findIndex(u=>u.id===id);
- const unit=at<0?ssUnit(id,Math.max(ssDefaultLevel(),route?.need||1),route?{ability:pveChosenAbility(id)}:{}):ssParty[at];
+ const unit=at<0?ssUnit(id,Math.max(level,route?.need||1),route?{ability:pveChosenAbility(id)}:{}):ssParty[at];
  if(route&&at<0&&!unit.moves.includes(route.move))unit.moves=[route.move,...unit.moves].slice(0,4);
  ssOpenEditor({unit,at:at<0?ssParty.length:at,level:unit.lv,replace:at<0&&ssParty.length>=6,auto:at<0&&!route});
 }

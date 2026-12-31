@@ -51,6 +51,13 @@ def audit(file):
     game = rom.NintendoDSRom(raw)
     arm = codeCompression.decompress(game.arm9)
     site = read_site()
+    from lessons import tables, render
+    extra = tables(game)
+    require((ROOT / 'data/lessons.js').read_text(encoding='utf8') == render(extra), 'egg, tutor or price table mismatch')
+    for _, mid, _, _, _, _, *egg in site['buildSpecialMoves']:
+        if egg and egg[0]:
+            require(mid in extra['egg'][egg[0]], 'egg move '+str(mid))
+    print('OK · inheritance, tutor masks and item base prices')
 
     def archive(path):
         return narc.NARC(game.getFileByName(path)).files

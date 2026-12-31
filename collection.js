@@ -67,7 +67,7 @@ function collectionToggle(kind,id){
  if(!r)return '';
  // 教学专属记录不应被误认为获得了同名技能机。
  if(kind==='item'&&r.code&&!r.rows.length)return '';
- return `<span class="collectToggle"><button data-collect-toggle="${esc(r.key)}" aria-pressed="${collectionHas(r)}">${collectionButton(r)}</button><a href="#collection">收集进度 ${ic('chevron-right',14)}</a><small role="status">${collectionUi.saved?'':'未能保存到浏览器'}</small></span>`;
+ return `<span class="collectToggle"><button data-collect-toggle="${esc(r.key)}" aria-pressed="${collectionHas(r)}">${collectionButton(r)}</button>${watchButton(r)}<a href="#collection">收集进度 ${ic('chevron-right',14)}</a><small role="status">${collectionUi.saved?'':'未能保存到浏览器'}</small></span>`;
 }
 function collectionLink(){
  return `<a class="link collectionLink" href="#collection">${ball(16)} 收集进度 · ${collectionCount(collectionIndex().pokemon)} / ${dex.length} ${ic('chevron-right',15)}</a>`;
@@ -128,7 +128,7 @@ function collectionMilestones(){
  add('秘传齐备','machine','HM',machine,0,'台');
  add('技能机大师','machine','TM',machine,0,'台');
  goals.push({title:'踏遍地图',kind:'explore',current:places.filter(p=>travel.seen[p.id]).length,goal:places.length,unit:'处'});
- return goals;
+ return goals.concat(huntGoals());
 }
 const collectionMeter=(n,max,label)=>`<progress aria-label="${label}" value="${Math.min(n,max)}" max="${max}"></progress>`;
 function collectionGoals(){
@@ -219,7 +219,7 @@ function collectionRefresh(markOnly=false){
   b.innerHTML=`<span>${group==='pokemon'?ball(17):ic(group==='item'?'backpack':'zap',17)} ${collectionGroup[group]}</span><strong>${n}<small> / ${arr.length}</small></strong>${collectionMeter(n,arr.length,collectionGroup[group])}`;
  }
  $('#collectWarning').textContent=collectionUi.saved?'':'当前浏览器无法保存，刷新后新记录可能丢失。';
- collectionGoals();collectionImport();
+ collectionGoals();collectionImport();refreshHunt();
  const follow=$('#collectLimit option[value="travel"]');
  follow.textContent='跟随探索 · '+fieldStage().name+'前';
  if(markOnly===true&&collectionUi.status==='all'){
@@ -246,9 +246,12 @@ function collectionSwitch(group,filter='all',status='all',reset=false){
  collectionRefresh();
 }
 function drawCollection(){
+ journalView.all=runState.wiki;
+ if(location.hash==='#collection/targets')journalView.tab='pinned';
  collectionUi.limit=runState.wiki?'':'travel';
  main.innerHTML=`<div id="collectionPage">
  <div class="collectTabs">${Object.keys(collectionGroup).map(k=>`<button class="card" data-collect-tab="${k}"></button>`).join('')}</div>
+ <section class="card" id="hunt"></section>
  <section class="card collectLedger">
   <details id="collectGoals"><summary><span id="collectTally"></span><small id="collectNext"></small></summary>
   <div class="sub">以下成就由本站设定。点选目标可查看未收集的条目，不代表游戏奖励或单周目一定能集齐。</div>
@@ -280,6 +283,7 @@ function drawCollection(){
   if(d.collectReset!==undefined)return collectionSwitch(ui.group,'all','all',true);
   if(d.collectGoal!==undefined){
    const g=collectionMilestones()[+d.collectGoal];
+   if(g.kind==='hunt'){journalView.all=true;journalView.showDone=g.current>=g.goal;openHunt(g.filter);return}
    if(g.kind==='explore'){location.hash='#explore';return}
    $('#collectGoals').open=false;
    collectionSwitch(g.kind,g.filter,g.current>=g.goal?'owned':'missing',true);

@@ -133,12 +133,12 @@ function adventureHome(){
  ${runMetrics(s,r)}</section>
  <section class="card runCard"><div class="runTitle"><h2>值得留意的伙伴</h2><a href="#stages/${s.no}/prep/mons">可得精灵 ›</a></div>
  ${smallPicks(s,r)}<small class="runCaption">本站推荐 · 点开查捕捉、进化与当前可学招式</small></section></div>
- <div>${first?starterNote():''}
+ <div>${first?starterNote()+spotlightTeaser():''}
  <section class="card runCard">${runTeam()}</section>
  ${stageCautions(s.no)}
  <section class="card runCard"><div class="runTitle"><h2>沿途与回访</h2><a href="#explore">${due?due+' 处待回访':'探索清单'} ›</a></div>
  ${stageRoads(s)||`<p>${s.town} · 按本段剧情推进。</p>`}
- <div class="homeLinks"><a href="#atlas/before/${s.no}">当前分布</a><a href="#guide">流程实况</a><a href="#collection">收集记录</a></div></section></div></div>`;
+ <div class="homeLinks"><a href="#atlas/before/${s.no}">当前分布</a><a href="#guide">流程实况</a><a href="#collection">收集与探索</a>${watched().length?`<a href="#collection/targets">追踪目标 · ${watched().filter(r=>!collectionHas(r)).length} 项</a>`:''}</div></section></div></div>`;
 }
 function starterNote(){
  const pick=stageChoices.find(g=>g.title==='初始御三家');
@@ -150,6 +150,7 @@ function starterNote(){
 function drawHome(){
  main.innerHTML=`<button class="homeFind card" data-action="search">${ic('search',19)} 搜精灵、地点、对手、招式或道具</button>
  ${runState.wiki?wikiHome():adventureHome()}
+ ${runState.wiki||runState.started?spotlightTeaser():''}
  <div class="homeLinks homeExtra"><a href="#dex/builds">改版特色与培养</a><a href="./about/" data-about>站长的话</a><a href="#feedback" data-feedback>建议与纠错</a></div>`;
 }
 
@@ -178,15 +179,13 @@ function machinesByName(name){return machines[machineTitle(name)]||skills.find(m
 function stageAfter(s){
  const next=stageOf(s.no+1);
  if(!next||runState.wiki)return '';
- const visits=roadsAt(next.no).later;
+ const visits=returnTrips(next.no);
  return `<details class="runAfter card"><summary>打完这一段 · 回访与下一步</summary>
- ${visits.length?roadSteps({first:[],later:visits}):''}<p>${next.path}</p>
+ ${visits.length?tripRows(visits):''}<p>${next.path}</p>
  <a href="#stages/${next.no}">预览下一段 · ${next.name} ›</a></details>`;
 }
 function teamReadout(b){
  if(runState.wiki||!ssParty.length)return '';
  const matrix=ssMatchTeam(b);
- const unsafe=matrix.filter(rows=>rows.every(r=>!r.go?.hi||r.incoming>=1&&!(r.first&&r.go.ko===1)));
- return `<div class="quickTeam"><b>我的队伍 · ${ssParty.length} 只</b>${ssVsSummary(b,matrix)}
- ${unsafe.length?`<p>正面对攻需谨慎　${unsafe.map(a=>ssName(a[0].v)).join('、')}。换人、控速或补先制招式后再试算。</p>`:''}</div>`;
+ return `<div class="quickTeam"><b>我的队伍 · ${ssParty.length} 只</b>${ssVsSummary(b,matrix)}${matchAdvice(b,matrix)}</div>`;
 }

@@ -152,7 +152,7 @@ function drawTeam(){
  ${ssSlotBench(b)}
  <div class="ssColumns"><div>
  <div class="ssTabs">${options.map(([id,n])=>`<button data-ss-tab="${id}" aria-pressed="${mode===id}">${n}</button>`).join('')}</div>
- ${mode==='match'&&ssParty.length?`<div class="card ssPanel">${ssVsSummary(b,matrix)}</div>`:''}
+ ${mode==='match'&&ssParty.length?`<div class="card ssPanel">${ssVsSummary(b,matrix)}${matchAdvice(b,matrix)}</div>`:''}
  ${body}</div><div>${ssIdeas(b)}${mode==='supply'?ssMatchPanel(b,matrix):''}${ssModelSources()}</div></div></div>`;
 }
 function ssChangeBattle(id){
@@ -163,7 +163,7 @@ document.addEventListener('click',e=>{
  const a=el.dataset;
  if('ssIdeas'in a)$('.ssSuggest').scrollIntoView({block:'start'});
  if(a.ssJoin)ssJoin(+a.ssJoin);
- if(a.ssRecruit)ssJoin(tacticRoutes[a.ssRecruit].id,tacticRoutes[a.ssRecruit]);
+ if(a.ssRecruit)ssJoin(tacticRoutes[a.ssRecruit].id,tacticRoutes[a.ssRecruit],+a.fightLevel||ssDefaultLevel());
  if(a.ssSeat)ssOpenEditor({at:+a.ssSeat,unit:ssParty[+a.ssSeat]});
  if(a.ssEmpty)ssOpenEditor({});
  if(a.ssEquip){

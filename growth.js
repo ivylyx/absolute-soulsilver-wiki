@@ -169,7 +169,7 @@ function pokemonBody(p,a,ev,qa){
   (later.length?`<details class="fold"><summary>后续与待核记录 · ${later.length}</summary>${rows(later)}</details>`:''));
  const choice=section('限选、定点与闪光',fixed.length?rows(fixed):'')+
   section('烟墨市异色问答',qa.length?`<p>${gameMark()} · 脚本 #943 · Lv. 10 异色野生战，建议存档并备好球。按序选择，跳过未出现的问题。</p>${recordsFold(qa,t=>'<p>'+t.slice(0,5).join(' → ')+'</p>',3)}${answerLink(id)}`:'');
- const moves=section('升级招式 · The End 1.0',`<div class="sub">${gameMark()} · 按等级排列。</div><div class="learn">${[...learnset[id]].sort((a,b)=>a[0]-b[0]).map(([l,m])=>`<div><small>Lv. ${l}</small>${skillLink(skills[m-1])}</div>`).join('')}</div>`)+tmLinks(id)+buildExtraList(id);
+ const moves=section('升级招式 · The End 1.0',`<div class="sub">${gameMark()} · 按等级排列。</div><div class="learn">${[...learnset[id]].sort((a,b)=>a[0]-b[0]).map(([l,m])=>`<div><small>Lv. ${l}</small>${skillLink(skills[m-1])}</div>`).join('')}</div>`)+tmLinks(id)+buildExtraList(id)+fullLessons(id);
  const references=buildHistory(p)+section('专题实况',bonus.filter(s=>s.title.includes(p.name)).map(s=>external(s.url,s.title)).join('<br>'));
  const opponents=relatedBattles(b=>b.team.some(m=>m.id===id),'使用它的对手');
  const flags=shinyTip(id)+contextCautions('mons',id)+(id===354?'<a class="callout" href="#checks">文件里的招式顺序有倒置，查看核对结果 →</a>':'');
