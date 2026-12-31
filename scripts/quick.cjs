@@ -19,7 +19,7 @@ const context = vm.createContext({
 });
 const sources = fs.readFileSync(path.join(root,'index.html'),'utf8')
   .matchAll(/<script defer src="\.\/([\w./-]+\.js)/g);
-const required = ['game','app','stages','changes','battles','damage','vendor/gen4','player','pve','builds','item-icons','shiny'];
+const required = ['game','app','stages','roads','changes','battles','damage','vendor/gen4','player','pve','builds','item-icons','shiny'];
 for(const [,name] of sources){
   if (name.startsWith('data/') || required.includes(name.slice(0,-3)))
     vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
@@ -88,7 +88,8 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
  function update(){
   var q=input.value.toLowerCase().replace(/[ #]/g,'').replace(/号路/g,'号道路'),n=0;
   for(var i=0;i<entries.length;i++){
-    var e=entries[i];e.hidden=e.getAttribute('data-key').indexOf(q)<0;
+    var e=entries[i],road=e.getAttribute('data-road'),num=road&&q.match(/^([0-9]+)(?:号(?:道路)?)?$/);
+    e.hidden=num?+road!==+num[1]:e.getAttribute('data-key').indexOf(q)<0;
     if(!e.hidden)n++;
   }
   document.getElementById('total').textContent=n?'找到 '+n+' 条':'未找到，换个关键词试试';
@@ -155,6 +156,19 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   if(current.groups.length!==stageChoices.filter(g=>g.rows[0].before===no).length)
    throw Error('Missing choice group at '+no);
  }
+ if(roadsByName.size!==47||places.filter(p=>/^\d+号道路$/.test(p.name)).some(p=>!roadsByName.has(p.name)))
+  throw Error('Check road coverage');
+ for(const r of roadBook){
+  if(!byPlace[roadTitle(r)]||!r.trace.length||!stageOf(r.stage)||r.visits.some(([n])=>n<=r.stage||!stageOf(n))||
+     roadMethods(r).some(([n])=>n<r.stage))throw Error('Road checkpoint '+r.n);
+ }
+ const earliestMethod=(n,how)=>roadMethods(roadsByName.get(n+'号道路')).find(([,methods])=>methods.split('、').includes(how))?.[0];
+ for(const [n,how,stage] of [[46,'步行',1],[46,'头锤',7],[32,'步行',1],[32,'冲浪',6],[42,'破旧钓竿',2],[42,'好钓竿',3],[42,'步行',4],[44,'好钓竿',4],[44,'步行',6],[45,'步行',5],[45,'冲浪',6],[8,'步行',10],[18,'步行',12],[21,'步行',16],[28,'步行',19]]){
+  if(earliestMethod(n,how)!==stage)throw Error('Encounter progression '+n+how);
+ }
+ if(!rank[0].regular.has(403)||!rank[0].regular.has(172)||!rank[4].regular.has(227)||
+    !events.some(e=>e.place==='46号道路'&&e.held?.includes(27)&&e.before===1))
+  throw Error('Check first access at 46 and 45');
  const azalea=stageNewMons(rank[5],6);
  if(!azalea.repeats.has(7)||!azalea.repeats.has(195)||!azalea.ordinary.has(114)||
     !stageNewMons(rank[4],5).groups.some(g=>g.quiz&&g.ids.includes(114))||
@@ -214,6 +228,17 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
    <small>种族值</small>${stats(d.stats)}${m.conflict?`<p>${esc(m.conflict)}</p>`:''}</article>`;
   })}</div>`);
  }
+ const roadPanel=r=>`<p>${jump('../stage-'+r.stage+'/',roadWhen(r.stage))} · 按流程推定</p>
+  <p>${r.tip}</p>${rows(r.visits,([n,t])=>`<p>${stageOf(n).name}前 · ${t}</p>`)}
+  <small>${rows(roadMethods(r),([n,t])=>`第 ${n} 段 · ${t}<br>`)}</small>
+  ${panel('地图连接与剧情依据',`<p>${r.proof}</p><small>${r.trace.join('<br>')}</small>
+  <p>${jump('../../#sources/qq/4','1.0 原文件')}　${source(roadAuditURL,'核对脚本')}</p>`)}`;
+ const roadBrief=no=>{
+  const {first,later}=roadsAt(no);
+  const part=list=>rows(list,([r,t])=>`<p>${place(roadTitle(r))}　${t}</p>`);
+  return first.length+later.length?panel('本段道路 · 沿途与回访',part(first)+(later.length?'<b>回访与后续通路</b>'+part(later):'')+jump('../roads/','所有道路与依据 ›')):'';
+ };
+ page('roads','道路开放时间','roads',`<p>共 47 条道路。按常规流程推定，关都顺序可变。到达道路后，草地、钓点和水面各有条件。</p>${rows([...roadBook].sort((a,b)=>a.n-b.n),r=>`<article data-road="${r.n}" ${key([roadTitle(r),r.tip,r.proof,...r.visits.map(v=>v[1]),...roadMethods(r).map(v=>v[1])])}><h2>${place(roadTitle(r))}</h2>${roadPanel(r)}</article>`)}`,'查路号、城镇或条件');
  for(const s of stageBook){
   const fights=stageFights(s),r=rank[s.no-1],prev=rank[s.no-2];
   function available(k,title){
@@ -233,7 +258,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
   page('stage-'+s.no,s.name+'战前','stages/'+s.no,
    `<p>${journeys[s.part]} · ${s.label} · ${place(s.town)}</p>
    ${fights.length>1?nav:''}
-   <p>${esc(s.path)}</p>
+   <p>${esc(s.path)}</p>${roadBrief(s.no)}
    ${panel('推荐伙伴 · 本站分析',rows(s.picks,([id,why,note])=>`<p><b>${mon(id)} · ${esc(why)}</b><br>${esc(note)}</p>`))}
    <p class="muted">常规新增按图鉴编号去重，此前可通过常规途径进化获得的也会排除（不限级推算）。问答、限选、定点与固定闪光单列，不影响常规首获。每种列一处地点。</p>
    ${stageMons(r,s.no)}${available('gear','道具')}${available('machines','技能机与秘传机')}${available('tutor','定点教学')}
@@ -243,7 +268,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
  const idsAt=p=>unique(wildIndex[p.id].flatMap(e=>e.pokemon));
  const spotsById=new Map(dex.map(p=>[p.id,[]]));
  for(const p of places)for(const id of idsAt(p))spotsById.get(id).push(p);
- page('atlas','精灵分布','atlas',`<p>输入精灵名反查地点，或按地点查看遭遇条件。</p>`+
+ page('atlas','精灵分布','atlas',`<p>输入精灵名反查地点，或按地点查看遭遇条件。　${jump('../roads/','道路开放时间 ›')}</p>`+
   rows(regions,(reg,i)=>`<h2>${reg}</h2><div class="grid">${rows(places.filter(p=>p.region===i),p=>{
    const ids=idsAt(p);
    return `<a class="row" href="../place-${p.id}/" ${key([p.name,...p.aliases,...ids.map(name)])}><strong>${p.name}</strong><span>${ids.length||'—'} 种 ›</span></a>`;
@@ -257,6 +282,7 @@ ${source(src.release,'作者发布帖')}　${jump(home+'#sources/qq/4','原文�
    <small>${trail}　${primaryRecord(e)?jump('../../#sources/qq/4','1.0 原文件'):source(e.url,'攻略原文')} ${source(e.support,'辅助资料')} ${source(e.routeURL,'实况')}</small></article>`;
   };
   page('place-'+p.id,p.name,'atlas/place/'+p.id,`<p>${esc(p.desc)}　${p.neighbors.map(place).join(' · ')}</p>
+   ${roadsByName.has(p.name)?'<h2>怎么到这里</h2>'+roadPanel(roadsByName.get(p.name)):''}
    <h2>精灵分布 · ${idsAt(p).length} 种</h2>
    <p class="muted">百分比为对应条件下的基础槽位占比。问答及赠送等可能互斥。</p>
    ${rows(wildIndex[p.id],show)||'<p>尚无已收录的获取记录。</p>'}

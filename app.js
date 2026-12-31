@@ -19,6 +19,7 @@ const pages={
   collection:['收集成就','star','COLLECTION','记录已拥有的宝可梦、道具和技能机，追踪未完成的目标。'],
   alerts:['行前提醒','flag','FIELD NOTES','出发前，查一查容易错过的选择、回访条件和疑似异常。'],
   explore:['探索清单','book-marked','EXPLORATION LOG','勾选完成的项目，按进度安排下一次回访。'],
+  roads:['道路开放时间','map','ROUTE ACCESS','查入口、草丛和水域分别何时能到，或按当前进度安排回访。'],
   atlas:['精灵分布','map','ENCOUNTER MAP','点击地图查看当地宝可梦，或按名字反查获取地点。'],
   dex:['改版图鉴','ball','POKÉDEX','对照第四世代原版，查看种族值、特性与属性的变化。'],
   stages:['阶段备战','swords','BATTLE GUIDE','选定下一场挑战，查找战前能获得的伙伴、道具和技能机。'],
@@ -109,7 +110,7 @@ function render(){
  if(['team','calc'].includes(tab)&&ssRoute(tab,kind,+id,+sub,+focus)){
   state.page='';kind='';history.replaceState(null,'','#'+tab);
  }
- const diff=state.page!==tab||!!stage&&(last!==stage.no||lastFoe!==stageProgress.fight||lastTab!==stageProgress.tab);
+ const diff=state.page!==tab||tab==='roads'&&['guide','wiki'].includes(kind)&&!detail.open||!!stage&&(last!==stage.no||lastFoe!==stageProgress.fight||lastTab!==stageProgress.tab);
  const guideView=tab==='guide'?(kind==='shiny'?'shiny/'+(id||''):['training','quiz'].includes(kind)?kind:'story'):'';
  if(diff||tab==='guide'&&!detail.open&&(!kind||['quiz','training','shiny'].includes(kind))&&state.guideView!==guideView){
    state.guideView=guideView;
@@ -118,7 +119,7 @@ function render(){
    const [t,,k,d]=pages[tab];document.title=(stage?stage.name+'战前 · ':'')+t+' · 绝对魂银 The End 1.0';
    $('#title').textContent=t;$('#kicker').textContent=k;$('#tagline').textContent=d;
    $('.resumeGuide')?.remove();if(tab==='atlas')$('.intro').insertAdjacentHTML('beforeend',resumeGuide());
-   ({team:drawTeam,calc:drawCalc,collection:drawCollection,alerts:drawCautions,explore:drawJournal,atlas:drawAtlas,dex:drawDex,stages:drawStages,battles:drawBattles,skills:drawMoves,items:drawItems,guide:drawGuide,sources:drawSources,checks:drawChecks,trainers:drawTrainers})[tab]();
+   ({team:drawTeam,calc:drawCalc,collection:drawCollection,alerts:drawCautions,explore:drawJournal,atlas:drawAtlas,roads:drawRoads,dex:drawDex,stages:drawStages,battles:drawBattles,skills:drawMoves,items:drawItems,guide:drawGuide,sources:drawSources,checks:drawChecks,trainers:drawTrainers})[tab]();
    if(tab==='collection')main.insertAdjacentHTML('afterbegin',ssLinks());
    window.scrollTo(0,0);
  }
@@ -190,6 +191,7 @@ function drawAtlas(){
  <section class="card directory"><div class="dirhead"><h2>${ball(20)}地点与分布</h2>${journalLink()}<span id="count"></span></div>
  ${searchBox('locq','搜精灵、地点、道具或 TM 编号')}
  <div class="mapProgress">${mapLimitSelect()}</div>
+ <a class="roadEntry" href="#roads">${ic('flag',16)} 道路何时开放？<span>按路号或阶段查 ›</span></a>
  <div id="kinds"><select aria-label="地点类型" id="locKind">${['全部地点',...kinds].map((n,i)=>`<option value="${i-1}" ${state.kind===i-1?'selected':''}>${n}</option>`).join('')}</select>
  <select aria-label="获取方式" id="method">${['全部方式','野外','水域','定点','定点闪光','领取','问答'].map((n,i)=>`<option value="${i?n:''}" ${state.method===n?'selected':''}>${n==='领取'?'领取与交换':n==='水域'?'水域与钓鱼':n==='野外'?'野外与捕虫':n}</option>`).join('')}</select></div>
  <div id="list"></div></section></div>
@@ -512,7 +514,7 @@ const storyItem=(s,check=false)=>`<article class="record storyrow"><div class="r
 function drawGuide(){
  const mode=location.hash.split('/')[1];
  let quizMode=mode==='quiz',trainMode=mode==='training',shinyMode=mode==='shiny';
- main.innerHTML=`<div class="guideTabs"><a href="#stages">阶段备战</a><a class="${!trainMode&&!quizMode&&!shinyMode?'selected':''}" href="#guide">通关流程</a><a class="${shinyMode?'selected':''}" href="#guide/shiny">定点闪光</a><a class="${trainMode?'selected':''}" href="#guide/training">努力值与招式教学</a><a class="${quizMode?'selected':''}" href="#guide/quiz">烟墨异色问答</a></div>`;
+ main.innerHTML=`<div class="guideTabs"><a href="#stages">阶段备战</a><a href="#roads/guide">道路开放</a><a class="${!trainMode&&!quizMode&&!shinyMode?'selected':''}" href="#guide">通关流程</a><a class="${shinyMode?'selected':''}" href="#guide/shiny">定点闪光</a><a class="${trainMode?'selected':''}" href="#guide/training">努力值与招式教学</a><a class="${quizMode?'selected':''}" href="#guide/quiz">烟墨异色问答</a></div>`;
  let tabs=main.innerHTML;
  if(shinyMode){
   document.title='定点闪光 · 绝对魂银 The End 1.0';
@@ -560,7 +562,7 @@ function drawSources(){
  Object.entries(qqFiles).map(([k,[name,date,desc]])=>`<div class="record"><b>${name}</b>　${qqLink(k)}<p>${date} · ${desc}</p></div>`).join(''))+
  group('捕捉、交换与定点记录',row(src.wild,'忘恩傅艺 · 全国图鉴分布','与群文件中的捕捉记录交叉整理。部分资料未标注小版本。普通遇敌优先采用游戏内分区表。')+row(src.fixed,'白希洛 · 定点精灵','赠送条件、交换与定点事件。')+row('https://tieba.baidu.com/p/5201805086','咸鱼comming · 龙系道馆固定闪各类组成链接','贴吧精品目录收录的问答汇总，配合群内记录回查。'))+
  group('个人队伍与伤害计算',`<button class="link" data-detail="evidence/1">对战数据、道具与招式效果依据 →</button><p>${gameMark()}　种族值、属性、相克表、配招和对手配置用于备战与伤害估算。队员搭配、首发和补强建议来自本站分析。训练家的性格和特性按本版建队规则推算。</p><div><a href="#team">我的队伍 →</a>　<a href="#calc">伤害计算 →</a></div>${ssModelSources()}`)+
- group('阶段备战的判定方法',`<p>各阶段以进入该场对战前为界。1.0 配置、脚本、地图号说明了物品和宝可梦的来源，相关实况用来判断能否在战前到达。按 70 君与沁竹成书的实况及图文攻略整理，关都可调整顺序。${external('https://www.andlaou.com/archives/62343/12/','先挑战阿杏的路线')}。标注“路线推定”的项目依据可抵达地点、分布表、秘传机要求及攻略回访时间整理，商店上架时间、限时事件和支线条件可能另有要求。进度待核的记录不计入战前累计。</p>
+ group('阶段备战的判定方法',`<p>各阶段以进入该场对战前为界。<a href="#roads">道路开放时间</a>结合 1.0 地图边界、出入口、地形与剧情脚本推定。到达入口后，草地、水面和特定事件还要分别判断。按 70 君与沁竹成书的实况及图文攻略整理，关都可调整顺序。${external('https://www.andlaou.com/archives/62343/12/','先挑战阿杏的路线')}。标注“路线推定”的项目依据可抵达地点、分布表、秘传机要求及攻略回访时间整理，商店上架时间、限时事件和支线条件可能另有要求。进度待核的记录不计入战前累计。</p>
  <p>「常规新增」按全国图鉴编号，把本段常规直接获取的精灵与所有此前阶段比对。此前能在野外捕捉、单独领取、普通交换、复活化石或经这些来源进化的，都从新增里排除。跨周目不重置，换地点、时段、钓竿和冲浪也不重复计算。可在「本段全部途径」查回这些记录。</p>
  <p>烟墨异色问答、互斥赠送、定点和固定闪光单列。每组限选只有一次机会，不会占用常规首获。例如烟墨问答能选蔓藤怪，之后学会冲浪，能到 44 号道路湖心草丛遇到它时才计入常规新增。</p>
  <p>进化按 1.0 进化表、升级招式和所需物品或队友的取得进度推算，不限培养等级。性别、亲密度、时段、招式回忆等仍须自行满足。未推算配种、外部交换或个人存档的实际选择。对策为本站分析。招式教学单列，技能机编号以游戏内对应表为准。</p>
@@ -594,7 +596,7 @@ function showDetail(k,id){
  if(k==='place'&&places[id]){
   const p=places[id],a=eventsOf(p),episodes=story.filter(s=>s.places.includes(p.name)),tutors=training.filter(t=>t[0]===p.name);
   title=p.name;head=`${thumb(p)}<div><div class="sub">${regions[p.region]}地区 · ${kinds[p.type]}</div><h2 id="dialogTitle">${title}</h2></div><button data-mapto="${p.id}" class="link">${ic('locate',16)}在地图中查看</button>`;
-  body=placeAnswer(p)+travelSummary(p)+placeCautions(p)+`<p>${p.desc}</p><div class="chips">${p.neighbors.map(locLink).join('')}</div>
+  body=placeAnswer(p)+roadSummary(p)+travelSummary(p)+placeCautions(p)+`<p>${p.desc}</p><div class="chips">${p.neighbors.map(locLink).join('')}</div>
    <div class="sub">${p.name==='吉花市'?'本版地名「吉野市」。':''}相邻区域参考 ${external(src.map+(p.region?'Kanto':'Johto'),'原版地理')}，实际通行受剧情限制。</div>`+
    (p.name==='烟墨市'?'<a class="callout" href="#guide/quiz">反查异色问答的 '+quiz.length+' 组答案 →</a>':'')+
    sceneOf(p)+relatedBattles(b=>b.place===p.name,'当地对战')+distribution(p)+

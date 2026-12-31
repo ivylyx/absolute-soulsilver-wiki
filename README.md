@@ -10,6 +10,18 @@
 
 [阶段备战](https://ivylyx.github.io/absolute-soulsilver-wiki/#stages/1) · [分布地图](https://ivylyx.github.io/absolute-soulsilver-wiki/) · [高清像素地图](https://ivylyx.github.io/absolute-soulsilver-wiki/#original) · [改版图鉴](https://ivylyx.github.io/absolute-soulsilver-wiki/#dex) · [关键对战](https://ivylyx.github.io/absolute-soulsilver-wiki/#battles) · [训练家配置](https://ivylyx.github.io/absolute-soulsilver-wiki/#trainers) · [数据核对](https://ivylyx.github.io/absolute-soulsilver-wiki/#checks) · [资料来源](https://ivylyx.github.io/absolute-soulsilver-wiki/#sources)
 
+## 道路开放时间
+
+[按攻略阶段安排行程](https://soulsilver-wiki.netlify.app/#roads/guide) · [按路号查 Wiki](https://soulsilver-wiki.netlify.app/#roads/wiki) · [在线速查](https://soulsilver-wiki.netlify.app/fast/roads/)
+
+收录 47 条编号道路。每条路分别记录入口、各遇敌方式、回访和剧情限制。阶段以本站的通关路线为准，关都道馆顺序可变。攻略安排不能证明其他路线一定走不通。攻略中的回访不重复计入常规新增。
+
+[核对程序](scripts/road_access.py) 使用与 [1.0 数据审计](scripts/audit_rom.py) 相同的版本校验。安装 Python 的 `ndspy` 后执行 `python3 scripts/road_access.py PATH.nds`，可在本机重查 [道路表](data/roads.js)。加 `--write` 可重建道路表。请自行使用合法持有的 [1.0 原文件](https://soulsilver-wiki.netlify.app/#sources/qq/4)。仓库不提供游戏文件。
+
+- 程序从 ARM9 地图头读取矩阵、事件和脚本索引。用 `a/0/4/1`、`a/0/6/5` 检查室外相邻格，用 `a/0/3/2` 的出口编号定位另一侧实际坐标。每段展示一组连接样例。
+- 对照 `a/0/1/2` 中的剧情变量、徽章与标志读写，检查重点路段的拦路物件和踩点。草地及岸边格数从入口边界算起，固定物件位置，不执行动态脚本。另对 22、45、46 号道路检查单向落差。地图连接与阶段归属分别核对，后者结合剧情人工判读。
+- 例如 46 号道路南段经 29 号道路进入，北侧高地另走 45 号道路。44 号道路岸钓早于岛上草地。28 号道路的西侧关卡在大木博士发放攀岩时放行，高台连战仍按实况安排。
+
 ## 定点闪光
 
 [定点闪光清单](https://soulsilver-wiki.netlify.app/#guide/shiny) · [在线速查](https://soulsilver-wiki.netlify.app/fast/shiny/) · [班吉拉的闪光获取路线](https://ivylyx.github.io/absolute-soulsilver-wiki/#guide/shiny/248)

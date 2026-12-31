@@ -1,0 +1,61 @@
+.roadEntry,.roadBar,.roadSwitch,.roadHeading,.roadWhen,.roadSources,.roadMethods,.roadFold>summary,.roadBar>a,.roadHeading .link{display:flex;align-items:center;gap:8px}
+.roadEntry{font-size:14px;font-weight:650;padding:6px 0 2px;color:var(--blue)}
+.roadEntry span{margin-left:auto;color:var(--sub);font-size:13px;font-weight:400}
+.roadBar{padding:12px 16px;gap:16px;flex-wrap:wrap}
+.roadSwitch{gap:3px;padding:4px;border-radius:11px;background:var(--fill)}
+.roadSwitch a{padding:7px 16px;color:var(--sub);font-weight:650;border-radius:8px;text-align:center}
+.roadSwitch a[aria-current]{color:var(--blue);background:var(--card);box-shadow:0 1px 4px #25477920}
+.roadBar .field,.roadBar select{flex:1;min-width:210px;max-width:480px;margin:0}
+.roadBar>a{margin-left:auto;font-size:14px;color:var(--blue)}
+.roadNote,.roadRead{font-size:14px;color:var(--sub);margin:14px 3px 6px}
+.roadRead{margin-top:4px;margin-bottom:17px}
+.roadRead p{margin:6px 0;max-width:76ch}
+.roadGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+.roadGuide{max-width:940px;margin:auto}
+.roadGuide>section+section{margin-top:16px}
+.roadGrid [hidden],.roadGuide [hidden]{display:none}
+.roadBox{padding:18px 21px;overflow-wrap:anywhere}
+.roadHeading{justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+.roadHeading h2{font-size:19px;margin:0}
+.roadHeading .link{font-size:14px;gap:3px}
+.roadWhen{margin:9px 0 6px;flex-wrap:wrap;gap:5px 11px}
+.roadWhen .link{background:var(--soft);padding:3px 9px;border-radius:6px;font-size:14px}
+.roadWhen small,.roadBox small,.roadFold small{color:var(--sub);font-size:13px}
+.roadBox p{font-size:15px;line-height:1.7;margin:5px 0;color:var(--text)}
+.roadBox p.roadVisit,.roadProof p{font-size:14px;color:var(--sub)}
+.roadVisit b{color:var(--text);font-weight:600}
+.roadMethods,.roadSources{flex-wrap:wrap;gap:5px 8px;font-size:13px;margin-top:10px}
+.roadMethods span{padding:3px 7px;border-radius:6px;background:var(--fill);color:var(--sub)}
+.roadMethods b{font-weight:600;color:var(--text);margin-right:3px}
+.roadProof{margin-top:12px;border-top:1px solid var(--line);padding-top:9px}
+.roadProof summary,.roadRead summary,.roadAll{color:var(--blue);cursor:pointer;font-size:14px}
+.roadProof[open] summary{margin-bottom:8px}
+.roadTrace{font-size:13px;font-variant-numeric:tabular-nums;line-height:1.85;margin:7px 0}
+.roadLocal{border:1px solid var(--line);border-radius:13px;padding:14px;margin:15px 0}
+.roadLocal .roadAll{display:block;margin-top:8px}
+.roadFold{margin-bottom:12px;padding:0 16px}
+.roadFold>summary{padding:11px 0;cursor:pointer;font-weight:650;color:var(--blue);list-style:none}
+.roadFold>summary::-webkit-details-marker{display:none}
+.roadFold>summary svg:last-child{margin-left:auto}
+.roadFold[open]>summary svg:last-child{transform:rotate(180deg)}
+.roadFold small{font-weight:400}
+.roadFold>div{padding:0 0 14px;font-size:14px}
+.roadFold h4,.roadBox h4{font-size:13px;color:var(--sub);margin:12px 0 4px}
+.roadFold h4:first-child{margin-top:0}
+.roadStep{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;padding:8px 0;align-items:start;border-top:1px solid var(--line);font-size:14px}
+.roadStep .link{font-size:14px;justify-content:flex-start;line-height:1.6}
+@media(max-width:840px){
+ .roadGrid{grid-template-columns:minmax(0,1fr)}
+ .roadBox{padding:15px}
+ .roadBar{gap:10px;padding:10px}
+ .roadSwitch{width:100%}
+ .roadSwitch a{flex:1;padding-inline:4px;font-size:14px}
+ .roadBar .field,.roadBar select{min-width:0;width:0;max-width:none}
+ .roadBar>a{flex:none;font-size:13px}
+ .roadHeading h2{font-size:17px}
+ .roadStep{grid-template-columns:88px minmax(0,1fr);gap:4px}
+ .roadFold{padding:0 11px;margin-bottom:9px}
+ .roadFold>summary{font-size:14px;gap:6px}
+ .roadTrace{font-size:12px}
+}
+@media(max-width:380px){.roadStep svg,.roadBar>a svg{display:none}.roadStep{grid-template-columns:70px minmax(0,1fr)}.roadBox{padding:12px}}

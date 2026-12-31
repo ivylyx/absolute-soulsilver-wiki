@@ -539,6 +539,7 @@ function drawStages(){
  <div class="stageLayout">${stagePicker(s)}
  <div class="stageRight">
  <div class="modeTabs card" id="stageTabs" role="group" aria-label="战前准备"></div>
+ ${stageRoads(s)}
  ${typeof stageCautions==='function'?stageCautions(s.no):''}${stageHeading(s)}
  <section class="card prepCard"><div id="stagePane"></div></section>
  ${stepControls(s)}
